@@ -6,10 +6,10 @@
   <title>Archived Records</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="/css/sidebar.css?v=91">
-  <link rel="stylesheet" href="/css/system-layout.css?v=8">
+  <link rel="stylesheet" href="/css/sidebar.css?v=102">
+  <link rel="stylesheet" href="/css/system-layout.css?v=9">
   <link rel="stylesheet" href="/css/table-readability.css?v=1">
-  <script src="/js/sidebar-component.js?v=127" defer></script>
+  <script src="/js/sidebar-component.js?v=138" defer></script>
   <style>
     body.app-shell.archived-records-page {
       --archive-page: #07130d;
@@ -20,6 +20,8 @@
       --archive-line: rgba(110, 231, 183, .2);
       --archive-accent: #4ade80;
       --archive-danger: #fca5a5;
+      --archive-table-head: #10251a;
+      --archive-row-alt: #0e2117;
       min-height: 100vh;
       background: var(--archive-page);
       color: var(--archive-text);
@@ -33,6 +35,8 @@
       --archive-line: #dce5df;
       --archive-accent: #16a34a;
       --archive-danger: #ef4444;
+      --archive-table-head: #f5f8f6;
+      --archive-row-alt: #f8fbf9;
       background: var(--archive-page);
     }
     body.archived-records-page .main-container { box-sizing: border-box; width: auto; max-width: none; min-width: 0; margin-left: var(--sidebar-width, 250px); padding: 0; }
@@ -54,7 +58,7 @@
     body.archived-records-page .system-dashboard-heading h1 { color: var(--archive-text) !important; font-size: 1rem; letter-spacing: -.01em; }
     body.archived-records-page .system-dashboard-heading p { margin-top: .12rem; color: var(--archive-muted) !important; font-size: .72rem; }
     .archived-records-content { width: 100%; min-width: 0; }
-    html body.app-shell.archived-records-page .archived-records-panel { box-sizing: border-box; width: 100%; min-width: 0; overflow: visible; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+    html body.app-shell.archived-records-page .archived-records-panel { box-sizing: border-box; width: 100%; min-width: 0; overflow: visible; padding: .8rem; border: 1px solid var(--archive-line) !important; border-radius: 14px !important; background: var(--archive-surface) !important; box-shadow: 0 12px 30px rgba(0, 0, 0, .08) !important; }
     .archive-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; padding: .7rem 0; border-bottom: 1px solid var(--archive-line); background: transparent; }
     .archive-toolbar-copy { display: grid; min-width: 8rem; gap: .15rem; margin-right: auto; }
     .archive-toolbar-copy strong { color: var(--archive-text); font-size: .88rem; }
@@ -70,41 +74,50 @@
     .archive-action-button.primary { border-color: #15803d; background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; }
     .archive-action-button.danger { border-color: color-mix(in srgb, var(--archive-danger) 45%, transparent); color: var(--archive-danger); }
     .archive-action-button:disabled { opacity: .52; cursor: not-allowed; }
-    .archive-table-wrap { box-sizing: border-box; width: 100%; max-width: 100%; max-height: min(68vh, 42rem); overflow: auto; border: 1px solid var(--archive-line); border-radius: .78rem; background: var(--archive-surface); scrollbar-color: rgba(74, 222, 128, .55) transparent; scrollbar-width: thin; overscroll-behavior: contain; }
-    .archived-records-table { width: 100%; min-width: 900px; table-layout: fixed; border-collapse: collapse !important; border-spacing: 0 !important; color: var(--archive-text); }
+    .archive-table-wrap { box-sizing: border-box; width: 100%; max-width: 100%; max-height: min(68vh, 42rem); overflow: auto; border: 1px solid var(--archive-line); border-radius: 12px; background: var(--archive-surface); scrollbar-color: rgba(74, 222, 128, .55) transparent; scrollbar-width: thin; overscroll-behavior: contain; }
+    .archived-records-table { width: 100%; min-width: 760px; table-layout: fixed; border-collapse: separate !important; border-spacing: 0 .38rem !important; color: var(--archive-text); }
     .archived-records-table th,
-    .archived-records-table td { padding: .65rem .72rem !important; border-bottom: 1px solid var(--archive-line) !important; text-align: left; vertical-align: middle; }
-    .archived-records-table th { position: sticky; top: 0; z-index: 1; background: linear-gradient(180deg, #11643d, #0d5133) !important; color: #e7f8ed !important; font-size: .67rem !important; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .archived-records-table td { padding: .78rem .9rem !important; border: 0 !important; text-align: left; vertical-align: middle; }
+    .archived-records-table th { position: sticky; top: 0; z-index: 1; padding: .72rem .9rem !important; border: 0 !important; background: var(--archive-table-head) !important; color: var(--archive-muted) !important; font-size: .69rem !important; font-weight: 800; letter-spacing: .055em; text-align: left !important; text-transform: uppercase; white-space: nowrap; }
+    html body.app-shell.archived-records-page main .archived-records-table thead th { text-align: left !important; }
+    .archived-records-table thead th:first-child { border-top-left-radius: .7rem; border-bottom-left-radius: .7rem; text-align: center !important; }
+    .archived-records-table thead th:last-child { border-top-right-radius: .7rem; border-bottom-right-radius: .7rem; }
     .archived-records-table tbody tr,
     .archived-records-table tbody tr:nth-child(even),
-    .archived-records-table tbody tr:nth-child(odd) { background: color-mix(in srgb, var(--archive-surface) 92%, var(--archive-page)) !important; box-shadow: none !important; transition: background .14s; }
+    .archived-records-table tbody tr:nth-child(odd) { background: var(--archive-surface) !important; box-shadow: none !important; transition: background .14s; }
     html body.app-shell.archived-records-page .page-content .archived-records-table tbody tr:nth-child(even) {
-      background: color-mix(in srgb, var(--archive-surface) 92%, var(--archive-accent)) !important;
+      background: var(--archive-row-alt) !important;
     }
     .archived-records-table tbody tr.is-search-hidden { display: none; }
-    .archived-records-table tbody tr:hover { background: color-mix(in srgb, var(--archive-surface) 82%, var(--archive-accent)) !important; }
-    .archived-records-table tbody td { color: var(--archive-text) !important; font-size: .76rem; line-height: 1.4; }
-    .archived-records-table tbody tr:last-child td { border-bottom: 0 !important; }
-    .archived-records-table th:first-child, .archived-records-table td:first-child { text-align: center; }
-    .archived-records-table td:nth-child(4) { color: var(--archive-muted) !important; overflow-wrap: anywhere; }
-    .archived-records-table td:nth-child(5) { color: var(--archive-muted) !important; font-size: .7rem; }
+    .archived-records-table tbody tr:hover { background: color-mix(in srgb, var(--archive-surface) 90%, var(--archive-accent)) !important; }
+    .archived-records-table tbody td { color: var(--archive-text) !important; font-size: .78rem; line-height: 1.45; text-align: left !important; }
+    html body.app-shell.archived-records-page main .archived-records-table tbody td { text-align: left !important; }
+    .archived-records-table tbody td:first-child { border-top-left-radius: .7rem; border-bottom-left-radius: .7rem; text-align: center !important; }
+    .archived-records-table tbody td:last-child { border-top-right-radius: .7rem; border-bottom-right-radius: .7rem; text-align: center !important; }
     .archived-records-table th:nth-child(1), .archived-records-table td:nth-child(1) { width: 4%; }
-    .archived-records-table th:nth-child(2), .archived-records-table td:nth-child(2) { width: 14%; }
-    .archived-records-table th:nth-child(3), .archived-records-table td:nth-child(3) { width: 16%; }
-    .archived-records-table th:nth-child(4), .archived-records-table td:nth-child(4) { width: 26%; overflow-wrap: anywhere; }
-    .archived-records-table th:nth-child(5), .archived-records-table td:nth-child(5) { width: 16%; }
-    .archived-records-table th:nth-child(6), .archived-records-table td:nth-child(6) { width: 24%; }
-    .archived-records-table .archive-actions { flex-wrap: nowrap; gap: .3rem; }
-    .archived-records-table .archive-action-button { min-height: 2rem; gap: .32rem; padding: .38rem .48rem; font-size: .68rem; white-space: nowrap; }
+    .archived-records-table th:nth-child(2), .archived-records-table td:nth-child(2) { width: 24%; }
+    .archived-records-table th:nth-child(3), .archived-records-table td:nth-child(3) { width: 22%; }
+    .archived-records-table th:nth-child(4), .archived-records-table td:nth-child(4) { width: 28%; white-space: nowrap; }
+    .archived-records-table th:nth-child(5), .archived-records-table td:nth-child(5) { width: 22%; }
+    .archived-records-table .archive-actions { flex-wrap: nowrap; justify-content: center; gap: .4rem; }
+    .archived-records-table .archive-action-button { box-sizing: border-box; width: 2rem; min-width: 2rem; min-height: 2rem; height: 2rem; gap: 0; padding: 0; font-size: .76rem; }
+    .archived-records-table .archive-action-button:focus-visible { outline: 3px solid color-mix(in srgb, var(--archive-accent) 45%, transparent); outline-offset: 2px; }
+    .archive-details-dialog { box-sizing: border-box; width: min(34rem, calc(100vw - 2rem)); max-width: 34rem; padding: 1.15rem; border: 1px solid var(--archive-line); border-radius: 16px; color: var(--archive-text); background: var(--archive-surface); box-shadow: 0 24px 70px rgba(0, 0, 0, .28); }
+    .archive-details-dialog::backdrop { background: rgba(3, 12, 7, .58); backdrop-filter: blur(3px); }
+    .archive-details-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+    .archive-details-heading h2 { margin: 0; color: var(--archive-text); font-size: 1.05rem; font-weight: 800; }
+    .archive-details-meta { margin: .25rem 0 0; color: var(--archive-muted); font-size: .75rem; }
+    .archive-details-content { margin: .9rem 0 0; padding: .8rem; border: 1px solid var(--archive-line); border-radius: 11px; color: var(--archive-text); background: color-mix(in srgb, var(--archive-surface) 92%, var(--archive-page)); font-size: .85rem; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .archive-details-close { display: inline-flex; min-width: 2.2rem; min-height: 2.2rem; align-items: center; justify-content: center; border: 1px solid var(--archive-line); border-radius: 9px; color: var(--archive-muted); background: var(--archive-surface); cursor: pointer; }
     html body.app-shell.archived-records-page .page-content .archived-records-table tbody tr,
-    html body.app-shell.archived-records-page .page-content .archived-records-table tbody tr:nth-child(even),
     html body.app-shell.archived-records-page .page-content .archived-records-table tbody tr:nth-child(odd) {
       border-radius: 0 !important;
-      background: color-mix(in srgb, var(--archive-surface) 92%, var(--archive-page)) !important;
+      background: var(--archive-surface) !important;
       box-shadow: none !important;
     }
+    html body.app-shell.archived-records-page .page-content .archived-records-table tbody tr:nth-child(even) { background: var(--archive-row-alt) !important; }
     html body.app-shell.archived-records-page .page-content .archived-records-table tbody tr:hover {
-      background: color-mix(in srgb, var(--archive-surface) 82%, var(--archive-accent)) !important;
+      background: color-mix(in srgb, var(--archive-surface) 90%, var(--archive-accent)) !important;
     }
     .archive-record-title { color: var(--archive-text); font-weight: 750; }
     .archive-type-badge { display: inline-flex; padding: .24rem .48rem; border: 1px solid var(--archive-line); border-radius: 999px; background: color-mix(in srgb, var(--archive-surface) 80%, var(--archive-accent)); color: var(--archive-accent); font-size: .66rem; font-weight: 750; white-space: nowrap; }
@@ -218,7 +231,7 @@
       .archive-pagination { width: 100%; justify-content: flex-end; }
     }
   </style>
-  <link rel="stylesheet" href="/css/admin-mobile-polish.css?v=5">
+  <link rel="stylesheet" href="/css/admin-mobile-polish.css?v=6">
 </head>
 <body class="app-shell system-layout-page admin-shell archived-records-page">
   <script>window.__CURRENT_USER__ = __CURRENT_USER_JSON__;</script>
@@ -247,15 +260,25 @@
               <button id="restoreSelected" class="archive-action-button primary" type="button" disabled><i class="fas fa-rotate-left" aria-hidden="true"></i> Restore selected (<span id="selectedArchiveCount">0</span>)</button>
             </div>
           </div>
-          <div class="archive-table-wrap"><table class="archived-records-table w-full min-w-[760px]">
-            <thead><tr><th><input id="selectAllArchivedHeader" class="archive-select h-4 w-4" type="checkbox" aria-label="Select all archived records"></th><th>Record</th><th>Type</th><th>Details</th><th>Archived</th><th>Action</th></tr></thead>
-            <tbody id="archiveRows"><tr><td colspan="6"><div class="archive-empty"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i><strong>Loading archived records</strong><span>Please wait while the archive is loaded.</span></div></td></tr></tbody>
+          <div class="archive-table-wrap"><table role="table" class="archived-records-table w-full">
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader"><input id="selectAllArchivedHeader" class="archive-select h-4 w-4" type="checkbox" aria-label="Select all archived records"></th><th scope="col" role="columnheader">Record</th><th scope="col" role="columnheader">Type</th><th scope="col" role="columnheader">Archived</th><th scope="col" role="columnheader">Action</th></tr></thead>
+            <tbody id="archiveRows" role="rowgroup"><tr class="archive-empty-row" role="row"><td role="cell" colspan="5"><div class="archive-empty"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i><strong>Loading archived records</strong><span>Please wait while the archive is loaded.</span></div></td></tr></tbody>
           </table></div>
           <div id="archivePaginationFooter" class="archive-pagination-footer" hidden>
             <span id="archivePaginationInfo" class="archive-pagination-info" aria-live="polite"></span>
             <nav id="archivePagination" class="archive-pagination" aria-label="Archived records pages"></nav>
           </div>
         </section>
+        <dialog id="archiveDetailsDialog" class="archive-details-dialog" aria-labelledby="archiveDetailsTitle">
+          <div class="archive-details-heading">
+            <div>
+              <h2 id="archiveDetailsTitle">Archived record details</h2>
+              <p id="archiveDetailsMeta" class="archive-details-meta"></p>
+            </div>
+            <button type="button" class="archive-details-close" data-close-archive-details aria-label="Close details"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+          </div>
+          <p id="archiveDetailsContent" class="archive-details-content"></p>
+        </dialog>
         <p id="archiveError" class="mt-4 hidden text-red-300" role="alert"></p>
       </div>
     </main>
@@ -277,9 +300,13 @@
     const archivePaginationFooter = document.getElementById('archivePaginationFooter');
     const archivePaginationInfo = document.getElementById('archivePaginationInfo');
     const archivePagination = document.getElementById('archivePagination');
+    const archiveDetailsDialog = document.getElementById('archiveDetailsDialog');
+    const archiveDetailsTitle = document.getElementById('archiveDetailsTitle');
+    const archiveDetailsMeta = document.getElementById('archiveDetailsMeta');
+    const archiveDetailsContent = document.getElementById('archiveDetailsContent');
     const archivePageSize = 5;
     let archiveCurrentPage = 1;
-    const archiveEmpty = (title, message, icon = 'fa-box-open') => `<tr><td colspan="6"><div class="archive-empty"><i class="fas ${icon}" aria-hidden="true"></i><strong>${title}</strong><span>${message}</span></div></td></tr>`;
+    const archiveEmpty = (title, message, icon = 'fa-box-open') => `<tr class="archive-empty-row" role="row"><td role="cell" colspan="5"><div class="archive-empty"><i class="fas ${icon}" aria-hidden="true"></i><strong>${title}</strong><span>${message}</span></div></td></tr>`;
     const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     })[c]);
@@ -290,6 +317,7 @@
       'pc-set': 'PC set',
       'laboratory-schedule': 'Laboratory schedule',
       'maintenance-report': 'Issue report',
+      'equipment-audit-log': 'Equipment audit activity',
       'technician-report': 'Technician report',
       'borrow-record': 'Borrow request',
       'borrow-request': 'Borrow request',
@@ -324,7 +352,10 @@
     function applyArchiveSearch() {
       const query = archiveSearch.value.trim().toLocaleLowerCase();
       const rows = [...archiveRows.querySelectorAll('tr')].filter((row) => row.querySelector('[data-select-archive]'));
-      const matchingRows = rows.filter((row) => !query || row.textContent.toLocaleLowerCase().includes(query));
+      const matchingRows = rows.filter((row) => {
+        const details = row.querySelector('[data-view-details]')?.dataset.details || '';
+        return !query || `${row.textContent} ${details}`.toLocaleLowerCase().includes(query);
+      });
       const totalPages = Math.max(1, Math.ceil(matchingRows.length / archivePageSize));
       archiveCurrentPage = Math.min(Math.max(1, archiveCurrentPage), totalPages);
       const startIndex = (archiveCurrentPage - 1) * archivePageSize;
@@ -334,7 +365,7 @@
       archiveResultCount.textContent = query
         ? `${matchingRows.length} matching record${matchingRows.length === 1 ? '' : 's'}`
         : `${rows.length} archived record${rows.length === 1 ? '' : 's'}`;
-      archivePaginationFooter.hidden = matchingRows.length <= archivePageSize;
+      archivePaginationFooter.hidden = matchingRows.length === 0;
       archivePaginationInfo.textContent = matchingRows.length
         ? `Showing ${startIndex + 1}–${Math.min(startIndex + archivePageSize, matchingRows.length)} of ${matchingRows.length}`
         : '';
@@ -344,7 +375,9 @@
         if (!noMatchesRow) {
           noMatchesRow = document.createElement('tr');
           noMatchesRow.id = 'archiveNoMatches';
-          noMatchesRow.innerHTML = '<td colspan="6"><div class="archive-empty"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><strong>No matching records</strong><span>Try another search term.</span></div></td>';
+          noMatchesRow.className = 'archive-empty-row';
+          noMatchesRow.setAttribute('role', 'row');
+          noMatchesRow.innerHTML = '<td role="cell" colspan="5"><div class="archive-empty"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><strong>No matching records</strong><span>Try another search term.</span></div></td>';
           archiveRows.appendChild(noMatchesRow);
         }
         noMatchesRow.hidden = false;
@@ -468,13 +501,12 @@
           return;
         }
         archiveRows.innerHTML = payload.records.map((record) => `
-          <tr>
-            <td><input class="archive-select h-4 w-4" type="checkbox" data-select-archive="${escapeHtml(record.id)}" data-record-id="${escapeHtml(record.entityId)}" data-record-type="${escapeHtml(record.entityType)}" aria-label="Select ${escapeHtml(record.title)}"></td>
-            <td><span class="archive-record-title">${escapeHtml(record.title)}</span></td>
-            <td><span class="archive-type-badge">${escapeHtml(typeLabels[record.entityType] || record.entityType)}</span></td>
-            <td>${escapeHtml(record.details || 'No additional details')}</td>
-            <td>${escapeHtml(new Date(record.archivedAt).toLocaleString())}</td>
-            <td><div class="archive-actions"><button type="button" data-restore="${escapeHtml(record.id)}" data-record-id="${escapeHtml(record.entityId)}" data-record-type="${escapeHtml(record.entityType)}" class="archive-action-button"><i class="fas fa-rotate-left" aria-hidden="true"></i> Restore</button><button type="button" data-delete="${escapeHtml(record.id)}" data-record-id="${escapeHtml(record.entityId)}" data-record-type="${escapeHtml(record.entityType)}" class="archive-action-button danger"><i class="fas fa-trash-can" aria-hidden="true"></i> Delete</button></div></td>
+          <tr class="archive-record-row" role="row">
+            <td role="cell"><input class="archive-select h-4 w-4" type="checkbox" data-select-archive="${escapeHtml(record.id)}" data-record-id="${escapeHtml(record.entityId)}" data-record-type="${escapeHtml(record.entityType)}" aria-label="Select ${escapeHtml(record.title)}"></td>
+            <td role="cell"><span class="archive-record-title">${escapeHtml(record.title)}</span></td>
+            <td role="cell" data-label="Type"><span class="archive-type-badge">${escapeHtml(typeLabels[record.entityType] || record.entityType)}</span></td>
+            <td role="cell" data-label="Archived">${escapeHtml(new Date(record.archivedAt).toLocaleString())}</td>
+            <td role="cell" data-label="Actions"><div class="archive-actions"><button type="button" data-view-details data-details="${escapeHtml(record.details || 'No additional details')}" data-title="${escapeHtml(record.title)}" data-type="${escapeHtml(typeLabels[record.entityType] || record.entityType)}" data-archived="${escapeHtml(new Date(record.archivedAt).toLocaleString())}" class="archive-action-button" aria-label="View details for ${escapeHtml(record.title)}" title="View details"><i class="fas fa-eye" aria-hidden="true"></i></button><button type="button" data-restore="${escapeHtml(record.id)}" data-record-id="${escapeHtml(record.entityId)}" data-record-type="${escapeHtml(record.entityType)}" class="archive-action-button" aria-label="Restore ${escapeHtml(record.title)}" title="Restore"><i class="fas fa-rotate-left" aria-hidden="true"></i></button><button type="button" data-delete="${escapeHtml(record.id)}" data-record-id="${escapeHtml(record.entityId)}" data-record-type="${escapeHtml(record.entityType)}" class="archive-action-button danger" aria-label="Delete ${escapeHtml(record.title)}" title="Delete"><i class="fas fa-trash-can" aria-hidden="true"></i></button></div></td>
           </tr>`).join('');
         applyArchiveSearch();
       } catch (error) {
@@ -492,6 +524,14 @@
     }
 
     archiveRows.addEventListener('click', async (event) => {
+      const detailsButton = event.target.closest('[data-view-details]');
+      if (detailsButton) {
+        archiveDetailsTitle.textContent = detailsButton.dataset.title || 'Archived record details';
+        archiveDetailsMeta.textContent = [detailsButton.dataset.type, detailsButton.dataset.archived].filter(Boolean).join(' · ');
+        archiveDetailsContent.textContent = detailsButton.dataset.details || 'No additional details';
+        archiveDetailsDialog.showModal();
+        return;
+      }
       const deleteButton = event.target.closest('[data-delete]');
       if (deleteButton) {
         const title = deleteButton.closest('tr')?.querySelector('.archive-record-title')?.textContent || `record ${deleteButton.dataset.recordId}`;
@@ -528,6 +568,12 @@
         button.disabled = false;
         archiveError.textContent = error.message || 'Unable to restore record.';
         archiveError.classList.remove('hidden');
+      }
+    });
+
+    archiveDetailsDialog.addEventListener('click', (event) => {
+      if (event.target === archiveDetailsDialog || event.target.closest('[data-close-archive-details]')) {
+        archiveDetailsDialog.close();
       }
     });
 

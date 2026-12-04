@@ -52,7 +52,7 @@
         const laboratoryOptions = ['Laboratory 1', 'Laboratory 2'];
 
         const statusOptionsByReport = {
-          'Equipment Inventory': ['All Statuses', 'Serviceable', 'Unserviceable', 'Lost'],
+          'Equipment Inventory': ['All Statuses', 'Serviceable', 'Unserviceable', 'In Use', 'Under Maintenance', 'For Repair', 'For Disposal', 'Lost', 'Missing'],
           'Borrow Equipment': ['All Statuses', 'Pending', 'Borrowed', 'Returned', 'Overdue'],
           'Maintenance': ['All Statuses', 'Pending', 'In Progress', 'Resolved', 'Rejected'],
           'Attendance': ['All Statuses', 'Present', 'Late', 'Absent'],
@@ -71,7 +71,7 @@
           'Equipment Inventory': {
             endpoint: '/api/reports',
             title: 'Equipment Inventory Report',
-            columns: ['Equipment ID', 'Equipment Name', 'Laboratory', 'Campus', 'Status']
+            columns: ['Equipment / Asset ID', 'Article', 'Serial Number', 'Qty', 'Condition', 'Status', 'Date Added']
           },
           'Borrow Equipment': {
             endpoint: '/api/reports',
@@ -168,8 +168,24 @@
 
         const getCellValue = (record, key) => {
           switch (key) {
+            case 'Equipment / Asset ID': {
+              const equipmentId = getRecordEquipmentId(record) || record.id || '—';
+              const assetNumber = String(record.assetNumber || '').trim();
+              return assetNumber && assetNumber.toLowerCase() !== String(equipmentId).toLowerCase()
+                ? `${equipmentId} · Asset ${assetNumber}`
+                : equipmentId;
+            }
             case 'Equipment ID': return record.equipmentId || record.id || '—';
-            case 'Equipment Name': return record.name || record.equipmentName || record.equipment && record.equipment.name || '—';
+            case 'Article': {
+              const article = String(record.name || record.equipmentName || record.equipment && record.equipment.name || '—').trim();
+              const details = [record.manufacturer, record.model]
+                .map((value) => String(value || '').trim())
+                .filter((value) => value && !article.toLowerCase().includes(value.toLowerCase()));
+              return details.length ? `${article} (${details.join(' ')})` : article;
+            }
+            case 'Serial Number': return record.serialNumber || '—';
+            case 'Qty': return record.quantity != null ? record.quantity : '—';
+            case 'Date Added': return formatReportDateTime(record.dateAdded || record.date_added || '—');
             case 'Laboratory': return record.laboratoryRoom || record.lab || record.laboratory_room || record.laboratory || '—';
             case 'Campus': return record.campus || '—';
             case 'Condition': return record.condition || record.status || '—';
@@ -207,12 +223,14 @@
           if (reportState.reportType === 'Equipment Inventory') {
             const serviceable = rows.filter((row) => String(row.status || row.condition || '').toLowerCase() === 'serviceable').length;
             const unserviceable = rows.filter((row) => String(row.status || row.condition || '').toLowerCase() === 'unserviceable').length;
-            const lost = rows.filter((row) => String(row.status || '').toLowerCase() === 'lost').length;
+            const lostOrMissing = rows.filter((row) => ['lost', 'missing'].includes(String(row.status || '').toLowerCase())).length;
+            const totalUnits = rows.reduce((total, row) => total + Math.max(0, Number(row.quantity) || 0), 0);
             return [
               { label: 'Total Records', value: rows.length },
-              { label: 'Serviceable', value: serviceable },
-              { label: 'Unserviceable', value: unserviceable },
-              { label: 'Lost', value: lost }
+              { label: 'Total Units', value: totalUnits },
+              { label: 'Serviceable Assets', value: serviceable },
+              { label: 'Unserviceable Assets', value: unserviceable },
+              { label: 'Lost / Missing', value: lostOrMissing }
             ];
           }
 
@@ -277,6 +295,24 @@
           select.value = selectedValue || '';
         };
 
+        const updateReportFilterCount = () => {
+          const count = [
+            reportState.campusFilterExplicitlySet && Boolean(reportState.filters.campus),
+            Boolean(reportState.filters.laboratory),
+            Boolean(reportState.filters.status),
+            reportState.filters.reportPeriod !== 'all',
+            Boolean(reportState.filters.technician),
+            Boolean(reportState.filters.issueType)
+          ].filter(Boolean).length;
+          const countElement = document.getElementById('reportFilterCount');
+          const toggle = document.getElementById('reportFiltersToggle');
+          if (countElement) {
+            countElement.textContent = String(count);
+            countElement.hidden = count === 0;
+          }
+          toggle?.setAttribute('aria-label', count ? `Report filters, ${count} active` : 'Report filters');
+        };
+
         const updateContextFilterOptions = (records = reportState.data) => {
           const rows = Array.isArray(records) ? records : [];
           populateReportSelect(
@@ -317,7 +353,7 @@
           const searchLabel = document.getElementById('reportSearchLabel');
           const searchInput = document.getElementById('reportSearchInput');
           const searchLabels = {
-            'Equipment Inventory': ['Search equipment', 'Search by equipment ID, name, or room'],
+            'Equipment Inventory': ['Search equipment', 'Search by equipment or asset ID, serial number, name, or location'],
             'Borrow Equipment': ['Search borrow records', 'Search by borrower or equipment'],
             'Maintenance': ['Search maintenance', 'Search by issue, equipment, or technician'],
             'Attendance': ['Search attendance', 'Search by student, ID, or laboratory'],
@@ -326,6 +362,7 @@
           const [label, placeholder] = searchLabels[reportState.reportType] || ['Search', 'Search matching records'];
           if (searchLabel) searchLabel.textContent = label;
           if (searchInput) searchInput.placeholder = placeholder;
+          updateReportFilterCount();
         };
 
         const applyReportClientFilters = (records) => {
@@ -339,8 +376,9 @@
             if (issueType && getMaintenanceIssueType(record).toLowerCase() !== issueType) return false;
             if (!search) return true;
             const searchable = [
-              record.equipmentId, record.assetNumber, record.name, record.equipmentName, record.equipment?.name,
-              getRecordLaboratory(record), record.campus, record.status, record.condition, record.borrowerName,
+              record.equipmentId, record.assetNumber, record.serialNumber, record.name, record.equipmentName, record.equipment?.name,
+              record.category, record.manufacturer, record.model, record.quantity, record.location,
+              getRecordLaboratory(record), record.campus, record.status, record.condition, record.dateAdded, record.borrowerName,
               record.borrowerType, record.fullName, record.studentId, record.instructor, record.issueTitle,
               record.damageDescription, record.description, record.priority, record.technicianName,
               record.technician?.name, record.user, record.role, record.activity, record.date, record.time
@@ -403,6 +441,7 @@
           const reportTypeSelect = document.getElementById('reportTypeSelect');
           const campusSelect = document.getElementById('campusFilter');
           const statusSelect = document.getElementById('statusFilter');
+          const reportPeriodSelect = document.getElementById('reportPeriodFilter');
 
           reportTypeSelect.innerHTML = reportTypeOptions.map(function(value) {
             return '<option value="' + value + '">' + value + '</option>';
@@ -428,6 +467,7 @@
 
           campusSelect.value = reportState.filters.campus || (currentUserCampus && !canViewAllCampuses && visibleCampuses.length ? visibleCampuses[0] : 'All Campuses');
           statusSelect.value = reportState.filters.status;
+          if (reportPeriodSelect) reportPeriodSelect.value = reportState.filters.reportPeriod || 'all';
           reportTypeSelect.value = reportState.reportType;
           const searchInput = document.getElementById('reportSearchInput');
           const dateFromInput = document.getElementById('reportDateFromFilter');
@@ -442,9 +482,8 @@
         const renderReportHeader = () => {
           const titleEl = document.getElementById('previewReportTitle');
           const definition = reportDefinitions[reportState.reportType];
-          const campus = document.getElementById('campusFilter')?.value || '';
           const laboratory = document.getElementById('laboratoryFilter')?.value || '';
-          const locationParts = [campus, laboratory].filter((value) => value && !/^all\s+(campuses|laboratories)$/i.test(value));
+          const locationParts = [laboratory].filter((value) => value && !/^all\s+laboratories$/i.test(value));
           if (titleEl) titleEl.textContent = definition.title + (locationParts.length ? ' — ' + locationParts.join(' · ') : '');
         };
 
@@ -462,6 +501,10 @@
         const renderSummaryCards = () => {
           const container = document.getElementById('summaryCards');
           if (!container) return;
+          const isInventoryReport = reportState.reportType === 'Equipment Inventory';
+          container.classList.toggle('report-summary-inventory', isInventoryReport);
+          container.classList.toggle('lg:grid-cols-5', isInventoryReport);
+          container.classList.toggle('lg:grid-cols-4', !isInventoryReport);
 
           const summarySource = reportState.campusRestricted ? reportState.data : reportState.filteredData;
           const summary = reportState.campusRestricted
@@ -476,12 +519,12 @@
             const value = Number(item.value) || 0;
             const positiveTone = ['serviceable', 'returned', 'resolved', 'present', 'created'];
             const warningTone = ['pending', 'late'];
-            const dangerTone = ['lost', 'absent'];
+            const dangerTone = ['lost', 'lost / missing', 'absent'];
             const infoTone = ['borrowed', 'in progress', 'updated'];
             let tone = 'neutral';
             if (label === 'total records') tone = 'total';
-            else if (positiveTone.includes(label)) tone = 'positive';
-            else if (warningTone.includes(label) || (label === 'unserviceable' && value > 0)) tone = 'warning';
+            else if (positiveTone.includes(label) || label.startsWith('serviceable')) tone = 'positive';
+            else if (warningTone.includes(label) || ((label === 'unserviceable' || label === 'unserviceable assets') && value > 0)) tone = 'warning';
             else if (dangerTone.includes(label) && value > 0) tone = 'danger';
             else if (infoTone.includes(label)) tone = 'info';
             return '<div class="report-summary-' + tone + ' rounded-3xl border border-emerald-800/60 bg-[#0b1a13]/90 p-3 shadow-[0_8px_18px_rgba(6,64,43,.14)]"><p class="report-summary-label text-xs uppercase tracking-[0.3em] text-emerald-100/70">' + item.label + '</p><p class="report-summary-value mt-1.5 text-2xl font-semibold text-white">' + item.value + '</p></div>';
@@ -570,8 +613,8 @@
               const td = document.createElement('td');
               td.className = 'report-preview-cell';
               const value = formatCell(getCellValue(record, column));
-              if (column === 'Equipment ID') td.classList.add('report-primary-cell');
-              if (column === 'Equipment Name' || column === 'Equipment') td.classList.add('report-name-cell');
+              if (column === 'Equipment ID' || column === 'Equipment / Asset ID') td.classList.add('report-primary-cell');
+              if (column === 'Equipment Name' || column === 'Equipment' || column === 'Article') td.classList.add('report-name-cell');
               if (column === 'Status' || column === 'Condition') {
                 const badge = document.createElement('span');
                 badge.className = 'report-status-chip';
@@ -955,11 +998,19 @@
             }).join('') + '</tr>';
           }).join('');
           const preparedBy = window.__CURRENT_USER_NAME__ || 'Administrator';
+          const inventorySummary = reportState.reportType === 'Equipment Inventory' ? getReportSummary(reportState.filteredData) : [];
+          const inventoryTotalUnits = reportState.reportType === 'Equipment Inventory'
+            ? inventorySummary.find((item) => item.label === 'Total Units')?.value || 0
+            : null;
+          const inventoryServiceableAssets = reportState.reportType === 'Equipment Inventory'
+            ? inventorySummary.find((item) => item.label === 'Serviceable Assets')?.value || 0
+            : null;
           const technician = reportState.filteredData.map((record) => record.technicianName || record.technician && record.technician.name).find((name) => name && !/^unassigned$/i.test(String(name))) || 'Technician';
           const filterPills = selectedFilters.length
             ? selectedFilters.map(function(filter) { return '<span class="pill">' + escapeReportHtml(filter) + '</span>'; }).join('')
             : '<span class="pill">None</span>';
-          return '<!DOCTYPE html><html><head><meta charset="utf-8" /><title>' + escapeReportHtml(definition.title) + '</title><style>@page{size:A4 landscape;margin:14mm 12mm 18mm;}body{font-family:Inter,Arial,sans-serif;color:#0f172a;margin:0;padding:0 0 28px}.header{position:relative;text-align:center;border-bottom:2px solid #16a34a;padding:4px 140px 12px;margin-bottom:16px;min-height:66px}.header img.university-logo{position:absolute;left:0;top:0;width:58px;height:58px;object-fit:contain}.header img.college-logo{position:absolute;right:0;top:0;width:58px;height:58px;object-fit:contain}.header h1{margin:0 0 6px;color:#064e3b;font-size:20px}.muted{color:#475569}.section{margin-bottom:12px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #cbd5e1;padding:9px;text-align:left;font-size:11px;vertical-align:top}th{background:#0f381e;color:#fff;border-color:#496b55}tbody tr:nth-child(even){background:#f1f5f9}.status-pending{color:#713f12;font-weight:700;background:#fef3c7}.pill{display:inline-block;border:1px solid #bbf7d0;border-radius:999px;background:#f0fdf4;color:#166534;padding:4px 10px;font-size:11px;margin-right:8px;margin-top:8px}.signatures{display:flex;gap:48px;margin:48px 8px 20px;break-inside:avoid}.signature{flex:1;text-align:center;padding:0 18px}.signature .line{border-top:1px solid #334155;margin-bottom:7px}.signature strong{font-size:11px}.signature span{display:block;font-size:10px;color:#475569;margin-top:3px}.page-footer{position:fixed;bottom:-10mm;left:0;right:0;display:flex;justify-content:space-between;color:#64748b;font-size:9px}.page-count:after{content:counter(page) " of " counter(pages)}thead{display:table-header-group}tr{break-inside:avoid}</style></head><body><div class="header"><img class="university-logo" src="/images/minsu-logo.png.jpg" alt="MinSU seal"><img class="college-logo" src="/images/ccs-logo.png" alt="College of Computer Studies logo"><h1>MINDORO STATE UNIVERSITY</h1><div class="muted">College of Computer Studies</div><div class="muted">Computer Laboratory Facilities Management System</div></div><div class="section"><h2 style="margin:0 0 6px">' + escapeReportHtml(definition.title) + '</h2><div class="muted">Date Generated: ' + escapeReportHtml(formatGeneratedTimestamp(reportState.generatedAt)) + '</div></div><div class="section"><strong>Applied Filters</strong><div>' + filterPills + '</div></div><div class="section"><strong>Total Records:</strong> ' + rows.length + ' &nbsp; <strong>Prepared By:</strong> ' + escapeReportHtml(preparedBy) + '</div><table><thead><tr>' + headerCells + '</tr></thead><tbody>' + rowCells + '</tbody></table><div class="signatures"><div class="signature"><div class="line"></div><strong>Prepared By</strong><span>' + escapeReportHtml(preparedBy) + ' · Administrator</span></div><div class="signature"><div class="line"></div><strong>Verified By</strong><span>' + escapeReportHtml(technician) + ' · Technician</span></div></div><div class="page-footer"><span>Computer Laboratory Facilities Management System</span><span>Page <span class="page-count"></span></span></div></body></html>';
+          const inventoryUnitsMarkup = inventoryTotalUnits === null ? '' : ' &nbsp; <strong>Total Units:</strong> ' + inventoryTotalUnits + ' &nbsp; <strong>Serviceable Assets:</strong> ' + inventoryServiceableAssets;
+          return '<!DOCTYPE html><html><head><meta charset="utf-8" /><title>' + escapeReportHtml(definition.title) + '</title><style>@page{size:A4 landscape;margin:14mm 12mm 18mm;}body{font-family:Inter,Arial,sans-serif;color:#0f172a;margin:0;padding:0 0 28px}.header{position:relative;text-align:center;border-bottom:2px solid #16a34a;padding:4px 140px 12px;margin-bottom:16px;min-height:66px}.header img.university-logo{position:absolute;left:0;top:0;width:58px;height:58px;object-fit:contain}.header img.college-logo{position:absolute;right:0;top:0;width:58px;height:58px;object-fit:contain}.header h1{margin:0 0 6px;color:#064e3b;font-size:20px}.muted{color:#475569}.section{margin-bottom:12px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #cbd5e1;padding:9px;text-align:left;font-size:11px;vertical-align:top}th{background:#0f381e;color:#fff;border-color:#496b55}tbody tr:nth-child(even){background:#f1f5f9}.status-pending{color:#713f12;font-weight:700;background:#fef3c7}.pill{display:inline-block;border:1px solid #bbf7d0;border-radius:999px;background:#f0fdf4;color:#166534;padding:4px 10px;font-size:11px;margin-right:8px;margin-top:8px}.signatures{display:flex;gap:48px;margin:48px 8px 20px;break-inside:avoid}.signature{flex:1;text-align:center;padding:0 18px}.signature .line{border-top:1px solid #334155;margin-bottom:7px}.signature strong{font-size:11px}.signature span{display:block;font-size:10px;color:#475569;margin-top:3px}.page-footer{position:fixed;bottom:-10mm;left:0;right:0;display:flex;justify-content:space-between;color:#64748b;font-size:9px}.page-count:after{content:counter(page) " of " counter(pages)}thead{display:table-header-group}tr{break-inside:avoid}</style></head><body><div class="header"><img class="university-logo" src="/images/minsu-logo.png.jpg" alt="MinSU seal"><img class="college-logo" src="/images/ccs-logo.png" alt="College of Computer Studies logo"><h1>MINDORO STATE UNIVERSITY</h1><div class="muted">College of Computer Studies</div><div class="muted">Computer Laboratory Facilities Management System</div></div><div class="section"><h2 style="margin:0 0 6px">' + escapeReportHtml(definition.title) + '</h2><div class="muted">Date Generated: ' + escapeReportHtml(formatGeneratedTimestamp(reportState.generatedAt)) + '</div></div><div class="section"><strong>Applied Filters</strong><div>' + filterPills + '</div></div><div class="section"><strong>Total Records:</strong> ' + rows.length + inventoryUnitsMarkup + ' &nbsp; <strong>Prepared By:</strong> ' + escapeReportHtml(preparedBy) + '</div><table><thead><tr>' + headerCells + '</tr></thead><tbody>' + rowCells + '</tbody></table><div class="signatures"><div class="signature"><div class="line"></div><strong>Prepared By</strong><span>' + escapeReportHtml(preparedBy) + ' · Administrator</span></div><div class="signature"><div class="line"></div><strong>Verified By</strong><span>' + escapeReportHtml(technician) + ' · Technician</span></div></div><div class="page-footer"><span>Computer Laboratory Facilities Management System</span><span>Page <span class="page-count"></span></span></div></body></html>';
         };
 
         const buildPdfData = () => {
@@ -1200,7 +1251,8 @@
 
             // Metadata box (two-column) with light emerald tint
             const metaTop = titleY + 12; // title margin-bottom:12
-            const metaBoxHeight = 66;
+            const isEquipmentInventory = reportState.reportType === 'Equipment Inventory';
+            const metaBoxHeight = isEquipmentInventory ? 82 : 66;
             doc.setFillColor(240,253,244); // #f0fdf4
             doc.setDrawColor(209,250,229); // #d1fae5
             doc.setLineWidth(1);
@@ -1280,6 +1332,15 @@
               doc.text(filtersText, margin + 110, metaTop + 34, { maxWidth: (pageWidth - margin * 2) / 2 - 120 });
               doc.text('Total Records:', midX + 8, metaTop + 34);
               doc.text(String(rows.length), midX + 110, metaTop + 34);
+              if (isEquipmentInventory) {
+                const summary = getReportSummary(reportState.filteredData || []);
+                const totalUnits = summary.find((item) => item.label === 'Total Units')?.value || 0;
+                const serviceableAssets = summary.find((item) => item.label === 'Serviceable Assets')?.value || 0;
+                doc.text('Total Units:', margin + 8, metaTop + 54);
+                doc.text(String(totalUnits), margin + 110, metaTop + 54);
+                doc.text('Serviceable Assets:', midX + 8, metaTop + 54);
+                doc.text(String(serviceableAssets), midX + 110, metaTop + 54);
+              }
             }
 
             // Prepare table metrics
@@ -1289,7 +1350,7 @@
 
             // Keep every report's columns inside the printable page width.
             const widthRatiosByReport = {
-              'Equipment Inventory': [0.14, 0.22, 0.23, 0.25, 0.16],
+              'Equipment Inventory': [0.16, 0.27, 0.16, 0.07, 0.12, 0.12, 0.10],
               'Borrow Equipment': [0.18, 0.11, 0.20, 0.08, 0.15, 0.15, 0.13],
               'Maintenance': [0.18, 0.25, 0.13, 0.17, 0.16, 0.11],
               'Attendance': [0.28, 0.20, 0.16, 0.12, 0.12, 0.12],
@@ -1483,6 +1544,10 @@
           if (reportPdfPreviewModal && reportPdfPreviewModal.parentElement !== document.body) {
             document.body.appendChild(reportPdfPreviewModal);
           }
+          const reportFiltersModal = document.getElementById('reportFiltersModal');
+          if (reportFiltersModal && reportFiltersModal.parentElement !== document.body) {
+            document.body.appendChild(reportFiltersModal);
+          }
           await loadExistingCampusOptions();
           updateFilterOptions();
           renderFilterStatus();
@@ -1501,6 +1566,57 @@
             if (searchInput) searchInput.value = '';
             handleFilterChange('search');
             searchInput?.focus();
+          });
+          const reportFiltersToggle = document.getElementById('reportFiltersToggle');
+          const reportFiltersDialog = reportFiltersModal?.querySelector('.report-filters-dialog');
+          const getReportFilterFocusableElements = () => Array.from(
+            reportFiltersDialog?.querySelectorAll('button:not(:disabled), select:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])') || []
+          ).filter((element) => !element.closest('[hidden]'));
+          const closeReportFilters = (restoreFocus = true) => {
+            if (!reportFiltersModal) return;
+            reportFiltersModal.hidden = true;
+            reportFiltersModal.setAttribute('aria-hidden', 'true');
+            reportFiltersToggle?.setAttribute('aria-expanded', 'false');
+            if (restoreFocus) reportFiltersToggle?.focus();
+          };
+          const openReportFilters = () => {
+            if (!reportFiltersModal) return;
+            reportFiltersModal.hidden = false;
+            reportFiltersModal.setAttribute('aria-hidden', 'false');
+            reportFiltersToggle?.setAttribute('aria-expanded', 'true');
+            (document.getElementById('reportTypeSelect') || getReportFilterFocusableElements()[0] || reportFiltersDialog)?.focus();
+          };
+          reportFiltersToggle?.addEventListener('click', () => {
+            if (reportFiltersModal?.hidden) openReportFilters();
+            else closeReportFilters(false);
+          });
+          document.getElementById('closeReportFilters')?.addEventListener('click', () => closeReportFilters());
+          document.getElementById('doneReportFilters')?.addEventListener('click', () => closeReportFilters());
+          reportFiltersModal?.addEventListener('click', (event) => {
+            if (event.target.closest('[data-report-filters-close]')) closeReportFilters();
+          });
+          reportFiltersDialog?.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              closeReportFilters();
+              return;
+            }
+            if (event.key !== 'Tab') return;
+            const focusableElements = getReportFilterFocusableElements();
+            if (!focusableElements.length) {
+              event.preventDefault();
+              reportFiltersDialog.focus();
+              return;
+            }
+            const firstElement = focusableElements[0];
+            const lastElement = focusableElements[focusableElements.length - 1];
+            if (event.shiftKey && document.activeElement === firstElement) {
+              event.preventDefault();
+              lastElement.focus();
+            } else if (!event.shiftKey && document.activeElement === lastElement) {
+              event.preventDefault();
+              firstElement.focus();
+            }
           });
           document.getElementById('resetReportFilters')?.addEventListener('click', resetReportFilters);
           const reportActionsToggle = document.getElementById('reportActionsToggle');
@@ -1534,13 +1650,16 @@
             items[nextIndex]?.focus();
           });
           reportActionsMenu?.addEventListener('click', (event) => {
-            if (event.target.closest('[data-report-export], #resetReportFilters')) closeReportActionsMenu();
+            if (event.target.closest('[data-report-export]')) closeReportActionsMenu();
           });
           document.addEventListener('click', (event) => {
             if (!event.target.closest('#reportActionsMenuWrap')) closeReportActionsMenu();
           });
           document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape') closeReportActionsMenu();
+            if (event.key === 'Escape') {
+              closeReportActionsMenu();
+              if (reportFiltersModal && !reportFiltersModal.hidden) closeReportFilters();
+            }
           });
           handleFilterChange('initial');
         });

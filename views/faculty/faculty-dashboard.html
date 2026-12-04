@@ -6,7 +6,7 @@
   <title>Faculty Dashboard | ComLab</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="/css/sidebar.css?v=96">
+  <link rel="stylesheet" href="/css/sidebar.css?v=102">
   <style>
     body.faculty-dashboard-page {
       --faculty-bg: var(--app-bg, #061a13);
@@ -722,6 +722,625 @@
     }
   }
 
+  body.faculty-dashboard-page .faculty-dashboard-bottom-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(18rem, .75fr);
+    gap: 1rem;
+  }
+
+  body.faculty-dashboard-page .faculty-dashboard-extra {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  body.faculty-dashboard-page .faculty-dashboard-extra-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .8rem;
+    min-height: 4.25rem;
+    padding: .85rem 1.1rem !important;
+    border-bottom: 1px solid var(--faculty-border);
+    background: var(--faculty-table-header);
+  }
+
+  .faculty-dashboard-extra-title {
+    margin: 0;
+    color: var(--faculty-text);
+    font-size: .98rem;
+    font-weight: 750;
+  }
+
+  .faculty-dashboard-extra-description {
+    margin: .2rem 0 0;
+    color: var(--faculty-muted);
+    font-size: .75rem;
+  }
+
+  .faculty-dashboard-extra-icon {
+    display: grid;
+    width: 2.35rem;
+    height: 2.35rem;
+    flex: 0 0 2.35rem;
+    place-items: center;
+    border: 1px solid var(--faculty-card-border);
+    border-radius: .75rem;
+    background: var(--faculty-green-soft);
+    color: var(--faculty-green);
+  }
+
+  .faculty-dashboard-schedule-count {
+    flex: 0 0 auto;
+    border: 1px solid var(--faculty-card-border);
+    border-radius: 999px;
+    padding: .3rem .6rem;
+    background: var(--faculty-green-soft);
+    color: var(--faculty-green);
+    font-size: .7rem;
+    font-weight: 750;
+  }
+
+  .faculty-dashboard-schedule-list {
+    display: grid;
+    gap: .55rem;
+    padding: .8rem;
+  }
+
+  .faculty-dashboard-schedule-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: .75rem;
+    min-width: 0;
+    padding: .7rem;
+    border: 1px solid var(--faculty-border);
+    border-radius: .8rem;
+    background: var(--faculty-table-bg);
+  }
+
+  .faculty-dashboard-schedule-day {
+    display: grid;
+    width: 3.4rem;
+    min-height: 3.4rem;
+    align-content: center;
+    justify-items: center;
+    border-radius: .7rem;
+    background: var(--faculty-green-soft);
+    color: var(--faculty-green);
+    font-size: .68rem;
+    font-weight: 800;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .faculty-dashboard-schedule-day i {
+    margin-bottom: .2rem;
+    font-size: .85rem;
+  }
+
+  .faculty-dashboard-schedule-copy { min-width: 0; }
+
+  .faculty-dashboard-schedule-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .5rem;
+  }
+
+  .faculty-dashboard-schedule-subject {
+    overflow: hidden;
+    margin: 0;
+    color: var(--faculty-text);
+    font-size: .83rem;
+    font-weight: 750;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .faculty-dashboard-schedule-status {
+    flex: 0 0 auto;
+    color: var(--faculty-muted);
+    font-size: .65rem;
+    font-weight: 700;
+  }
+
+  .faculty-dashboard-schedule-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem .75rem;
+    margin-top: .3rem;
+    color: var(--faculty-muted);
+    font-size: .72rem;
+    line-height: 1.45;
+  }
+
+  .faculty-dashboard-schedule-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+  }
+
+  .faculty-dashboard-schedule-meta i {
+    color: var(--faculty-green);
+    font-size: .67rem;
+  }
+
+  .faculty-dashboard-schedule-state {
+    margin: 0;
+    padding: 1.1rem;
+    color: var(--faculty-muted);
+    font-size: .82rem;
+  }
+
+  .faculty-dashboard-schedule-state.is-error {
+    color: var(--faculty-danger-text);
+  }
+
+  .faculty-dashboard-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .6rem;
+    padding: .8rem;
+  }
+
+  .faculty-dashboard-quick-action {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: .6rem;
+    min-width: 0;
+    min-height: 4.35rem;
+    padding: .65rem;
+    border: 1px solid var(--faculty-border);
+    border-radius: .8rem;
+    background: var(--faculty-table-bg);
+    color: var(--faculty-text);
+    text-decoration: none;
+    transition: border-color .16s ease, background .16s ease, transform .16s ease;
+  }
+
+  .faculty-dashboard-quick-action:hover {
+    transform: translateY(-1px);
+    border-color: var(--faculty-green-strong);
+    background: var(--faculty-hover);
+  }
+
+  .faculty-dashboard-quick-action:focus-visible {
+    outline: 2px solid var(--faculty-green);
+    outline-offset: 2px;
+  }
+
+  .faculty-dashboard-quick-action-icon {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: .65rem;
+    background: var(--faculty-green-soft);
+    color: var(--faculty-green);
+    font-size: .8rem;
+  }
+
+  .faculty-dashboard-quick-action strong {
+    display: block;
+    overflow: hidden;
+    font-size: .73rem;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+  }
+
+  .faculty-dashboard-quick-action small {
+    display: block;
+    margin-top: .15rem;
+    color: var(--faculty-muted);
+    font-size: .65rem;
+    line-height: 1.3;
+  }
+
+  @media (max-width: 900px) {
+    body.faculty-dashboard-page .faculty-dashboard-bottom-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    body.faculty-dashboard-page .faculty-dashboard-extra-header {
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    body.faculty-dashboard-page .faculty-dashboard-extra-header > div:last-child {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+
+  @media (max-width: 420px) {
+    body.faculty-dashboard-page .faculty-dashboard-quick-actions {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  html.theme-light body.app-shell.faculty-dashboard-page .faculty-content > section {
+    --faculty-bg: #f8fafc;
+    --faculty-panel: #ffffff;
+    --faculty-text: #0f172a;
+    --faculty-border: #e5e7eb;
+    --faculty-green: #15803d;
+    --faculty-green-soft: rgba(21, 128, 61, .08);
+    --faculty-green-strong: rgba(21, 128, 61, .22);
+    --faculty-card-bg: #ffffff;
+    --faculty-card-border: #e5e7eb;
+    --faculty-card-shadow: 0 8px 24px rgba(15, 23, 42, .06);
+    --faculty-muted: #64748b;
+    --faculty-table-border: #e5e7eb;
+    --faculty-table-bg: #ffffff;
+    --faculty-table-header: #f1f5f9;
+    --faculty-table-row: #ffffff;
+    --faculty-table-row-alt: #f8fafc;
+    --faculty-hover: #f0fdf4;
+  }
+
+  html.theme-light body.app-shell.faculty-dashboard-page .main-container {
+    background: #f8fafc !important;
+    background-color: #f8fafc !important;
+  }
+
+  body.faculty-dashboard-page main.faculty-content {
+    gap: 1.5rem !important;
+  }
+
+  body.faculty-dashboard-page .faculty-stat {
+    border-radius: 1.2rem;
+    transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease, background-color .24s ease;
+  }
+
+  body.faculty-dashboard-page .faculty-stat::before {
+    right: .9rem;
+    left: .9rem;
+    height: 3px;
+    background: linear-gradient(90deg, #15803d, #86efac);
+    border-radius: 999px;
+    opacity: .8;
+  }
+
+  body.faculty-dashboard-page .faculty-stat .dashboard-kpi-value {
+    font-size: clamp(2.35rem, 2.8vw, 2.85rem) !important;
+  }
+
+  body.faculty-dashboard-page .faculty-stat .dashboard-kpi-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-basis: 2.75rem;
+    border-radius: .85rem;
+  }
+
+  body.faculty-dashboard-page .faculty-stat h3 {
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  body.faculty-dashboard-page .faculty-stat:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgba(15, 23, 42, .1);
+  }
+
+  body.faculty-dashboard-page .faculty-surface:not(.faculty-stat) {
+    border-radius: 1.2rem;
+    box-shadow: var(--faculty-card-shadow);
+  }
+
+  body.faculty-dashboard-page .faculty-dashboard-table-wrap {
+    border-radius: 1.1rem;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .045);
+  }
+
+  html.theme-light body.app-shell.faculty-dashboard-page .faculty-dashboard-table thead th {
+    border-bottom-color: var(--faculty-table-border) !important;
+    background: var(--faculty-table-header) !important;
+    color: #475569 !important;
+  }
+
+  body.faculty-dashboard-page .faculty-dashboard-table tbody tr {
+    transition: background-color .2s ease;
+  }
+
+  body.faculty-dashboard-page .faculty-dashboard-table .faculty-status {
+    border-radius: 999px;
+    padding: .35rem .75rem;
+    font-weight: 700;
+  }
+
+  body.faculty-dashboard-page .faculty-content .section-heading {
+    font-size: 1rem;
+    font-weight: 650;
+    letter-spacing: -.01em;
+  }
+
+  body.faculty-dashboard-page .faculty-content .section-link {
+    min-height: 2.45rem;
+    border-radius: 999px;
+    padding: .5rem .85rem;
+    transition: transform .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease;
+  }
+
+  body.faculty-dashboard-page .faculty-content .section-link:hover {
+    transform: translateY(-1px);
+  }
+
+  body.faculty-dashboard-page .faculty-dashboard-bottom-grid {
+    gap: 1.25rem;
+  }
+
+  body.faculty-dashboard-page .faculty-dashboard-extra-header {
+    padding: 1rem 1.25rem !important;
+  }
+
+  body.faculty-dashboard-page .faculty-dashboard-extra-title {
+    font-size: 1rem;
+    font-weight: 650;
+    letter-spacing: -.01em;
+  }
+
+  body.faculty-dashboard-page .faculty-dashboard-schedule-list {
+    gap: .7rem;
+    padding: 1rem;
+  }
+
+  body.faculty-dashboard-page .faculty-dashboard-schedule-item {
+    padding: .85rem;
+    border-left: 3px solid var(--faculty-green);
+    border-radius: .95rem;
+    transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+  }
+
+  body.faculty-dashboard-page .faculty-dashboard-schedule-item:hover {
+    box-shadow: 0 6px 16px rgba(15, 23, 42, .06);
+  }
+
+  body.faculty-dashboard-page .faculty-dashboard-schedule-day {
+    width: 3.6rem;
+    min-height: 3.6rem;
+    border-radius: .85rem;
+  }
+
+  body.faculty-dashboard-page .faculty-dashboard-quick-actions {
+    gap: .75rem;
+    padding: 1rem;
+  }
+
+  body.faculty-dashboard-page .faculty-dashboard-quick-action {
+    min-height: 4.5rem;
+    padding: .8rem;
+    border-radius: .95rem;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, .035);
+    transition: transform .22s ease, border-color .22s ease, background-color .22s ease, box-shadow .22s ease;
+  }
+
+  body.faculty-dashboard-page .faculty-dashboard-quick-action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 20px rgba(15, 23, 42, .08);
+  }
+
+  body.faculty-dashboard-page .faculty-dashboard-quick-action-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: .8rem;
+    font-size: .95rem;
+  }
+
+  body.faculty-dashboard-page .faculty-dashboard-quick-action strong {
+    font-size: .8rem;
+    font-weight: 700;
+  }
+
+  body.faculty-dashboard-page .faculty-dashboard-quick-action small {
+    display: none;
+  }
+
+  html body.app-shell.system-layout-page.faculty-dashboard-page .main-container .dashboard-kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  body.faculty-dashboard-page .faculty-request-summary {
+    min-height: 10.25rem !important;
+    gap: .45rem;
+    padding: 1.05rem !important;
+  }
+
+  body.faculty-dashboard-page .faculty-request-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: .6rem;
+    min-height: 2.5rem;
+    color: var(--faculty-text);
+    text-decoration: none;
+  }
+
+  body.faculty-dashboard-page .faculty-request-total-label {
+    color: var(--faculty-muted);
+    font-size: .74rem;
+    font-weight: 650;
+  }
+
+  body.faculty-dashboard-page .faculty-request-total-value {
+    color: var(--faculty-text);
+    font-size: clamp(2.35rem, 2.8vw, 2.85rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 850;
+    letter-spacing: -.055em;
+    line-height: .95;
+  }
+
+  body.faculty-dashboard-page .faculty-request-breakdown {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: .55rem;
+    border-top: 1px solid var(--faculty-border);
+  }
+
+  body.faculty-dashboard-page .faculty-request-breakdown-item {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .2rem .55rem;
+    color: var(--faculty-text);
+    font-size: .7rem;
+    text-decoration: none;
+    transition: color .2s ease;
+  }
+
+  body.faculty-dashboard-page .faculty-request-breakdown-item span {
+    min-width: 0;
+    color: var(--faculty-muted);
+    line-height: 1.25;
+  }
+
+  body.faculty-dashboard-page .faculty-request-breakdown-item strong {
+    flex: 0 0 auto;
+    font-size: .9rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  body.faculty-dashboard-page .faculty-request-total:hover,
+  body.faculty-dashboard-page .faculty-request-breakdown-item:hover {
+    color: var(--faculty-green);
+  }
+
+  body.faculty-dashboard-page .faculty-request-breakdown-item:hover {
+    color: var(--faculty-green);
+  }
+
+  body.faculty-dashboard-page .faculty-request-total:focus-visible,
+  body.faculty-dashboard-page .faculty-request-breakdown-item:focus-visible {
+    border-radius: .5rem;
+    outline: 2px solid var(--faculty-green);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 1023px) {
+    html body.app-shell.system-layout-page.faculty-dashboard-page .main-container .dashboard-kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    body.faculty-dashboard-page .faculty-request-summary {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 767px) {
+    html body.app-shell.faculty-page-heading-page.faculty-dashboard-page.system-layout-page .main-container {
+      padding-top: calc(3rem + env(safe-area-inset-top, 0px)) !important;
+    }
+
+    html body.app-shell.faculty-page-heading-page.faculty-dashboard-page.system-layout-page main.faculty-content {
+      margin-top: 0 !important;
+      row-gap: .75rem !important;
+    }
+
+    html body.app-shell.faculty-page-heading-page.faculty-dashboard-page.system-layout-page main.faculty-content > .faculty-metric-grid {
+      margin-top: -4.5rem !important;
+    }
+
+    body.faculty-dashboard-page .faculty-dashboard-table-wrap {
+      overflow: visible;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    body.faculty-dashboard-page .faculty-dashboard-table {
+      display: block;
+      min-width: 0 !important;
+    }
+
+    body.faculty-dashboard-page .faculty-dashboard-table thead {
+      display: none;
+    }
+
+    body.faculty-dashboard-page .faculty-dashboard-table tbody {
+      display: grid;
+      gap: .6rem;
+      padding: .65rem;
+    }
+
+    body.faculty-dashboard-page .faculty-dashboard-table tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: .25rem;
+      padding: .65rem .8rem;
+      border: 1px solid var(--faculty-table-border);
+      border-radius: .8rem;
+      background: var(--faculty-table-bg);
+    }
+
+    body.faculty-dashboard-page .faculty-dashboard-table tbody td {
+      display: flex;
+      min-width: 0;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: .75rem;
+      padding: .3rem 0 !important;
+      border: 0 !important;
+      white-space: normal !important;
+      overflow-wrap: anywhere;
+    }
+
+    body.faculty-dashboard-page .faculty-dashboard-table tbody td::before {
+      flex: 0 0 5rem;
+      color: var(--faculty-muted);
+      content: attr(data-label);
+      font-size: .68rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    body.faculty-dashboard-page .faculty-dashboard-table .table-item-name {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  @media (max-width: 520px) {
+    html body.app-shell.system-layout-page.faculty-dashboard-page .main-container .dashboard-kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    body.faculty-dashboard-page .faculty-request-summary {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 359px) {
+    html body.app-shell.system-layout-page.faculty-dashboard-page .main-container .dashboard-kpi-grid {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    body.faculty-dashboard-page .faculty-request-summary {
+      grid-column: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body.faculty-dashboard-page .faculty-stat,
+    body.faculty-dashboard-page .faculty-content .section-link,
+    body.faculty-dashboard-page .faculty-dashboard-table tbody tr,
+    body.faculty-dashboard-page .faculty-dashboard-schedule-item,
+    body.faculty-dashboard-page .faculty-dashboard-quick-action,
+    body.faculty-dashboard-page .faculty-request-breakdown-item {
+      transition: none;
+    }
+
+    body.faculty-dashboard-page .faculty-stat:hover,
+    body.faculty-dashboard-page .faculty-content .section-link:hover,
+    body.faculty-dashboard-page .faculty-dashboard-quick-action:hover {
+      transform: none;
+    }
+  }
+
 </style>
 </head>
 <body class="app-shell student-portal faculty-page faculty-dashboard-page faculty-page-heading-page system-layout-page">
@@ -748,8 +1367,8 @@
           </a>
         </div>
       </div>
-      <section aria-label="My Faculty metrics" class="faculty-metric-grid dashboard-kpi-grid grid grid-cols-5 gap-3">
-        <a href="/faculty-my-requests" aria-label="View my active borrowings" class="faculty-surface faculty-stat faculty-stat--borrowings dashboard-kpi-card group cursor-pointer p-5 transition duration-200 hover:-translate-y-1 hover:border-emerald-400/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 sm:p-6">
+      <section aria-label="Faculty summary metrics" class="faculty-metric-grid dashboard-kpi-grid grid grid-cols-3 gap-3">
+        <a href="/faculty-borrow-equipment#borrow-requests" aria-label="View my active borrowings" class="faculty-surface faculty-stat faculty-stat--borrowings dashboard-kpi-card group cursor-pointer p-5 transition duration-200 hover:-translate-y-1 hover:border-emerald-400/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 sm:p-6">
           <div class="flex items-center justify-between gap-3">
             <h3 class="dashboard-kpi-label text-base font-bold leading-snug text-emerald-100">My active borrowings</h3>
             <span class="dashboard-kpi-icon grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-400/10 text-emerald-300"><i class="fas fa-box-open" aria-hidden="true"></i></span>
@@ -757,34 +1376,29 @@
           <p id="activeBorrowCount" class="dashboard-kpi-value mt-4 text-4xl font-extrabold leading-none text-white sm:text-5xl" aria-live="polite">—</p>
         </a>
 
-        <a href="/faculty-mir-items" aria-label="View items assigned to me" class="faculty-surface faculty-stat faculty-stat--assigned dashboard-kpi-card group cursor-pointer p-5 transition duration-200 hover:-translate-y-1 hover:border-emerald-400/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 sm:p-6">
+        <a href="/faculty-mir-items" aria-label="View MR items" class="faculty-surface faculty-stat faculty-stat--assigned dashboard-kpi-card group cursor-pointer p-5 transition duration-200 hover:-translate-y-1 hover:border-emerald-400/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 sm:p-6">
           <div class="flex items-center justify-between gap-3">
-            <h3 class="dashboard-kpi-label text-base font-bold leading-snug text-emerald-100">Items assigned to me</h3>
+            <h3 class="dashboard-kpi-label text-base font-bold leading-snug text-emerald-100">MR items</h3>
             <span class="dashboard-kpi-icon grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-400/10 text-emerald-300"><i class="fas fa-laptop" aria-hidden="true"></i></span>
           </div>
           <p id="assignedEquipmentCount" class="dashboard-kpi-value mt-4 text-4xl font-extrabold leading-none text-white sm:text-5xl" aria-live="polite">—</p>
         </a>
-        <a href="/faculty-my-requests" aria-label="View my total requests" class="faculty-surface faculty-stat faculty-stat--requests dashboard-kpi-card group cursor-pointer p-5 transition duration-200 hover:-translate-y-1 hover:border-emerald-400/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 sm:p-6">
+        <article class="faculty-surface faculty-stat faculty-stat--requests faculty-request-summary dashboard-kpi-card" aria-labelledby="facultyRequestSummaryTitle">
           <div class="flex items-center justify-between gap-3">
-            <h3 class="dashboard-kpi-label text-base font-bold leading-snug text-emerald-100">My total requests</h3>
+            <h3 id="facultyRequestSummaryTitle" class="dashboard-kpi-label text-base font-bold leading-snug text-emerald-100">My requests</h3>
             <span class="dashboard-kpi-icon grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-400/10 text-emerald-300"><i class="fas fa-clipboard-list" aria-hidden="true"></i></span>
           </div>
-          <p id="facultyRequestCount" class="dashboard-kpi-value mt-4 text-4xl font-extrabold leading-none text-white sm:text-5xl" aria-live="polite">—</p>
-        </a>
-        <a href="/faculty-my-requests" aria-label="View my pending requests" class="faculty-surface faculty-stat faculty-stat--pending dashboard-kpi-card group cursor-pointer p-5 transition duration-200 hover:-translate-y-1 hover:border-emerald-400/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 sm:p-6">
-          <div class="flex items-center justify-between gap-3">
-            <h3 class="dashboard-kpi-label text-base font-bold leading-snug text-emerald-100">Pending requests</h3>
-            <span class="dashboard-kpi-icon grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-400/10 text-emerald-300"><i class="fas fa-hourglass-half" aria-hidden="true"></i></span>
+          <a href="/faculty-borrow-equipment#borrow-requests" class="faculty-request-total" aria-label="View my total requests">
+            <strong id="facultyRequestCount" class="faculty-request-total-value" aria-live="polite">—</strong>
+            <span class="faculty-request-total-label">Total requests</span>
+          </a>
+          <div class="faculty-request-breakdown">
+            <a href="/faculty-borrow-equipment#borrow-requests" class="faculty-request-breakdown-item" aria-label="View my pending requests">
+              <span>Pending</span>
+              <strong id="facultyPendingCount" aria-live="polite">—</strong>
+            </a>
           </div>
-          <p id="facultyPendingCount" class="dashboard-kpi-value mt-4 text-4xl font-extrabold leading-none text-white sm:text-5xl" aria-live="polite">—</p>
-        </a>
-        <a href="/faculty-my-requests?tab=student-requests" aria-label="View Student requests for equipment assigned to me" class="faculty-surface faculty-stat faculty-stat--student-requests dashboard-kpi-card group cursor-pointer p-5 transition duration-200 hover:-translate-y-1 hover:border-emerald-400/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 sm:p-6">
-          <div class="flex items-center justify-between gap-3">
-            <h3 class="dashboard-kpi-label text-base font-bold leading-snug text-emerald-100">Student requests</h3>
-            <span class="dashboard-kpi-icon grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-400/10 text-amber-300"><i class="fas fa-user-clock" aria-hidden="true"></i></span>
-          </div>
-          <p id="studentApprovalCount" class="dashboard-kpi-value mt-4 text-4xl font-extrabold leading-none text-white sm:text-5xl" aria-live="polite">—</p>
-        </a>
+        </article>
       </section>
 
       <section class="grid gap-5">
@@ -814,6 +1428,59 @@
         <div id="assignedEquipmentList" aria-live="polite" class="min-h-24">
           <p class="px-5 py-7 text-base text-slate-400 sm:px-6">Loading equipment assigned to you…</p>
         </div>
+      </section>
+
+      <section class="faculty-dashboard-bottom-grid" aria-label="My laboratory schedule and quick actions">
+        <section class="faculty-surface faculty-dashboard-extra" aria-labelledby="facultySchedulePreviewTitle">
+          <div class="faculty-dashboard-extra-header">
+            <div class="flex min-w-0 items-center gap-3">
+              <span class="faculty-dashboard-extra-icon" aria-hidden="true"><i class="fas fa-calendar-days"></i></span>
+              <div class="min-w-0">
+                <h2 class="faculty-dashboard-extra-title" id="facultySchedulePreviewTitle">My laboratory schedule</h2>
+                <p class="faculty-dashboard-extra-description">A quick view of your assigned classes.</p>
+              </div>
+            </div>
+            <div class="flex shrink-0 items-center gap-2">
+              <span class="faculty-dashboard-schedule-count" id="facultyScheduleCount">— classes</span>
+              <a href="/faculty-laboratory-schedules" class="section-link" aria-label="View full laboratory schedule">
+                View schedule <i class="fas fa-arrow-right" aria-hidden="true"></i>
+              </a>
+            </div>
+          </div>
+          <div id="facultySchedulePreview" class="faculty-dashboard-schedule-list" aria-live="polite">
+            <p class="faculty-dashboard-schedule-state">Loading your schedule...</p>
+          </div>
+        </section>
+
+        <section class="faculty-surface faculty-dashboard-extra" aria-labelledby="facultyQuickActionsTitle">
+          <div class="faculty-dashboard-extra-header">
+            <div class="flex min-w-0 items-center gap-3">
+              <span class="faculty-dashboard-extra-icon" aria-hidden="true"><i class="fas fa-bolt"></i></span>
+              <div class="min-w-0">
+                <h2 class="faculty-dashboard-extra-title" id="facultyQuickActionsTitle">Quick actions</h2>
+                <p class="faculty-dashboard-extra-description">Common tasks, one click away.</p>
+              </div>
+            </div>
+          </div>
+          <div class="faculty-dashboard-quick-actions">
+            <a class="faculty-dashboard-quick-action" href="/faculty-borrow-equipment">
+              <span class="faculty-dashboard-quick-action-icon" aria-hidden="true"><i class="fas fa-box-open"></i></span>
+              <span><strong>Borrow equipment</strong><small>Browse available items</small></span>
+            </a>
+            <a class="faculty-dashboard-quick-action" href="/faculty-report-equipment">
+              <span class="faculty-dashboard-quick-action-icon" aria-hidden="true"><i class="fas fa-triangle-exclamation"></i></span>
+              <span><strong>Report an issue</strong><small>Request equipment service</small></span>
+            </a>
+            <a class="faculty-dashboard-quick-action" href="/faculty-my-requests">
+              <span class="faculty-dashboard-quick-action-icon" aria-hidden="true"><i class="fas fa-clipboard-list"></i></span>
+              <span><strong>My requests</strong><small>Check request status</small></span>
+            </a>
+            <a class="faculty-dashboard-quick-action" href="/faculty-mir-items">
+              <span class="faculty-dashboard-quick-action-icon" aria-hidden="true"><i class="fas fa-laptop"></i></span>
+              <span><strong>My MR items</strong><small>Review assigned equipment</small></span>
+            </a>
+          </div>
+        </section>
       </section>
 
       <p id="dashboardError" role="alert" class="hidden rounded-xl border border-rose-400/20 bg-rose-950/30 px-4 py-3 text-sm text-rose-200"></p>
@@ -874,6 +1541,7 @@
       rows.slice(0, 4).forEach((record) => {
         const row = document.createElement('tr');
         const equipmentCell = document.createElement('td');
+        equipmentCell.dataset.label = 'Equipment';
         const name = document.createElement('p');
         name.className = 'table-item-name';
         name.textContent = type === 'approval'
@@ -882,6 +1550,7 @@
         equipmentCell.append(name);
 
         const statusCell = document.createElement('td');
+        statusCell.dataset.label = 'Status';
         const badge = document.createElement('span');
         badge.className = 'faculty-status';
         badge.textContent = type === 'approval' ? 'Review' : (record.effectiveStatus || record.status || 'Pending');
@@ -889,6 +1558,7 @@
         statusCell.append(badge);
 
         const dateCell = document.createElement('td');
+        dateCell.dataset.label = 'Requested';
         dateCell.textContent = formatDate(record.createdAt || record.created_at || record.borrowDate);
         row.append(equipmentCell, statusCell, dateCell);
         body.append(row);
@@ -920,6 +1590,7 @@
       assignments.forEach((item) => {
         const row = document.createElement('tr');
         const equipmentCell = document.createElement('td');
+        equipmentCell.dataset.label = 'Equipment';
         const name = document.createElement('button');
         const equipmentName = item.name || 'Equipment';
         const equipmentCode = item.equipmentId || '';
@@ -937,6 +1608,7 @@
         equipmentCell.append(name);
 
         const assignedCell = document.createElement('td');
+        assignedCell.dataset.label = 'Assigned';
         const assignedDate = document.createElement('time');
         assignedDate.className = 'faculty-assigned-date';
         if (item.assignedAt) assignedDate.dateTime = String(item.assignedAt);
@@ -945,6 +1617,123 @@
         row.append(equipmentCell, assignedCell);
         body.append(row);
       });
+    }
+
+    function formatScheduleTime(value) {
+      const raw = String(value || '').trim();
+      const match = raw.match(/^(\d{1,2}):(\d{2})(?::\d{2})?(?:\s*(AM|PM))?$/i);
+      if (!match) return raw || 'Time not set';
+      let hours = Number(match[1]);
+      const minutes = Number(match[2]);
+      const meridiem = match[3]?.toUpperCase();
+      if (hours > 23 || minutes > 59 || (meridiem && (hours < 1 || hours > 12))) return raw;
+      if (meridiem) hours = (hours % 12) + (meridiem === 'PM' ? 12 : 0);
+      return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString(undefined, {
+        hour: 'numeric',
+        minute: '2-digit'
+      });
+    }
+
+    function renderFacultySchedulePreview(schedules) {
+      const container = document.getElementById('facultySchedulePreview');
+      const count = document.getElementById('facultyScheduleCount');
+      const weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+      const ownSchedules = schedules
+        .filter((schedule) => schedule?.isOwnSchedule === true)
+        .sort((left, right) => {
+          const getDayOrder = (value) => {
+            const dayName = String(value || '').trim().toLowerCase();
+            return weekdays.findIndex((day) => day === dayName || day.slice(0, 3) === dayName);
+          };
+          const leftDay = getDayOrder(left.dayOfWeek);
+          const rightDay = getDayOrder(right.dayOfWeek);
+          return (leftDay < 0 ? weekdays.length : leftDay) - (rightDay < 0 ? weekdays.length : rightDay) ||
+            String(left.startTime || '').localeCompare(String(right.startTime || ''));
+        });
+
+      count.textContent = `${ownSchedules.length} ${ownSchedules.length === 1 ? 'class' : 'classes'}`;
+      container.replaceChildren();
+      if (!ownSchedules.length) {
+        const empty = document.createElement('p');
+        empty.className = 'faculty-dashboard-schedule-state';
+        empty.textContent = 'No assigned laboratory schedules were found.';
+        container.append(empty);
+        return;
+      }
+
+      ownSchedules.slice(0, 3).forEach((schedule) => {
+        const item = document.createElement('article');
+        item.className = 'faculty-dashboard-schedule-item';
+
+        const day = document.createElement('span');
+        day.className = 'faculty-dashboard-schedule-day';
+        const dayIcon = document.createElement('i');
+        dayIcon.className = 'fas fa-calendar-day';
+        dayIcon.setAttribute('aria-hidden', 'true');
+        const dayName = document.createElement('span');
+        dayName.textContent = String(schedule.dayOfWeek || 'Day TBD').slice(0, 3);
+        day.append(dayIcon, dayName);
+
+        const copy = document.createElement('div');
+        copy.className = 'faculty-dashboard-schedule-copy';
+        const titleRow = document.createElement('div');
+        titleRow.className = 'faculty-dashboard-schedule-title-row';
+        const subject = document.createElement('h3');
+        subject.className = 'faculty-dashboard-schedule-subject';
+        subject.textContent = schedule.subject || 'Laboratory class';
+        const status = document.createElement('span');
+        status.className = 'faculty-dashboard-schedule-status';
+        status.textContent = schedule.status || 'Scheduled';
+        titleRow.append(subject, status);
+
+        const section = [
+          schedule.yearLevel,
+          schedule.section ? `Section ${schedule.section}` : ''
+        ].filter(Boolean).join(' · ');
+        const startTime = formatScheduleTime(schedule.startTime);
+        const endTime = formatScheduleTime(schedule.endTime);
+        const timeRange = startTime !== 'Time not set' && endTime !== 'Time not set'
+          ? `${startTime} – ${endTime}`
+          : [startTime, endTime].filter((time) => time !== 'Time not set').join(' – ') || 'Time not set';
+        const metadata = [
+          ['fa-users', section || 'Section not set'],
+          ['fa-location-dot', schedule.laboratoryRoom || 'Room not set'],
+          ['fa-clock', timeRange]
+        ];
+        const meta = document.createElement('div');
+        meta.className = 'faculty-dashboard-schedule-meta';
+        metadata.forEach(([iconClass, text]) => {
+          const detail = document.createElement('span');
+          const icon = document.createElement('i');
+          icon.className = `fas ${iconClass}`;
+          icon.setAttribute('aria-hidden', 'true');
+          detail.append(icon, document.createTextNode(String(text)));
+          meta.append(detail);
+        });
+        copy.append(titleRow, meta);
+        item.append(day, copy);
+        container.append(item);
+      });
+    }
+
+    async function loadFacultySchedulePreview() {
+      const container = document.getElementById('facultySchedulePreview');
+      const count = document.getElementById('facultyScheduleCount');
+      try {
+        const response = await fetch('/api/laboratory-schedules', { cache: 'no-store' });
+        const payload = await response.json().catch(() => null);
+        if (!response.ok || !Array.isArray(payload)) {
+          throw new Error(payload?.error || 'Unable to load your laboratory schedule.');
+        }
+        renderFacultySchedulePreview(payload);
+      } catch (error) {
+        count.textContent = 'Unavailable';
+        const message = document.createElement('p');
+        message.className = 'faculty-dashboard-schedule-state is-error';
+        message.textContent = error.message || 'Unable to load your schedule.';
+        container.replaceChildren(message);
+        console.error('Failed to load Faculty schedule preview:', error);
+      }
     }
 
     function setupFacultyEquipmentTooltip() {
@@ -1038,11 +1827,6 @@
         const ownRequests = payload.filter((record) =>
           record.isMyRequest === true && Number(record.requesterUserId) === currentUserId
         );
-        const studentApprovals = payload.filter((record) =>
-          String(record.requesterRole || record.borrowerType || '').toLowerCase() === 'student' &&
-          (record.canApprove === true || record.canReturnStudentBorrow === true) &&
-          ['pending', 'borrowed'].includes(String(record.status || '').toLowerCase())
-        );
         const active = ownRequests.filter((record) =>
           ['approved', 'borrowed'].includes(String(record.status || '').toLowerCase())
         );
@@ -1051,14 +1835,12 @@
         document.getElementById('facultyPendingCount').textContent = String(ownRequests.filter((record) =>
           String(record.effectiveStatus || record.status || '').toLowerCase() === 'pending'
         ).length);
-        document.getElementById('studentApprovalCount').textContent = String(studentApprovals.length);
         renderRequestList(document.getElementById('myRequestList'), ownRequests, 'mine');
       } catch (loadError) {
         activeBorrowCount.textContent = '—';
         document.getElementById('facultyRequestCount').textContent = '—';
         document.getElementById('facultyPendingCount').textContent = '—';
         document.getElementById('myRequestList').textContent = 'Unable to load your borrow requests.';
-        document.getElementById('studentApprovalCount').textContent = '—';
         error.textContent = loadError.message || 'Faculty dashboard data could not be loaded. Please refresh to try again.';
         error.classList.remove('hidden');
         console.error('Failed to load Faculty dashboard:', loadError);
@@ -1068,8 +1850,9 @@
     setupFacultyEquipmentTooltip();
     loadFacultyDashboard();
     loadAssignedEquipment();
+    loadFacultySchedulePreview();
   </script>
   <script src="/js/student-sidebar-config.js?v=30" defer></script>
-  <script src="/js/sidebar-component.js?v=127" defer></script>
+  <script src="/js/sidebar-component.js?v=138" defer></script>
 </body>
 </html>

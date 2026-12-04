@@ -1,4 +1,93 @@
 /* Technician dashboard: clearer hierarchy, consistent metrics, and a contained reports table. */
+html[data-technician-dashboard-starting] body.technician-dashboard-page > :not(#technician-dashboard-startup) {
+  visibility: hidden !important;
+}
+
+html body.app-shell.technician-dashboard-page #technician-dashboard-startup {
+  display: none;
+}
+
+html[data-technician-dashboard-starting] body.technician-dashboard-page #technician-dashboard-startup {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  background: #f3f6f4;
+  color: #183326;
+  font: 600 1rem/1.4 system-ui, sans-serif;
+}
+
+html.theme-dark[data-technician-dashboard-starting] body.technician-dashboard-page #technician-dashboard-startup {
+  background: #07111f;
+  color: #e6f5ec;
+}
+
+html body.app-shell.technician-dashboard-page .technician-dashboard-startup-spinner {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: technician-dashboard-startup-spin .7s linear infinite;
+}
+
+@keyframes technician-dashboard-startup-spin {
+  to { transform: rotate(360deg); }
+}
+
+html body.app-shell.technician-dashboard-page .system-dashboard-heading,
+html body.app-shell.technician-dashboard-page .main-container > main > .comlab-page-header-spacer {
+  display: none !important;
+}
+
+@media (min-width: 768px) {
+  html body.app-shell.technician-dashboard-page #shared-sidebar #sidebar .sidebar-close-btn {
+    display: none !important;
+  }
+}
+
+html.theme-light body.app-shell.technician-dashboard-page .main-container,
+html.theme-light body.app-shell.technician-dashboard-page .main-container > main {
+  background: #ffffff !important;
+  background-image: none !important;
+}
+
+html.theme-light body.app-shell.technician-dashboard-page #shared-sidebar #sidebar {
+  box-shadow: none !important;
+}
+
+html.theme-light body.app-shell.technician-dashboard-page .main-container > main > .page-section.active {
+  border: 1px solid #edf1ee !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light main :is(
+  .tech-card,
+  .tech-card-soft,
+  .tech-summary-card,
+  .summary-card,
+  .glass,
+  .recent-reports-table,
+  .faculty-dashboard-table-wrap
+) {
+  border-width: 1px !important;
+  border-color: #edf1ee !important;
+  box-shadow: none !important;
+}
+
+html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports :is(
+  .maintenance-report-stat,
+  .maintenance-report-panel
+) {
+  border-color: #edf1ee !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+}
+
 html body.app-shell.technician-dashboard-page .main-container > main {
   box-sizing: border-box;
   gap: 0;
@@ -29,10 +118,6 @@ html body.app-shell.technician-dashboard-page .comlab-slim-page-header .system-p
   display: block !important;
   max-width: min(12rem, 24vw) !important;
   color: #f0fdf4 !important;
-}
-
-html body.app-shell.technician-dashboard-page #technician-page-title {
-  display: none !important;
 }
 
 html body.app-shell.technician-dashboard-page .main-container.theme-dark .dashboard-metric-section-heading > div > span {
@@ -287,16 +372,718 @@ html body.app-shell.technician-dashboard-page .reporter-summary .recent-reports-
 }
 
 html body.app-shell.technician-dashboard-page .dashboard-weekly-check {
-  padding: 1rem 1.15rem !important;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .9rem 1rem;
+  padding: 1.15rem 1.25rem !important;
   border-width: 1px !important;
-  border-radius: .95rem !important;
+  border-radius: 1rem !important;
+  background:
+    radial-gradient(circle at 0% 50%, rgba(34, 197, 94, .13), transparent 30%),
+    linear-gradient(135deg, rgba(10, 48, 31, .96), rgba(7, 29, 20, .96)) !important;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-check-icon {
+  display: grid;
+  width: 3.25rem;
+  height: 3.25rem;
+  flex: 0 0 3.25rem;
+  place-items: center;
+  border: 1px solid rgba(110, 231, 183, .28);
+  border-radius: 1rem;
+  background: rgba(34, 197, 94, .14);
+  color: #86efac;
+  font-size: 1.25rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-check-copy {
+  min-width: 0;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-check-eyebrow {
+  display: block;
+  margin-bottom: .15rem;
+  color: #86efac;
+  font-size: .64rem;
+  font-weight: 850;
+  letter-spacing: .12em;
+  text-transform: uppercase;
 }
 
 html body.app-shell.technician-dashboard-page .dashboard-weekly-check h3 {
   margin: 0 !important;
-  color: #17291e;
-  font-size: 1rem !important;
+  color: #e5f4e9;
+  font-size: 1.05rem !important;
   font-weight: 800 !important;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-check-description {
+  margin: .25rem 0 0;
+  color: #b6d7c8;
+  font-size: .76rem;
+  line-height: 1.5;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-check-scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-top: .55rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-check-scope > span {
+  display: inline-flex;
+  align-items: center;
+  gap: .32rem;
+  padding: .2rem .48rem;
+  border: 1px solid rgba(134, 239, 172, .17);
+  border-radius: 999px;
+  background: rgba(3, 34, 24, .58);
+  color: #c5e8d1;
+  font-size: .65rem;
+  font-weight: 700;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-check-action {
+  display: inline-flex;
+  min-height: 2.65rem;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  padding: .65rem .95rem;
+  border: 1px solid rgba(134, 239, 172, .35);
+  border-radius: .75rem;
+  background: linear-gradient(135deg, #168c4d, #11743f);
+  color: #f0fdf4;
+  font-size: .78rem;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(2, 20, 12, .2);
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-check-action:hover {
+  background: linear-gradient(135deg, #1a9b56, #14834a);
+  box-shadow: 0 8px 20px rgba(2, 20, 12, .28);
+  transform: translateY(-1px);
+}
+
+html body.app-shell.technician-dashboard-page .weekly-check-action:focus-visible {
+  outline: 2px solid #86efac;
+  outline-offset: 3px;
+}
+
+html body.app-shell.technician-dashboard-page #weekly-inventory.active {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(.85rem, 1.5vw, 1.25rem) !important;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .15rem .1rem .85rem;
+  border-bottom: 1px solid rgba(134, 239, 172, .14);
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-eyebrow {
+  display: block;
+  margin-bottom: .15rem;
+  color: #86efac;
+  font-size: .62rem;
+  font-weight: 850;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-header h2 {
+  margin: 0;
+  color: #e5f4e9;
+  font-size: 1.1rem;
+  font-weight: 850;
+  line-height: 1.25;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-header p {
+  margin: .2rem 0 0;
+  color: #a9c5b2;
+  font-size: .73rem;
+  line-height: 1.45;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-flow li {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: .55rem;
+  padding: .65rem;
+  border: 1px solid rgba(134, 239, 172, .13);
+  border-radius: .75rem;
+  background: rgba(3, 34, 24, .38);
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-flow li > span {
+  display: grid;
+  width: 1.45rem;
+  height: 1.45rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(34, 197, 94, .16);
+  color: #86efac;
+  font-size: .68rem;
+  font-weight: 850;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-flow li div { min-width: 0; }
+html body.app-shell.technician-dashboard-page .weekly-inventory-flow strong {
+  display: block;
+  color: #d8f3e0;
+  font-size: .68rem;
+  line-height: 1.3;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-flow small {
+  display: block;
+  margin-top: .15rem;
+  color: #9cb5a3;
+  font-size: .61rem;
+  line-height: 1.4;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-start-button,
+html body.app-shell.technician-dashboard-page .weekly-inventory-complete-button {
+  display: inline-flex;
+  min-height: 2.35rem !important;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  padding: .5rem .8rem;
+  border: 1px solid rgba(134, 239, 172, .3);
+  border-radius: .7rem;
+  background: linear-gradient(135deg, #168c4d, #11743f);
+  color: #f0fdf4;
+  font-size: .73rem !important;
+  font-weight: 800;
+  line-height: 1.2;
+  transition: background .16s ease, transform .16s ease;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-start-button:hover,
+html body.app-shell.technician-dashboard-page .weekly-inventory-complete-button:hover {
+  background: linear-gradient(135deg, #1a9b56, #14834a);
+  transform: translateY(-1px);
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-complete-button:disabled {
+  cursor: not-allowed;
+  opacity: .48;
+  transform: none;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-start-button:focus-visible,
+html body.app-shell.technician-dashboard-page .weekly-inventory-complete-button:focus-visible,
+html body.app-shell.technician-dashboard-page .weekly-inventory-check-card:focus-visible,
+html body.app-shell.technician-dashboard-page .weekly-inventory-save-button:focus-visible,
+html body.app-shell.technician-dashboard-page .weekly-inventory-page-button:focus-visible {
+  outline: 2px solid #86efac;
+  outline-offset: 2px;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-message:not(.hidden) {
+  padding: .65rem .8rem;
+  border: 1px solid rgba(110, 231, 183, .2);
+  border-radius: .7rem;
+  background: rgba(34, 197, 94, .08);
+  color: #d1fae5;
+  font-size: .75rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-message.is-error {
+  border-color: rgba(248, 113, 113, .32);
+  background: rgba(239, 68, 68, .09);
+  color: #fecaca;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-list {
+  display: grid;
+  gap: .55rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-check-card {
+  display: grid;
+  width: 100%;
+  min-height: 3.8rem !important;
+  grid-template-columns: minmax(10rem, 1fr) minmax(16rem, 1.4fr) auto auto;
+  align-items: center;
+  gap: .65rem 1rem;
+  padding: .6rem .8rem;
+  border: 1px solid rgba(134, 239, 172, .14);
+  border-radius: .8rem;
+  background: rgba(3, 34, 24, .52);
+  color: #e5f4e9;
+  text-align: left;
+  transition: border-color .16s ease, background .16s ease, transform .16s ease;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-check-card:hover {
+  border-color: rgba(134, 239, 172, .4);
+  background: rgba(8, 48, 30, .72);
+  transform: translateY(-1px);
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-check-identity {
+  display: grid;
+  min-width: 0;
+  gap: .12rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-check-identity strong {
+  overflow: hidden;
+  color: #e5f4e9;
+  font-size: .79rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-check-identity small {
+  color: #9cb5a3;
+  font-size: .65rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-check-counts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(2.5rem, 1fr));
+  gap: .35rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-check-counts > span {
+  display: flex;
+  align-items: baseline;
+  gap: .3rem;
+  white-space: nowrap;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-check-counts small {
+  color: #9cb5a3;
+  font-size: .6rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-check-counts strong {
+  color: #d1fae5;
+  font-size: .69rem;
+  font-variant-numeric: tabular-nums;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-check-status {
+  justify-self: end;
+  padding: .24rem .52rem;
+  border: 1px solid rgba(110, 231, 183, .2);
+  border-radius: 999px;
+  background: rgba(34, 197, 94, .1);
+  color: #bbf7d0;
+  font-size: .62rem;
+  font-weight: 750;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-check-arrow {
+  color: #86efac;
+  font-size: .7rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-empty {
+  padding: 1.2rem;
+  border: 1px dashed rgba(134, 239, 172, .2);
+  border-radius: .8rem;
+  color: #9cb5a3;
+  font-size: .75rem;
+  text-align: center;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-empty-state,
+html body.app-shell.technician-dashboard-page .weekly-inventory-loading,
+html body.app-shell.technician-dashboard-page .weekly-inventory-open-error {
+  display: flex;
+  min-height: 5rem;
+  align-items: center;
+  gap: .8rem;
+  padding: .9rem 1rem;
+  border: 1px dashed rgba(134, 239, 172, .2);
+  border-radius: .8rem;
+  background: rgba(3, 34, 24, .28);
+  color: #a9c5b2;
+  font-size: .73rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-empty-state > i,
+html body.app-shell.technician-dashboard-page .weekly-inventory-loading > i {
+  color: #86efac;
+  font-size: 1rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-empty-state strong {
+  display: block;
+  color: #e5f4e9;
+  font-size: .78rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-empty-state p {
+  margin: .15rem 0 0;
+  color: #9cb5a3;
+  font-size: .68rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-open-error {
+  border-style: solid;
+  border-color: rgba(248, 113, 113, .32);
+  background: rgba(239, 68, 68, .08);
+  color: #fecaca;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-detail-panel {
+  display: grid;
+  gap: .75rem;
+  padding: .9rem;
+  border: 1px solid rgba(134, 239, 172, .16);
+  border-radius: .9rem;
+  background: rgba(3, 23, 16, .56);
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-detail-header h3 {
+  margin: 0;
+  color: #e5f4e9;
+  font-size: .92rem;
+  font-weight: 800;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-detail-header p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .32rem;
+  margin: .18rem 0 0;
+  color: #9cb5a3;
+  font-size: .67rem;
+  text-transform: capitalize;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-progress {
+  display: grid;
+  gap: .35rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-progress-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  color: #a9c5b2;
+  font-size: .66rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-progress-copy strong { color: #d8f3e0; }
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-progress-track {
+  height: .42rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(134, 239, 172, .12);
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #16a34a, #86efac);
+  transition: width .2s ease;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-instructions {
+  margin: 0;
+  color: #a9c5b2;
+  font-size: .7rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-search-row {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-search {
+  display: flex;
+  min-width: 0;
+  min-height: 2.35rem;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: .45rem;
+  padding: 0 .65rem;
+  border: 1px solid rgba(134, 239, 172, .17);
+  border-radius: .65rem;
+  background: rgba(3, 16, 11, .65);
+  color: #86efac;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.2rem !important;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #e5f4e9;
+  font-size: .72rem !important;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-search input::placeholder { color: #789584; }
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-search-count {
+  flex: 0 0 auto;
+  color: #9cb5a3;
+  font-size: .66rem;
+  white-space: nowrap;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-table-wrap {
+  max-height: 60vh;
+  overflow: auto;
+  border: 1px solid rgba(134, 239, 172, .15);
+  border-radius: .7rem;
+  scrollbar-color: #426653 #0a2119;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: #c3d6c9;
+  font-size: .7rem !important;
+  text-align: left;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-table th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: .5rem .55rem;
+  border-bottom: 1px solid rgba(134, 239, 172, .16);
+  background: #10271a;
+  color: #b6d7c8;
+  font-size: .61rem !important;
+  font-weight: 800;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-table td {
+  padding: .42rem .55rem;
+  border-bottom: 1px solid rgba(134, 239, 172, .09);
+  background: transparent !important;
+  color: #c3d6c9;
+  font-size: .69rem !important;
+  line-height: 1.35 !important;
+  vertical-align: middle;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-table tbody tr {
+  background: var(--app-table-row-bg, #0a2119);
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-table tbody tr:nth-child(even) {
+  background: var(--app-table-row-alt-bg, #0c281d);
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-table tbody tr:hover { background: #123523; }
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-equipment-name {
+  display: block;
+  color: #e5f4e9;
+  font-size: .7rem;
+  font-weight: 750;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-equipment-id {
+  display: block;
+  margin-top: .08rem;
+  color: #91ad9a;
+  font-size: .61rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-current-status {
+  display: inline-block;
+  padding: .18rem .4rem;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, .1);
+  color: #b6d7c8;
+  font-size: .61rem;
+  white-space: nowrap;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-select {
+  width: 100%;
+  min-width: 5.2rem;
+  min-height: 2rem !important;
+  padding: .28rem 1.35rem .28rem .45rem;
+  border: 1px solid rgba(134, 239, 172, .18);
+  border-radius: .55rem;
+  background: #10271a;
+  color: #d1fae5;
+  font-size: .66rem !important;
+  line-height: 1.2;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-save-button,
+html body.app-shell.technician-dashboard-page .weekly-inventory-page-button {
+  display: inline-flex;
+  min-height: 2rem !important;
+  align-items: center;
+  justify-content: center;
+  padding: .3rem .55rem;
+  border: 1px solid rgba(110, 231, 183, .2);
+  border-radius: .5rem;
+  background: rgba(34, 197, 94, .1);
+  color: #a7f3c0;
+  font-size: .65rem !important;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-row-save-state {
+  display: block;
+  margin-bottom: .2rem;
+  color: #9cb5a3;
+  font-size: .58rem;
+  white-space: nowrap;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-table tbody tr[data-weekly-inventory-saved="true"] .weekly-inventory-row-save-state {
+  color: #86efac;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-save-button:hover,
+html body.app-shell.technician-dashboard-page .weekly-inventory-page-button:hover:not(:disabled) {
+  border-color: rgba(110, 231, 183, .4);
+  background: rgba(34, 197, 94, .2);
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-pagination {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: .15rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-pagination > div { gap: .35rem; }
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-page-button {
+  min-width: 2rem;
+  padding: .3rem .48rem;
+}
+
+html body.app-shell.technician-dashboard-page .weekly-inventory-page-button[aria-current="page"] {
+  border-color: #168c4d;
+  background: #168c4d;
+  color: #fff;
+}
+
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-header { border-bottom-color: #dbe8df; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-eyebrow { color: #16834a; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-flow li,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-empty-state,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-loading { border-color: #d6e5da; background: #f7fbf8; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-flow li > span { background: #e6f5eb; color: #16834a; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-flow strong,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-empty-state strong,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-progress-copy strong { color: #294332; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-flow small,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-empty-state p,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-progress-copy { color: #607568; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-header h2,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-detail-header h3 { color: #17291e; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-header p,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-instructions,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-detail-header p { color: #607568; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-check-card,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-detail-panel { border-color: #d6e5da; background: #fff; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-check-card:hover { border-color: #8dbb9b; background: #f3faf5; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-check-identity strong,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-equipment-name { color: #20382a; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-check-identity small,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-check-counts small,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-search-count,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-equipment-id { color: #718378; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-check-counts strong { color: #315b40; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-check-status { border-color: #c8e3d0; background: #edf8f0; color: #17643a; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-table-wrap { border-color: #d6e5da; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-table th { border-color: #d6e5da; background: #edf6f0; color: #405b49; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-table td { border-color: #e5eee8; color: #405348; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-table tbody tr { background: #fff; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-table tbody tr:nth-child(even) { background: #f7faf8; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-table tbody tr:hover { background: #edf7f0; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-current-status { background: #f0f5f1; color: #42604c; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-select { border-color: #d1e0d5; background: #fff; color: #294332; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-save-button,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-inventory-page-button { border-color: #cce0d2; background: #f1f8f3; color: #247447; }
+
+@media (max-width: 767px) {
+  html body.app-shell.technician-dashboard-page .weekly-inventory-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  html body.app-shell.technician-dashboard-page .weekly-inventory-start-button { width: auto; }
+  html body.app-shell.technician-dashboard-page .weekly-inventory-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html body.app-shell.technician-dashboard-page .weekly-inventory-check-card {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: .5rem;
+    padding: .65rem;
+  }
+  html body.app-shell.technician-dashboard-page .weekly-inventory-check-identity { grid-column: 1; }
+  html body.app-shell.technician-dashboard-page .weekly-inventory-check-status { grid-column: 2; }
+  html body.app-shell.technician-dashboard-page .weekly-inventory-check-arrow { grid-column: 3; }
+  html body.app-shell.technician-dashboard-page .weekly-inventory-check-counts {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-top: .45rem;
+    border-top: 1px solid rgba(134, 239, 172, .1);
+  }
+  html body.app-shell.technician-dashboard-page .weekly-inventory-check-counts > span { justify-content: space-between; }
+  html body.app-shell.technician-dashboard-page .weekly-inventory-detail-panel { padding: .7rem; }
+  html body.app-shell.technician-dashboard-page .weekly-inventory-table-wrap { max-height: 58vh; }
+}
+
+@media (max-width: 520px) {
+  html body.app-shell.technician-dashboard-page .weekly-inventory-flow { grid-template-columns: minmax(0, 1fr); }
+  html body.app-shell.technician-dashboard-page .weekly-inventory-detail-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  html body.app-shell.technician-dashboard-page .weekly-inventory-complete-button { width: 100%; }
+  html body.app-shell.technician-dashboard-page .weekly-inventory-check-counts small { font-size: .56rem; }
+  html body.app-shell.technician-dashboard-page .weekly-inventory-check-counts > span { gap: .15rem; }
+  html body.app-shell.technician-dashboard-page .weekly-inventory-search-row { align-items: flex-start; flex-direction: column; }
 }
 
 html body.app-shell.technician-dashboard-page .main-container.theme-light #dashboard,
@@ -312,6 +1099,410 @@ html body.app-shell.technician-dashboard-page .main-container.theme-light .repor
 html body.app-shell.technician-dashboard-page .main-container.theme-light .dashboard-weekly-check h3 {
   color: #17291e !important;
 }
+
+html body.app-shell.technician-dashboard-page .main-container.theme-light .dashboard-weekly-check {
+  background:
+    radial-gradient(circle at 0% 50%, rgba(34, 197, 94, .09), transparent 30%),
+    linear-gradient(135deg, #fff, #f3faf5) !important;
+}
+
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-check-eyebrow { color: #16834a; }
+
+html body.app-shell.technician-dashboard-page .semester-check-summary {
+  display: grid;
+  gap: .8rem;
+  padding: .9rem 1rem;
+  border: 1px solid rgba(134, 239, 172, .2);
+  border-radius: .9rem;
+  background: linear-gradient(120deg, rgba(17, 91, 52, .34), rgba(3, 34, 24, .52));
+}
+
+html body.app-shell.technician-dashboard-page .semester-check-summary-main {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+html body.app-shell.technician-dashboard-page .semester-check-summary-icon,
+html body.app-shell.technician-dashboard-page .semester-check-lab-icon {
+  display: grid;
+  width: 2.45rem;
+  height: 2.45rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(134, 239, 172, .2);
+  border-radius: .75rem;
+  background: rgba(34, 197, 94, .13);
+  color: #86efac;
+}
+
+html body.app-shell.technician-dashboard-page .semester-check-summary-title { min-width: 0; flex: 1 1 auto; }
+html body.app-shell.technician-dashboard-page .semester-check-summary-title > span {
+  color: #86efac;
+  font-size: .6rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+html body.app-shell.technician-dashboard-page .semester-check-summary-title h3 {
+  margin: .1rem 0;
+  color: #e5f4e9;
+  font-size: .98rem;
+  font-weight: 850;
+}
+
+html body.app-shell.technician-dashboard-page .semester-check-summary-title p {
+  margin: 0;
+  color: #a9c5b2;
+  font-size: .68rem;
+}
+
+html body.app-shell.technician-dashboard-page .semester-check-status-badge,
+html body.app-shell.technician-dashboard-page .semester-check-readonly-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: .35rem;
+  padding: .32rem .58rem;
+  border: 1px solid rgba(148, 163, 184, .24);
+  border-radius: 999px;
+  background: rgba(148, 163, 184, .1);
+  color: #d3ded7;
+  font-size: .62rem;
+  font-weight: 800;
+  text-transform: capitalize;
+}
+
+html body.app-shell.technician-dashboard-page .semester-check-status-badge.is-ongoing { border-color: rgba(74, 222, 128, .35); background: rgba(34, 197, 94, .12); color: #86efac; }
+html body.app-shell.technician-dashboard-page .semester-check-status-badge.is-upcoming { border-color: rgba(96, 165, 250, .35); background: rgba(59, 130, 246, .12); color: #bfdbfe; }
+html body.app-shell.technician-dashboard-page .semester-check-status-badge.is-overdue { border-color: rgba(248, 113, 113, .38); background: rgba(239, 68, 68, .12); color: #fecaca; }
+html body.app-shell.technician-dashboard-page .semester-check-status-badge.is-completed { border-color: rgba(134, 239, 172, .3); background: rgba(134, 239, 172, .1); color: #bbf7d0; }
+
+html body.app-shell.technician-dashboard-page .semester-check-summary-progress { display: grid; gap: .35rem; }
+html body.app-shell.technician-dashboard-page .semester-check-progress-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  color: #a9c5b2;
+  font-size: .66rem;
+}
+html body.app-shell.technician-dashboard-page .semester-check-progress-copy strong { color: #e5f4e9; }
+html body.app-shell.technician-dashboard-page .semester-check-progress-track {
+  height: .42rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(134, 239, 172, .12);
+}
+html body.app-shell.technician-dashboard-page .semester-check-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #16a34a, #86efac);
+  transition: width .2s ease;
+}
+
+html body.app-shell.technician-dashboard-page .semester-check-skeleton,
+html body.app-shell.technician-dashboard-page .semester-check-skeleton-row {
+  min-height: 5.2rem;
+  border: 1px solid rgba(134, 239, 172, .12);
+  border-radius: .85rem;
+  background: linear-gradient(100deg, rgba(134, 239, 172, .04) 20%, rgba(134, 239, 172, .12) 38%, rgba(134, 239, 172, .04) 60%);
+  background-size: 220% 100%;
+  animation: semester-check-skeleton-shimmer 1.4s ease infinite;
+}
+html body.app-shell.technician-dashboard-page .semester-check-skeleton-row { min-height: 3.8rem; }
+@keyframes semester-check-skeleton-shimmer { to { background-position-x: -220%; } }
+
+html body.app-shell.technician-dashboard-page .semester-check-toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: .8rem;
+}
+html body.app-shell.technician-dashboard-page .semester-check-toolbar h3 {
+  margin: 0;
+  color: #e5f4e9;
+  font-size: .85rem;
+  font-weight: 850;
+}
+html body.app-shell.technician-dashboard-page .semester-check-toolbar p {
+  margin: .15rem 0 0;
+  color: #9cb5a3;
+  font-size: .66rem;
+}
+html body.app-shell.technician-dashboard-page .semester-check-toolbar label {
+  display: grid;
+  gap: .2rem;
+  color: #a9c5b2;
+  font-size: .6rem;
+  font-weight: 750;
+}
+html body.app-shell.technician-dashboard-page .semester-check-toolbar select {
+  min-width: 14rem;
+  min-height: 2.1rem;
+  padding: .35rem .55rem;
+  border: 1px solid rgba(134, 239, 172, .2);
+  border-radius: .55rem;
+  background: #10271a;
+  color: #e5f4e9;
+  font-size: .68rem;
+}
+
+html body.app-shell.technician-dashboard-page .semester-check-labs { display: grid; gap: .45rem; }
+html body.app-shell.technician-dashboard-page .semester-check-lab-card {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: .65rem;
+  padding: .55rem .7rem;
+  border: 1px solid rgba(134, 239, 172, .14);
+  border-radius: .75rem;
+  background: rgba(3, 34, 24, .4);
+  color: #d5e9db;
+  text-align: left;
+  transition: border-color .16s ease, background .16s ease;
+}
+html body.app-shell.technician-dashboard-page .semester-check-lab-card:hover,
+html body.app-shell.technician-dashboard-page .semester-check-lab-card.is-selected {
+  border-color: rgba(134, 239, 172, .4);
+  background: rgba(15, 73, 43, .48);
+}
+html body.app-shell.technician-dashboard-page .semester-check-lab-card.is-selected { box-shadow: inset 3px 0 #4ade80; }
+html body.app-shell.technician-dashboard-page .semester-check-lab-icon { width: 2rem; height: 2rem; border-radius: .6rem; font-size: .7rem; }
+html body.app-shell.technician-dashboard-page .semester-check-lab-copy { display: grid; min-width: 0; gap: .1rem; }
+html body.app-shell.technician-dashboard-page .semester-check-lab-copy strong { overflow: hidden; color: #e5f4e9; font-size: .72rem; text-overflow: ellipsis; white-space: nowrap; }
+html body.app-shell.technician-dashboard-page .semester-check-lab-copy small,
+html body.app-shell.technician-dashboard-page .semester-check-lab-progress small { color: #9cb5a3; font-size: .6rem; }
+html body.app-shell.technician-dashboard-page .semester-check-lab-progress { display: grid; min-width: 0; max-width: 28rem; justify-items: end; gap: .1rem; }
+html body.app-shell.technician-dashboard-page .semester-check-lab-progress strong { color: #c9f3d4; font-size: .7rem; }
+html body.app-shell.technician-dashboard-page .semester-check-lab-progress small { text-align: right; white-space: normal; }
+html body.app-shell.technician-dashboard-page .semester-check-lab-status.is-completed { color: #86efac; }
+html body.app-shell.technician-dashboard-page .semester-check-lab-status.is-in_progress { color: #fcd34d; }
+html body.app-shell.technician-dashboard-page .semester-check-lab-status.is-not_started { color: #cbd5e1; }
+html body.app-shell.technician-dashboard-page .semester-check-lab-issues { line-height: 1.35; }
+html body.app-shell.technician-dashboard-page .semester-check-lab-card > i { color: #86efac; font-size: .65rem; }
+
+html body.app-shell.technician-dashboard-page .semester-check-empty {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .8rem;
+  padding: 1rem;
+  border: 1px dashed rgba(134, 239, 172, .25);
+  border-radius: .9rem;
+  background: rgba(3, 34, 24, .28);
+}
+html body.app-shell.technician-dashboard-page .semester-check-empty.hidden,
+html body.app-shell.technician-dashboard-page .semester-check-modal.hidden,
+html body.app-shell.technician-dashboard-page .semester-check-modal .hidden { display: none !important; }
+html body.semester-check-modal-open { overflow: hidden; }
+html body.app-shell.technician-dashboard-page .semester-check-empty > i { color: #86efac; font-size: 1.3rem; }
+html body.app-shell.technician-dashboard-page .semester-check-empty strong { color: #e5f4e9; font-size: .78rem; }
+html body.app-shell.technician-dashboard-page .semester-check-empty p { margin: .15rem 0 0; color: #9cb5a3; font-size: .66rem; }
+
+html body.app-shell.technician-dashboard-page .semester-check-modal:not(.hidden) {
+  position: fixed;
+  z-index: 10050;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+html body.app-shell.technician-dashboard-page .semester-check-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(1, 10, 6, .76);
+  backdrop-filter: blur(5px);
+}
+html body.app-shell.technician-dashboard-page .semester-check-modal-panel {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 48rem);
+  max-height: min(92vh, 54rem);
+  overflow: auto;
+  padding: 1.15rem;
+  border: 1px solid rgba(134, 239, 172, .24);
+  border-radius: 1rem;
+  background: #0b1c13;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, .48);
+  color: #e5f4e9;
+}
+html body.app-shell.technician-dashboard-page .semester-check-modal-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: .7rem; }
+html body.app-shell.technician-dashboard-page .semester-check-modal-heading h2 { margin: .1rem 0 0; color: #e5f4e9; font-size: 1.05rem; font-weight: 850; }
+html body.app-shell.technician-dashboard-page .semester-check-modal-close {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid rgba(134, 239, 172, .2);
+  border-radius: .6rem;
+  background: rgba(134, 239, 172, .06);
+  color: #c5dfce;
+}
+html body.app-shell.technician-dashboard-page .semester-check-stepper {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .4rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+html body.app-shell.technician-dashboard-page .semester-check-stepper li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: .4rem;
+  padding: .5rem;
+  border-bottom: 2px solid rgba(134, 239, 172, .12);
+  color: #8fa99a;
+  font-size: .62rem;
+  font-weight: 700;
+}
+html body.app-shell.technician-dashboard-page .semester-check-stepper li span {
+  display: grid;
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(134, 239, 172, .1);
+  color: #a9c5b2;
+}
+html body.app-shell.technician-dashboard-page .semester-check-stepper li.is-current,
+html body.app-shell.technician-dashboard-page .semester-check-stepper li.is-done { border-color: #4ade80; color: #d8f3e0; }
+html body.app-shell.technician-dashboard-page .semester-check-stepper li.is-current span,
+html body.app-shell.technician-dashboard-page .semester-check-stepper li.is-done span { background: #168c4d; color: #fff; }
+html body.app-shell.technician-dashboard-page .semester-check-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+html body.app-shell.technician-dashboard-page .semester-check-form-grid label { display: grid; gap: .3rem; color: #c5dfce; font-size: .68rem; font-weight: 750; }
+html body.app-shell.technician-dashboard-page .semester-check-form-grid input,
+html body.app-shell.technician-dashboard-page .semester-check-form-grid select,
+html body.app-shell.technician-dashboard-page .semester-check-form-grid textarea,
+html body.app-shell.technician-dashboard-page .semester-check-lab-option input[type="date"] {
+  width: 100%;
+  min-height: 2.3rem;
+  padding: .45rem .6rem;
+  border: 1px solid rgba(134, 239, 172, .2);
+  border-radius: .6rem;
+  background: #07150e;
+  color: #e5f4e9;
+  font-size: .7rem;
+}
+html body.app-shell.technician-dashboard-page .semester-check-form-grid textarea { resize: vertical; }
+html body.app-shell.technician-dashboard-page .semester-check-form-wide { grid-column: 1 / -1; }
+html body.app-shell.technician-dashboard-page .semester-check-form-hint,
+html body.app-shell.technician-dashboard-page .semester-check-frequency-note { color: #9cb5a3; font-size: .65rem; line-height: 1.5; }
+html body.app-shell.technician-dashboard-page .semester-check-frequency-note { align-self: center; margin: 0; }
+html body.app-shell.technician-dashboard-page .semester-check-scope-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; color: #a9c5b2; font-size: .65rem; }
+html body.app-shell.technician-dashboard-page .semester-check-select-all,
+html body.app-shell.technician-dashboard-page .semester-check-confirm { display: flex; align-items: flex-start; gap: .5rem; color: #c5dfce; font-size: .67rem; }
+html body.app-shell.technician-dashboard-page .semester-check-select-all input,
+html body.app-shell.technician-dashboard-page .semester-check-confirm input { accent-color: #16a34a; }
+html body.app-shell.technician-dashboard-page .semester-check-lab-options { display: grid; max-height: 17rem; gap: .4rem; overflow: auto; margin: .6rem 0; }
+html body.app-shell.technician-dashboard-page .semester-check-lab-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(8rem, .45fr);
+  align-items: center;
+  gap: .55rem;
+  padding: .55rem;
+  border: 1px solid rgba(134, 239, 172, .13);
+  border-radius: .65rem;
+  background: rgba(134, 239, 172, .035);
+}
+html body.app-shell.technician-dashboard-page .semester-check-lab-option > input[type="checkbox"] { accent-color: #16a34a; }
+html body.app-shell.technician-dashboard-page .semester-check-lab-option strong { display: block; color: #d8f3e0; font-size: .67rem; }
+html body.app-shell.technician-dashboard-page .semester-check-lab-option small { display: block; color: #8fa99a; font-size: .58rem; }
+html body.app-shell.technician-dashboard-page .semester-check-lab-option-count { color: #a9c5b2; font-size: .6rem; white-space: nowrap; }
+html body.app-shell.technician-dashboard-page .semester-check-lab-option input[type="date"] { min-height: 1.9rem; font-size: .6rem; }
+html body.app-shell.technician-dashboard-page .semester-check-selected-count {
+  padding: .55rem .65rem;
+  border-radius: .6rem;
+  background: rgba(34, 197, 94, .1);
+  color: #86efac;
+  font-size: .68rem;
+  font-weight: 800;
+}
+html body.app-shell.technician-dashboard-page .semester-check-review {
+  display: grid;
+  gap: .28rem;
+  margin: .85rem 0;
+  padding: .75rem;
+  border: 1px solid rgba(134, 239, 172, .17);
+  border-radius: .7rem;
+  background: rgba(34, 197, 94, .07);
+  color: #a9c5b2;
+  font-size: .68rem;
+}
+html body.app-shell.technician-dashboard-page .semester-check-review strong { color: #d8f3e0; font-size: .78rem; }
+html body.app-shell.technician-dashboard-page .semester-check-review small { color: #8fa99a; }
+html body.app-shell.technician-dashboard-page .semester-check-modal-message { min-height: 1.1rem; margin-top: .5rem; color: #fca5a5; font-size: .67rem; }
+html body.app-shell.technician-dashboard-page .semester-check-modal-actions { display: flex; align-items: center; justify-content: flex-end; gap: .6rem; margin-top: .65rem; }
+html body.app-shell.technician-dashboard-page .semester-check-modal-actions > span { margin-right: auto; color: #8fa99a; font-size: .62rem; }
+html body.app-shell.technician-dashboard-page .semester-check-secondary-button { min-height: 2.2rem; padding: .4rem .8rem; border: 1px solid rgba(134, 239, 172, .2); border-radius: .6rem; background: transparent; color: #c5dfce; font-size: .68rem; font-weight: 750; }
+html body.app-shell.technician-dashboard-page .semester-check-modal-actions button:disabled { cursor: wait; opacity: .65; }
+
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-summary,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-lab-card,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-empty { border-color: #d6e5da; background: #fff; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-summary-title h3,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-toolbar h3,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-lab-copy strong,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-empty strong { color: #20382a; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-summary-title p,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-progress-copy,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-toolbar p,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-lab-copy small,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-empty p { color: #607568; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-summary-title > span,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-progress-copy strong { color: #17643a; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-toolbar select { border-color: #d1e0d5; background: #fff; color: #294332; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-modal-panel { border-color: #cfe0d4; background: #fff; color: #294332; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-modal-heading h2,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-stepper li.is-current,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-stepper li.is-done,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-lab-option strong,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-review strong { color: #20382a; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-form-grid label,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-select-all,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-confirm { color: #405b49; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-form-grid input,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-form-grid select,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-form-grid textarea,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-lab-option input[type="date"] { border-color: #d1e0d5; background: #fff; color: #294332; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-lab-option,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-review { border-color: #d6e5da; background: #f7fbf8; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-lab-option small,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-review small,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-frequency-note,
+html body.app-shell.technician-dashboard-page .main-container.theme-light .semester-check-form-hint { color: #607568; }
+
+@media (max-width: 640px) {
+  html body.app-shell.technician-dashboard-page .semester-check-toolbar { align-items: stretch; flex-direction: column; }
+  html body.app-shell.technician-dashboard-page .semester-check-toolbar select { width: 100%; min-width: 0; }
+  html body.app-shell.technician-dashboard-page .semester-check-empty { grid-template-columns: auto minmax(0, 1fr); }
+  html body.app-shell.technician-dashboard-page .semester-check-empty .weekly-inventory-start-button { grid-column: 1 / -1; }
+  html body.app-shell.technician-dashboard-page .semester-check-summary-main { align-items: flex-start; flex-wrap: wrap; }
+  html body.app-shell.technician-dashboard-page .semester-check-status-badge { margin-left: 3.2rem; }
+  html body.app-shell.technician-dashboard-page .semester-check-lab-option { grid-template-columns: auto minmax(0, 1fr) auto; }
+  html body.app-shell.technician-dashboard-page .semester-check-lab-option input[type="date"] { grid-column: 2 / -1; }
+  html body.app-shell.technician-dashboard-page .semester-check-lab-progress { max-width: 15rem; }
+}
+
+@media (max-width: 480px) {
+  html body.app-shell.technician-dashboard-page .semester-check-modal:not(.hidden) { padding: .4rem; }
+  html body.app-shell.technician-dashboard-page .semester-check-modal-panel { max-height: 96vh; padding: .8rem; }
+  html body.app-shell.technician-dashboard-page .semester-check-form-grid { grid-template-columns: minmax(0, 1fr); }
+  html body.app-shell.technician-dashboard-page .semester-check-form-wide { grid-column: auto; }
+  html body.app-shell.technician-dashboard-page .semester-check-stepper li { align-items: flex-start; flex-direction: column; font-size: .57rem; }
+  html body.app-shell.technician-dashboard-page .semester-check-progress-copy { align-items: flex-start; flex-direction: column; }
+  html body.app-shell.technician-dashboard-page .semester-check-lab-card { grid-template-columns: auto minmax(0, 1fr) auto; }
+  html body.app-shell.technician-dashboard-page .semester-check-lab-card > i { display: none; }
+}
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-check-description { color: #5b7564; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-check-icon { border-color: #bfe2ca; background: #e6f5ea; color: #16834a; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light .weekly-check-scope > span { border-color: #d3e6d9; background: #f3faf5; color: #315b40; }
 
 html body.app-shell.technician-dashboard-page .main-container.theme-light .dashboard-metric-section-heading > p,
 html body.app-shell.technician-dashboard-page .main-container.theme-light .recent-reports-caption {
@@ -904,6 +2095,25 @@ html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomp
     padding: .8rem !important;
   }
 
+  html body.app-shell.technician-dashboard-page .dashboard-weekly-check {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .75rem;
+    padding: .9rem !important;
+  }
+
+  html body.app-shell.technician-dashboard-page .weekly-check-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-basis: 2.75rem;
+    border-radius: .85rem;
+    font-size: 1.05rem;
+  }
+
+  html body.app-shell.technician-dashboard-page .weekly-check-action {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
   html body.app-shell.technician-dashboard-page .dashboard-metric-section-heading {
     align-items: flex-start;
     flex-direction: column;
@@ -958,9 +2168,11 @@ html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomp
 }
 
 @media (max-width: 767px) {
-  html body.app-shell.technician-dashboard-page .comlab-slim-page-header:not(#comlab-header-specificity) {
-    inset: 0 !important;
+  html body.app-shell.technician-portal.system-layout-page.technician-dashboard-page
+    .comlab-slim-page-header:not(#comlab-header-specificity):not(#comlab-header-specificity-2) {
+    inset: 0 0 auto 0 !important;
     width: 100% !important;
+    max-width: 100% !important;
     min-height: 2.8rem !important;
     height: 2.8rem !important;
     flex-wrap: nowrap !important;
@@ -970,38 +2182,54 @@ html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomp
     padding: .2rem .55rem !important;
   }
 
-  html body.app-shell.technician-dashboard-page .comlab-slim-page-header .system-dashboard-heading-main {
-    min-width: 2rem !important;
+  html body.app-shell.technician-portal.system-layout-page.technician-dashboard-page
+    .comlab-slim-page-header:not(#comlab-header-specificity):not(#comlab-header-specificity-2)
+    > .system-dashboard-heading-main {
+    display: flex !important;
+    width: auto !important;
+    position: static !important;
+    min-width: 0 !important;
     height: 2.2rem !important;
     flex: 1 1 auto !important;
     align-items: center !important;
+    order: 1 !important;
+    margin: 0 !important;
   }
 
-  html body.app-shell.technician-dashboard-page .comlab-slim-page-header #mobileMenuToggle {
+  html body.app-shell.technician-portal.system-layout-page.technician-dashboard-page
+    .comlab-slim-page-header:not(#comlab-header-specificity):not(#comlab-header-specificity-2)
+    #mobileMenuToggle {
     position: static !important;
     inset: auto !important;
     display: inline-flex !important;
-    width: 2rem !important;
-    height: 2rem !important;
-    min-height: 2rem !important;
-    flex: 0 0 2rem !important;
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+    min-height: 2.25rem !important;
+    flex: 0 0 2.25rem !important;
     align-items: center !important;
     justify-content: center !important;
     align-self: center !important;
+    order: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
     transform: none !important;
   }
 
-  html body.app-shell.technician-dashboard-page .comlab-slim-page-header .system-dashboard-heading-actions {
+  html body.app-shell.technician-portal.system-layout-page.technician-dashboard-page
+    .comlab-slim-page-header:not(#comlab-header-specificity):not(#comlab-header-specificity-2)
+    > .system-dashboard-heading-actions {
+    display: flex !important;
+    width: auto !important;
     height: 2.2rem !important;
-    min-width: max-content !important;
+    min-width: 0 !important;
     flex: 0 0 auto !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
     justify-content: flex-end !important;
     gap: .4rem !important;
+    order: 2 !important;
     margin: 0 0 0 auto !important;
+    padding: 0 !important;
     white-space: nowrap !important;
   }
 
@@ -1009,6 +2237,63 @@ html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomp
     align-self: center !important;
     margin: 0 !important;
     transform: none !important;
+  }
+
+  html body.app-shell.technician-portal.system-layout-page.technician-dashboard-page
+    .comlab-slim-page-header:not(#comlab-header-specificity):not(#comlab-header-specificity-2)
+    .system-dashboard-heading-actions > .system-profile-badge {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    width: 2.35rem !important;
+    min-width: 2.35rem !important;
+    max-width: 2.35rem !important;
+    height: 2.35rem !important;
+    min-height: 2.35rem !important;
+    flex: 0 0 2.35rem !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-decoration: none !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html body.app-shell.technician-portal.system-layout-page.technician-dashboard-page
+    .comlab-slim-page-header:not(#comlab-header-specificity):not(#comlab-header-specificity-2)
+    .system-dashboard-heading-actions > .system-profile-badge:focus-visible {
+    outline: 2px solid #34d399 !important;
+    outline-offset: 3px !important;
+  }
+
+  html body.app-shell.technician-portal.system-layout-page.technician-dashboard-page
+    .comlab-slim-page-header:not(#comlab-header-specificity):not(#comlab-header-specificity-2)
+    .system-profile-badge-avatar {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    flex: 0 0 100% !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: #06402b !important;
+    color: #a7f3d0 !important;
+  }
+
+  html body.app-shell.technician-portal.system-layout-page.technician-dashboard-page
+    .comlab-slim-page-header:not(#comlab-header-specificity):not(#comlab-header-specificity-2)
+    .system-profile-badge-copy {
+    display: none !important;
   }
 
   html body.app-shell.technician-dashboard-page .comlab-slim-page-header .profile-theme-controls,
@@ -1051,21 +2336,11 @@ html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomp
   }
 }
 
-@media (max-width: 420px) {
-  html body.app-shell.technician-dashboard-page .comlab-slim-page-header .system-profile-badge-copy {
-    display: flex !important;
-    max-width: 6.5rem !important;
-  }
-
-  html body.app-shell.technician-dashboard-page .comlab-slim-page-header .system-profile-badge-name {
-    max-width: 6.5rem !important;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html body.app-shell.technician-dashboard-page .recent-reports-link,
   html body.app-shell.technician-dashboard-page .dashboard-kpi-card,
-  html body.app-shell.technician-dashboard-page .recent-reports-table tbody tr {
+  html body.app-shell.technician-dashboard-page .recent-reports-table tbody tr,
+  html body.app-shell.technician-dashboard-page .weekly-check-action {
     transition: none !important;
   }
 }
@@ -1408,8 +2683,8 @@ html body.app-shell.technician-dashboard-page #accomplishments .report-actions b
 }
 
 html body.app-shell.technician-dashboard-page #accomplishments .report-actions button:disabled,
-html body.app-shell.technician-dashboard-page #accomplishments .report-pagination button:disabled {
-  cursor: wait;
+html body.app-shell.technician-dashboard-page #accomplishments .accomplishment-report-pagination button:disabled {
+  cursor: not-allowed;
   opacity: .6;
 }
 
@@ -1440,11 +2715,33 @@ html body.app-shell.technician-dashboard-page #accomplishments .accomplishment-m
 html body.app-shell.technician-dashboard-page #accomplishments .accomplishment-report-pagination {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: .75rem;
   padding-top: .7rem;
   color: #5f7165;
   font-size: .74rem;
+}
+
+html body.app-shell.technician-dashboard-page #accomplishments .accomplishment-report-pages {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+html body.app-shell.technician-dashboard-page #accomplishments .accomplishment-report-pagination button[aria-current="page"] {
+  border-color: #168c4a;
+  background: #168c4a;
+  color: #fff;
+}
+
+html body.app-shell.technician-dashboard-page #accomplishments .accomplishment-report-pagination button[aria-current="page"]:hover {
+  border-color: #137a43;
+  background: #137a43;
+}
+
+html body.app-shell.technician-dashboard-page #accomplishments .accomplishment-report-page-ellipsis {
+  padding: 0 .1rem;
+  color: #718176;
 }
 
 html body.app-shell.technician-dashboard-page #accomplishments .accomplishment-toast {
@@ -1820,6 +3117,7 @@ html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomp
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomplishments .report-download-error a { color: #bae6fd; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomplishments .report-actions button,
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomplishments .accomplishment-report-pagination button { border-color: #426653; background: #153524; color: #c8f2d2; }
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomplishments .accomplishment-report-pagination button[aria-current="page"] { border-color: #168c4a; background: #168c4a; color: #fff; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomplishments .report-actions button:hover,
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomplishments .report-actions button:focus-visible { background: #204832; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomplishments .report-actions [data-delete-report] { border-color: #754047; background: #3a1e22; color: #ffc0c4; }
@@ -1830,7 +3128,45 @@ html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomp
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomplishments .report-status--draft { color: #fde68a; background: #332b15; border-color: #65521e; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomplishments .accomplishment-toast { border-color: #3d7650; background: #153524; color: #d9fbe2; }
 
+html body.app-shell.technician-dashboard-page #accomplishments .accomplishment-view-switcher { display: none; }
+
 @media (max-width: 767px) {
+  html body.app-shell.technician-dashboard-page #accomplishments .accomplishment-view-switcher {
+    display: block;
+    margin-bottom: .65rem;
+  }
+  html body.app-shell.technician-dashboard-page #accomplishments .accomplishment-view-switcher select {
+    display: block;
+    box-sizing: border-box;
+    width: min(100%, 18rem);
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: .45rem 1.65rem .45rem .15rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #20372b;
+    color-scheme: light;
+    font-size: .85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  html body.app-shell.technician-dashboard-page #accomplishments .accomplishment-view-switcher select:focus-visible {
+    border-radius: .25rem;
+    outline: 2px solid #16834a;
+    outline-offset: 3px;
+  }
+  html body.app-shell.technician-dashboard-page #accomplishments .accomplishments-workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .75rem !important;
+  }
+  html body.app-shell.technician-dashboard-page #accomplishments .accomplishment-form { display: none !important; }
+  html body.app-shell.technician-dashboard-page #accomplishments.is-creating-report .accomplishment-form { display: block !important; }
+  html body.app-shell.technician-dashboard-page #accomplishments.is-creating-report .accomplishment-reports-panel { display: none !important; }
+  html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomplishments .accomplishment-view-switcher select {
+    color: #e5f4e9;
+    color-scheme: dark;
+  }
   html body.app-shell.technician-dashboard-page #accomplishments .accomplishment-report-toolbar { grid-template-columns: 1fr; }
   html body.app-shell.technician-dashboard-page #accomplishments .accomplishment-report-fields { grid-template-columns: minmax(0, 1fr) !important; }
   html body.app-shell.technician-dashboard-page #accomplishments .reports-table-wrap { display: none !important; }
@@ -1849,12 +3185,21 @@ html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomp
   html body.app-shell.technician-dashboard-page #accomplishments .mobile-report-heading span:not(.report-status-badge) { color: #5d7164; font-size: .72rem; }
   html body.app-shell.technician-dashboard-page #accomplishments .accomplishment-report-card > p { margin: 0; color: #4c6254; font-size: .74rem; overflow-wrap: anywhere; }
   html body.app-shell.technician-dashboard-page #accomplishments .report-detail-disclosure summary { color: #17643a; cursor: pointer; font-size: .75rem; font-weight: 750; }
-  html body.app-shell.technician-dashboard-page #accomplishments .report-detail-list { grid-template-columns: 1fr; margin-top: .5rem; }
+  html body.app-shell.technician-dashboard-page #accomplishments .report-detail-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: .5rem;
+  }
   html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomplishments .accomplishment-report-card { border-color: #315642 !important; background: #0b2016 !important; }
   html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomplishments .mobile-report-heading strong { color: #e0f1e5 !important; }
   html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomplishments .mobile-report-heading span:not(.report-status-badge),
   html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomplishments .accomplishment-report-card > p { color: #c2d8c9 !important; }
   html body.app-shell.technician-dashboard-page .main-container.theme-dark #accomplishments .report-detail-disclosure summary { color: #9fe0b2; }
+}
+
+@media (max-width: 390px) {
+  html body.app-shell.technician-dashboard-page #accomplishments .report-detail-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Keep report actions grouped and easy to scan inside the compact report cards. */
@@ -2152,7 +3497,7 @@ html body.app-shell.technician-dashboard-page #accomplishments .accomplishment-r
 }
 html body.app-shell.technician-dashboard-page #accomplishments .accomplishment-report-card .mobile-report-footer {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: .5rem;
   min-width: 0;
@@ -2165,7 +3510,7 @@ html body.app-shell.technician-dashboard-page #accomplishments .accomplishment-r
   display: flex;
   width: auto;
   flex-wrap: nowrap;
-  align-items: center;
+  align-items: flex-start;
   flex: 0 0 auto;
 }
 html body.app-shell.technician-dashboard-page #accomplishments .accomplishment-report-card .report-action-menu {
@@ -2477,7 +3822,7 @@ html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-re
 /* Compact report summary and lower report list. */
 html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: .7rem;
   margin: .85rem 0 1.1rem;
 }
@@ -2529,6 +3874,10 @@ html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-s
 html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-stat--pending .maintenance-report-stat-icon {
   background: #fff4df;
   color: #a66b10;
+}
+html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-stat--review .maintenance-report-stat-icon {
+  background: #e9f1ff;
+  color: #426ab1;
 }
 html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-stat--progress .maintenance-report-stat-icon {
   background: #e9f1ff;
@@ -2643,15 +3992,10 @@ html body.app-shell.technician-dashboard-page #new-reports .technician-report-ta
 }
 html body.app-shell.technician-dashboard-page #new-reports .technician-report-table tbody tr:last-child td { border-bottom: 0; }
 html body.app-shell.technician-dashboard-page #new-reports .technician-report-table tbody tr:hover { background: #f6faf7; }
-html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(1) { width: 13%; }
-html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(2) { width: 20%; }
-html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(3) { width: 15%; }
-html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(4) { width: 14%; }
-html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(5) { width: 14%; }
-html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(6) { width: 11%; }
-html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(7) { width: 13%; }
-html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(n+4),
-html body.app-shell.technician-dashboard-page #new-reports .technician-report-table td:nth-child(n+4) { text-align: center; }
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(1) { width: 58%; }
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(2) { width: 22%; }
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(3) { width: 12%; }
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(4) { width: 8%; }
 html body.app-shell.technician-dashboard-page #new-reports .technician-report-table td :is(button, span, div, small) {
   font-size: .72rem !important;
   line-height: 1.35 !important;
@@ -2821,6 +4165,7 @@ html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-re
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-report-stat > div > span { color: #a9c0b0; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-report-stat > div > strong { color: #e3f1e7; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-report-stat-icon { background: #193c29; color: #9fe0b2; }
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-report-stat--review .maintenance-report-stat-icon { background: #1d3150; color: #a9c6fa; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-report-stat--pending .maintenance-report-stat-icon { background: #423418; color: #f0c46d; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-report-stat--progress .maintenance-report-stat-icon { background: #1d3150; color: #a9c6fa; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-report-stat--resolved .maintenance-report-stat-icon { background: #143d32; color: #87dfc0; }
@@ -2896,13 +4241,12 @@ html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-re
   color: #b4d6c0;
 }
 
-@media (max-width: 900px) {
-  html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-stats { gap: .55rem; }
+@media (max-width: 1023px) {
+  html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
   html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-stat { min-height: 4.6rem; padding: .68rem; }
 }
 @media (max-width: 560px) {
   html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  html body.app-shell.technician-dashboard-page #new-reports .technician-report-table { min-width: 760px !important; }
 }
 
 /* One compact request list with shared filters and pagination. */
@@ -2990,7 +4334,8 @@ html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-r
 }
 html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-toolbar {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(13rem, 1fr) 10.5rem;
+  align-items: end;
   gap: .55rem;
   margin-bottom: .7rem;
 }
@@ -3005,8 +4350,77 @@ html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-t
   color: #263a2e;
   font-size: .76rem !important;
 }
-html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-toolbar input { grid-column: 1 / -1; }
-html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-toolbar input::placeholder { color: #819087; }
+html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-search {
+  display: flex;
+  min-height: 2.45rem;
+  align-items: center;
+  gap: .55rem;
+  padding: 0 .75rem;
+  border: 1px solid #d5e3d9;
+  border-radius: .65rem;
+  background: #fff;
+  color: #5c7a66;
+}
+html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-search input {
+  min-height: 2.35rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-search input::placeholder { color: #819087; }
+html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-filter-group { position: relative; min-width: 0; }
+html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-filter-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 2.45rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem;
+  padding: 0 .75rem;
+  border: 1px solid #c6ddcd;
+  border-radius: .65rem;
+  background: #fff;
+  color: #17643a;
+  font-size: .76rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-filter-toggle > span:first-child { display: inline-flex; align-items: center; gap: .4rem; }
+html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-filter-count {
+  margin-left: auto;
+  padding: .12rem .38rem;
+  border-radius: 999px;
+  background: #e6f5ea;
+  color: #17643a;
+  font-size: .62rem;
+  white-space: nowrap;
+}
+html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-filter-chevron { transition: transform .16s ease; }
+html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-filter-group.is-open .maintenance-report-filter-chevron { transform: rotate(180deg); }
+html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-filter-controls {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + .55rem);
+  right: 0;
+  display: none;
+  width: min(38rem, calc(100vw - 3rem));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+  padding: .85rem;
+  border: 1px solid #c6ddcd;
+  border-radius: .8rem;
+  background: #fff;
+  box-shadow: 0 18px 44px rgba(35, 76, 49, .16);
+}
+html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-filter-group.is-open .maintenance-report-filter-controls { display: grid; }
+html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-filter-controls label {
+  display: grid;
+  min-width: 0;
+  gap: .3rem;
+  color: #5c7463;
+  font-size: .68rem;
+  font-weight: 750;
+}
 html body.app-shell.technician-dashboard-page #new-reports .maintenance-equipment-status-wrap {
   display: grid;
   justify-items: start;
@@ -3072,21 +4486,23 @@ html body.app-shell.technician-dashboard-page #new-reports .technician-report-ta
 }
 html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:first-child { border-top-left-radius: .75rem; }
 html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:last-child { border-top-right-radius: .75rem; }
-html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(1) { width: 31%; }
-html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(2) { width: 14%; }
-html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(3) { width: 9%; }
-html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(4) { width: 10%; }
-html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(5) { width: 13%; }
-html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(6) { width: 13%; }
-html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(7) { width: 10%; }
-html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(n+3) { text-align: center; }
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(1) { width: 58%; }
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(2) { width: 22%; }
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(3) { width: 12%; }
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(4) { width: 8%; }
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(2),
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-table td:nth-child(2) { text-align: left; }
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(3),
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(4),
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-table td:nth-child(3),
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-table td:nth-child(4) { text-align: center; }
 html body.app-shell.technician-dashboard-page #new-reports .technician-report-table td {
   padding: .76rem .62rem !important;
   border-bottom: 1px solid #e8efea;
   color: #43564a;
   font-size: .73rem !important;
   line-height: 1.35 !important;
-  text-align: center;
+  text-align: left;
   vertical-align: middle;
 }
 html body.app-shell.technician-dashboard-page #new-reports .technician-report-table td:first-child,
@@ -3149,12 +4565,30 @@ html body.app-shell.technician-dashboard-page #new-reports .technician-report-ta
   font-weight: 800;
   line-height: 1.1 !important;
 }
+html body.app-shell.technician-dashboard-page #new-reports .compact-reporter-block {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: .12rem;
+}
 html body.app-shell.technician-dashboard-page #new-reports .compact-reporter-trigger {
   display: block;
+  max-width: 100%;
   overflow: hidden;
   color: #405448;
   font-size: .71rem;
   font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html body.app-shell.technician-dashboard-page #new-reports .compact-reporter-profile {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: #7b8d80;
+  font-size: .59rem;
+  font-weight: 700;
+  line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3211,6 +4645,68 @@ html body.app-shell.technician-dashboard-page #new-reports .compact-maintenance-
   box-shadow: none;
 }
 html body.app-shell.technician-dashboard-page #new-reports .compact-maintenance-report-action:hover { background: #117740; }
+html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-view-button {
+  display: inline-flex;
+  min-height: 2.15rem;
+  align-items: center;
+  justify-content: center;
+  gap: .38rem;
+  padding: .42rem .68rem;
+  border: 1px solid #b9d4c2;
+  border-radius: .55rem;
+  background: #edf7f0;
+  color: #17643a;
+  font-size: .72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-view-button:hover {
+  border-color: #73a987;
+  background: #dfeee4;
+}
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-reason-dialog {
+  width: min(38rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: min(86vh, 44rem);
+  padding: 1rem;
+  overflow: auto;
+  border: 1px solid #c6ddcd;
+  border-radius: .85rem;
+  background: #fff;
+  color: #263a2e;
+  box-shadow: 0 24px 80px rgba(20, 48, 31, .28);
+}
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-reason-dialog::backdrop { background: rgba(5, 20, 12, .62); backdrop-filter: blur(3px); }
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-details-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: .75rem;
+  border-bottom: 1px solid #dde8e1;
+}
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-details-header > div > span { color: #6c8173; font-size: .66rem; font-weight: 800; text-transform: uppercase; }
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-details-header h2 { margin: .18rem 0 0; color: #1d3828; font-size: 1.05rem; }
+html body.app-shell.technician-dashboard-page #new-reports #closeTechnicianReportReason {
+  display: grid;
+  width: 2.1rem;
+  height: 2.1rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #d3e1d7;
+  border-radius: .55rem;
+  background: #f6faf7;
+  color: #365440;
+  cursor: pointer;
+}
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-details-description { margin: .8rem 0; color: #53685a; font-size: .78rem; line-height: 1.55; }
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-details-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-detail { display: grid; min-width: 0; gap: .28rem; padding: .65rem .7rem; border: 1px solid #dde8e1; border-radius: .65rem; background: #f8fbf9; }
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-detail span { color: #718276; font-size: .64rem; font-weight: 800; }
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-detail strong { overflow-wrap: anywhere; color: #263a2e; font-size: .76rem; }
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-detail select { width: 100%; min-height: 2.15rem; }
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-details-actions { display: flex; justify-content: flex-end; margin-top: .8rem; }
+
 html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-completed,
 html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-no-action {
   color: #809087;
@@ -3284,7 +4780,65 @@ html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-re
   background: #10271a;
   color: #d6e7db;
 }
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-report-search,
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-report-filter-toggle,
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-report-filter-controls {
+  border-color: #315642;
+  background: #10271a;
+  color: #d6e7db;
+}
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-report-search input { background: transparent; color: #d6e7db; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-report-toolbar input::placeholder { color: #829b8a; }
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-report-filter-controls label { color: #a8bdae; }
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-report-filter-count { background: rgba(74, 222, 128, .13); color: #a9edbd; }
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-report-filter-controls select { border-color: #315642; background: #183624; color: #d6e7db; }
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-report-view-button { border-color: #315642; background: #183624; color: #bce8c8; }
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .technician-report-reason-dialog { border-color: #315642; background: #0b1e13; color: #d6e7db; }
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .technician-report-details-header { border-color: #294a36; }
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .technician-report-details-header h2 { color: #e3f1e7; }
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .technician-report-details-header > div > span,
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .technician-report-detail span { color: #a8bdae; }
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .technician-report-details-description { color: #b7ccbe; }
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .technician-report-detail { border-color: #294a36; background: #10271a; }
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .technician-report-detail strong { color: #d6e7db; }
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports #closeTechnicianReportReason { border-color: #315642; background: #183624; color: #d6e7db; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .maintenance-report-panel {
+  border-color: #d9e6dd;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(24, 67, 41, .045);
+}
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .maintenance-report-panel-heading h2 { color: #1d3828; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .maintenance-report-panel-heading p,
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .maintenance-report-table-footer { color: #63766a; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .maintenance-report-result-count {
+  border-color: #d2e5d8;
+  background: #edf7f0;
+  color: #4f705a;
+}
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .maintenance-report-search,
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .maintenance-report-filter-toggle,
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .maintenance-report-filter-controls {
+  border-color: #c6ddcd;
+  background: #fff;
+  color: #17643a;
+}
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .maintenance-report-search input,
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .maintenance-report-filter-controls select {
+  background: #fff;
+  color: #263a2e;
+}
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .maintenance-report-search input::placeholder { color: #819087; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .maintenance-report-filter-controls label { color: #5c7463; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .maintenance-report-filter-controls label select { border-color: #d5e3d9; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .maintenance-report-view-button { border-color: #b9d4c2; background: #edf7f0; color: #17643a; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .technician-report-reason-dialog { border-color: #c6ddcd; background: #fff; color: #263a2e; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .technician-report-details-header { border-color: #dde8e1; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .technician-report-details-header h2 { color: #1d3828; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .technician-report-details-description { color: #53685a; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .technician-report-detail { border-color: #dde8e1; background: #f8fbf9; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .compact-reporter-profile { color: #718176; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light #new-reports .technician-report-detail strong { color: #263a2e; }
+
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-equipment-open-report-note { color: #a9c0b0; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-report-filter-select {
   border-color: #315642;
@@ -3303,6 +4857,22 @@ html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-re
 }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .technician-report-table td { border-bottom-color: #1e3b2a; color: #c3d6c9; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .technician-report-table tbody tr:hover { background: #10291b; }
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-table tbody tr,
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-table tbody tr:nth-child(even) {
+  background-color: var(--app-table-row-bg, #0a2119) !important;
+}
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-table tbody td {
+  background-color: transparent !important;
+}
+html.theme-dark body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .technician-report-table .maintenance-equipment-summary,
+html.theme-dark body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .technician-report-table .maintenance-issue-summary {
+  border-color: transparent !important;
+  background: transparent !important;
+}
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-table tbody tr:hover,
+html body.app-shell.technician-dashboard-page #new-reports .technician-report-table tbody tr:hover td {
+  background-color: var(--app-hover-bg, #10291b) !important;
+}
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-equipment-summary strong { color: #9fe0b2; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-equipment-summary > span,
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-issue-summary .report-description-preview,
@@ -3311,6 +4881,7 @@ html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-re
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-report-no-action { color: #9cb5a3; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-issue-title { color: #d1e1d6; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .compact-reporter-trigger,
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .compact-reporter-profile,
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-report-timeline > span { color: #c3d6c9; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .technician-report-table .queue-request-reference { border-color: #315642; color: #b7cbbd; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-pagination-button {
@@ -3321,8 +4892,8 @@ html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-re
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .maintenance-pagination-button.is-current { border-color: #168c4d; background: #168c4d; color: #fff; }
 
 @media (max-width: 980px) {
-  html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-toolbar input { grid-column: 1 / -1; }
+  html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-toolbar { grid-template-columns: minmax(0, 1fr) 10rem; }
+  html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-filter-controls { width: min(34rem, calc(100vw - 3rem)); }
 }
 @media (max-width: 820px) {
   html body.app-shell.technician-dashboard-page #new-reports .technician-report-table,
@@ -3362,11 +4933,8 @@ html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-re
     font-weight: 750;
   }
   html body.app-shell.technician-dashboard-page #new-reports .technician-report-table td:nth-child(2) { order: 1; }
-  html body.app-shell.technician-dashboard-page #new-reports .technician-report-table td:nth-child(5) { order: 2; }
-  html body.app-shell.technician-dashboard-page #new-reports .technician-report-table td:nth-child(3) { order: 3; }
-  html body.app-shell.technician-dashboard-page #new-reports .technician-report-table td:nth-child(4) { order: 4; }
-  html body.app-shell.technician-dashboard-page #new-reports .technician-report-table td:nth-child(6) { order: 5; }
-  html body.app-shell.technician-dashboard-page #new-reports .technician-report-table td:nth-child(7) { order: 6; }
+  html body.app-shell.technician-dashboard-page #new-reports .technician-report-table td:nth-child(3) { order: 2; }
+  html body.app-shell.technician-dashboard-page #new-reports .technician-report-table td:nth-child(4) { order: 3; }
   html body.app-shell.technician-dashboard-page #new-reports .technician-report-table .maintenance-report-pill { justify-self: start; }
   html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .technician-report-table tbody tr { border-color: #294a36; }
   html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-reports .technician-report-table td:first-child { border-bottom-color: #294a36; }
@@ -3377,8 +4945,50 @@ html body.app-shell.technician-dashboard-page .main-container.theme-dark #new-re
   html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-panel-heading { align-items: flex-start; }
   html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-toolbar { grid-template-columns: minmax(0, 1fr); }
-  html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-toolbar input { grid-column: auto; }
+  html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-filter-group { width: 100%; }
+  html body.app-shell.technician-dashboard-page #new-reports .technician-report-details-grid { grid-template-columns: minmax(0, 1fr); }
+  html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(1) { width: 56%; }
+  html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(2) { width: 24%; }
+  html body.app-shell.technician-dashboard-page #new-reports .technician-report-table th:nth-child(3) { width: 20%; }
+  html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-filter-controls {
+    right: 0;
+    left: 0;
+    width: 100%;
+    max-height: 70vh;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+  }
   html body.app-shell.technician-dashboard-page #new-reports .technician-report-table { min-width: 0 !important; }
+  html body.app-shell.technician-dashboard-page #new-reports .technician-report-table tbody tr {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  html body.app-shell.technician-dashboard-page #new-reports .technician-report-table td:nth-child(n) { order: 0; }
+  html body.app-shell.technician-dashboard-page #new-reports .technician-report-table td:not(:first-child) {
+    grid-template-columns: minmax(0, 7rem) minmax(0, 1fr);
+    align-items: start;
+  }
+  html body.app-shell.technician-dashboard-page #new-reports .technician-report-table td:not(:first-child)::before { padding-top: .15rem; }
+  html body.app-shell.technician-dashboard-page #new-reports .technician-report-table td:not(:first-child) > * {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-timeline {
+    justify-items: start;
+  }
+  html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-timeline > span,
+  html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-timeline > small {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  html body.app-shell.technician-dashboard-page #new-reports .technician-report-table td[data-label="Action"] > .compact-maintenance-report-action {
+    width: auto;
+    min-width: 6.25rem;
+    justify-self: start;
+  }
   html body.app-shell.technician-dashboard-page #new-reports .maintenance-report-table-footer { align-items: flex-start; flex-direction: column; }
 }
 
@@ -3431,6 +5041,26 @@ html body.app-shell.technician-dashboard-page #equipment-availability .tech-avai
   border: 1px solid rgba(134, 239, 172, .19);
   border-radius: .85rem;
   background: rgba(3, 34, 24, .66);
+  appearance: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+html body.app-shell.technician-dashboard-page #equipment-availability .tech-availability-summary-card:hover {
+  border-color: rgba(134, 239, 172, .55) !important;
+  background: rgba(3, 45, 28, .82) !important;
+  transform: translateY(-1px);
+}
+html body.app-shell.technician-dashboard-page #equipment-availability .tech-availability-summary-card:focus-visible {
+  outline: 2px solid #86efac;
+  outline-offset: 2px;
+}
+html body.app-shell.technician-dashboard-page #equipment-availability .tech-availability-summary-card.is-selected {
+  border-color: #4ade80 !important;
+  background: rgba(34, 197, 94, .13) !important;
+  box-shadow: 0 0 0 1px rgba(74, 222, 128, .18);
 }
 html body.app-shell.technician-dashboard-page #equipment-availability .tech-availability-summary-card > span:last-child { display: grid; gap: .1rem; }
 html body.app-shell.technician-dashboard-page #equipment-availability .tech-availability-summary-card small {
@@ -3457,7 +5087,7 @@ html body.app-shell.technician-dashboard-page #equipment-availability .tech-avai
   font-size: .8rem;
 }
 html body.app-shell.technician-dashboard-page #equipment-availability .tech-availability-summary-icon.available { background: rgba(34, 197, 94, .16); color: #86efac; }
-html body.app-shell.technician-dashboard-page #equipment-availability .tech-availability-summary-icon.in-use { background: rgba(59, 130, 246, .17); color: #93c5fd; }
+html body.app-shell.technician-dashboard-page #equipment-availability .tech-availability-summary-icon.unavailable { background: rgba(239, 68, 68, .16); color: #fca5a5; }
 html body.app-shell.technician-dashboard-page #equipment-availability .tech-availability-summary-icon.defective { background: rgba(239, 68, 68, .16); color: #fca5a5; }
 html body.app-shell.technician-dashboard-page #equipment-availability .tech-availability-filter-panel {
   display: grid;
@@ -3670,11 +5300,13 @@ html body.app-shell.technician-dashboard-page .main-container.theme-light #equip
 html body.app-shell.technician-dashboard-page .main-container.theme-light #equipment-availability .tech-availability-heading p,
 html body.app-shell.technician-dashboard-page .main-container.theme-light #equipment-availability .tech-availability-list-heading p { color: #63766a; }
 html body.app-shell.technician-dashboard-page .main-container.theme-light #equipment-availability .tech-availability-summary-card { border-color: #d6e5da; background: linear-gradient(145deg, #fff, #f2f8f4); }
+html body.app-shell.technician-dashboard-page .main-container.theme-light #equipment-availability .tech-availability-summary-card:hover { border-color: #8dbb9b !important; background: #f3faf5 !important; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light #equipment-availability .tech-availability-summary-card.is-selected { border-color: #16834a !important; background: #eaf7ee !important; box-shadow: 0 0 0 1px rgba(22, 131, 74, .14); }
 html body.app-shell.technician-dashboard-page .main-container.theme-light #equipment-availability .tech-availability-summary-card small { color: #607568; }
 html body.app-shell.technician-dashboard-page .main-container.theme-light #equipment-availability .tech-availability-summary-card strong { color: #14281c; }
 html body.app-shell.technician-dashboard-page .main-container.theme-light #equipment-availability .tech-availability-summary-icon.total { background: #e6f3ea; color: #147342; }
 html body.app-shell.technician-dashboard-page .main-container.theme-light #equipment-availability .tech-availability-summary-icon.available { background: #dcfce7; color: #15803d; }
-html body.app-shell.technician-dashboard-page .main-container.theme-light #equipment-availability .tech-availability-summary-icon.in-use { background: #dbeafe; color: #1d4ed8; }
+html body.app-shell.technician-dashboard-page .main-container.theme-light #equipment-availability .tech-availability-summary-icon.unavailable { background: #fee2e2; color: #b91c1c; }
 html body.app-shell.technician-dashboard-page .main-container.theme-light #equipment-availability .tech-availability-summary-icon.defective { background: #fee2e2; color: #b91c1c; }
 html body.app-shell.technician-dashboard-page .main-container.theme-light #equipment-availability .tech-availability-filter-panel { border-color: #d6e5da; background: #f7faf8; }
 html body.app-shell.technician-dashboard-page .main-container.theme-light #equipment-availability .tech-availability-search,
@@ -3937,6 +5569,9 @@ html body.app-shell.technician-dashboard-page #borrow-requests .borrow-status-pi
 html body.app-shell.technician-dashboard-page #borrow-requests .borrow-return-note { margin-top: .3rem; color: #9a6509; font-size: .65rem; font-weight: 700; line-height: 1.3; }
 html body.app-shell.technician-dashboard-page #borrow-requests .technician-borrow-actions { justify-content: center; gap: .35rem; }
 html body.app-shell.technician-dashboard-page #borrow-requests .technician-borrow-action-btn { width: 2.2rem; height: 2.2rem; border-color: #d4e4d9; background: #f3f8f4; color: #42614c; }
+html body.app-shell.technician-dashboard-page #borrow-requests .technician-borrow-action-btn.view { width: auto; height: auto; min-height: 2.2rem; flex: 0 1 auto; flex-direction: column; gap: .2rem; padding: .35rem .55rem; border-radius: .75rem; }
+html body.app-shell.technician-dashboard-page #borrow-requests .borrow-view-action-label { display: inline-flex; align-items: center; gap: .35rem; }
+html body.app-shell.technician-dashboard-page #borrow-requests .borrow-view-awaiting-label { color: #9a6509; font-size: .62rem; font-weight: 700; line-height: 1.15; text-align: center; white-space: normal; }
 html body.app-shell.technician-dashboard-page #borrow-requests .technician-borrow-action-btn.approve { border-color: #a9d9b8; background: #e8f7ed; color: #18713d; }
 html body.app-shell.technician-dashboard-page #borrow-requests .technician-borrow-action-btn.reject { border-color: #efbbbb; background: #fff0f0; color: #ad3333; }
 html body.app-shell.technician-dashboard-page #borrow-requests .borrow-empty-state {
@@ -4048,6 +5683,7 @@ html body.app-shell.technician-dashboard-page .main-container.theme-dark #borrow
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #borrow-requests .borrow-empty-state { color: #dcebe1; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #borrow-requests .borrow-empty-state > span { background: rgba(34, 197, 94, .12); color: #86efac; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #borrow-requests .technician-borrow-action-btn { border-color: rgba(74, 222, 128, .2); background: rgba(34, 197, 94, .1); color: #d1fae5; }
+html body.app-shell.technician-dashboard-page .main-container.theme-dark #borrow-requests .borrow-view-awaiting-label { color: #fcd34d; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #borrow-requests .technician-borrow-action-btn.approve { border-color: rgba(74, 222, 128, .3); background: linear-gradient(135deg, #16a34a, #22c55e); color: #f0fdf4; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #borrow-requests .technician-borrow-action-btn.reject { border-color: rgba(248, 113, 113, .35); background: rgba(239, 68, 68, .78); color: #fff1f2; }
 html body.app-shell.technician-dashboard-page .main-container.theme-dark #borrow-requests [data-borrow-page] { border-color: rgba(74, 222, 128, .2); background: rgba(34, 197, 94, .08); color: #c5dfcd; }
@@ -4097,9 +5733,70 @@ html body.app-shell.technician-dashboard-page #audits #technicianEquipmentActivi
 }
 html body.app-shell.technician-dashboard-page #audits .technician-activity-toolbar {
   display: grid;
-  grid-template-columns: minmax(13rem, 2fr) repeat(4, minmax(8rem, 1fr));
+  grid-template-columns: minmax(13rem, 1fr) 10.5rem;
   align-items: end;
   gap: .6rem;
+}
+html body.app-shell.technician-dashboard-page #audits .technician-activity-toolbar.is-archive-view {
+  grid-template-columns: minmax(0, 1fr);
+}
+html body.app-shell.technician-dashboard-page #audits .technician-activity-filter-group {
+  position: relative;
+  min-width: 0;
+}
+html body.app-shell.technician-dashboard-page #audits .technician-activity-filter-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 2.65rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: 0 .75rem;
+  border: 1px solid rgba(134, 185, 154, .38);
+  border-radius: .7rem;
+  background: rgba(2, 12, 12, .62);
+  color: #d7eadc;
+  font-size: .78rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+html body.app-shell.technician-dashboard-page #audits .technician-activity-filter-toggle > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+html body.app-shell.technician-dashboard-page #audits .technician-activity-filter-count {
+  margin-left: auto;
+  padding: .12rem .38rem;
+  border-radius: 999px;
+  background: rgba(74, 222, 128, .14);
+  color: #a9edbd;
+  font-size: .62rem;
+  white-space: nowrap;
+}
+html body.app-shell.technician-dashboard-page #audits .technician-activity-filter-chevron {
+  transition: transform .16s ease;
+}
+html body.app-shell.technician-dashboard-page #audits .technician-activity-filter-group.is-open .technician-activity-filter-chevron {
+  transform: rotate(180deg);
+}
+html body.app-shell.technician-dashboard-page #audits .technician-activity-filter-controls {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + .55rem);
+  right: 0;
+  display: none;
+  width: min(38rem, calc(100vw - 3rem));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+  padding: .85rem;
+  border: 1px solid rgba(134, 185, 154, .38);
+  border-radius: .8rem;
+  background: #092219;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .34);
+}
+html body.app-shell.technician-dashboard-page #audits .technician-activity-filter-group.is-open .technician-activity-filter-controls {
+  display: grid;
 }
 html body.app-shell.technician-dashboard-page #audits .technician-activity-search,
 html body.app-shell.technician-dashboard-page #audits .technician-activity-filter,
@@ -4142,8 +5839,9 @@ html body.app-shell.technician-dashboard-page #audits .technician-activity-custo
 html body.app-shell.technician-dashboard-page #audits .technician-activity-search input {
   min-height: 2.4rem;
   padding: 0;
-  border: 0;
+  border: 0 !important;
   background: transparent;
+  box-shadow: none !important;
 }
 html body.app-shell.technician-dashboard-page #audits .technician-activity-search input::placeholder { color: #9bb2a2; opacity: 1; }
 html body.app-shell.technician-dashboard-page #audits .technician-activity-filter select,
@@ -4156,7 +5854,7 @@ html body.app-shell.technician-dashboard-page #audits .technician-activity-custo
 }
 html body.app-shell.technician-dashboard-page #audits .technician-activity-custom-dates {
   display: grid;
-  grid-column: 4 / 6;
+  grid-column: 1 / -1;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .6rem;
 }
@@ -4166,6 +5864,38 @@ html body.app-shell.technician-dashboard-page #audits .technician-equipment-acti
   gap: .38rem;
   margin-top: .8rem;
 }
+html body.app-shell.technician-dashboard-page #audits .technician-activity-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin-top: .75rem;
+  border-bottom: 1px solid rgba(74, 222, 128, .18);
+}
+html body.app-shell.technician-dashboard-page #audits .technician-activity-tabs button {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  gap: .4rem;
+  padding: .45rem .72rem;
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: .55rem .55rem 0 0;
+  background: transparent;
+  color: #a9bdaf;
+  font-size: .76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+html body.app-shell.technician-dashboard-page #audits .technician-activity-tabs button:hover { color: #e7f4eb; background: rgba(74, 222, 128, .08); }
+html body.app-shell.technician-dashboard-page #audits .technician-activity-tabs button.is-active {
+  border-color: #22c55e;
+  border-bottom-color: #22c55e;
+  background: #15803d;
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(21, 128, 61, .22);
+}
+html body.app-shell.technician-dashboard-page #audits .technician-activity-filter-group[hidden] { display: none !important; }
 html body.app-shell.technician-dashboard-page #audits .technician-activity-row {
   display: grid;
   width: 100%;
@@ -4190,6 +5920,10 @@ html body.app-shell.technician-dashboard-page #audits .technician-activity-row:h
 html body.app-shell.technician-dashboard-page #audits .technician-activity-row:focus-visible {
   outline: 3px solid rgba(74, 222, 128, .6);
   outline-offset: 2px;
+}
+html body.app-shell.technician-dashboard-page #audits .technician-archive-entry {
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  cursor: default;
 }
 html body.app-shell.technician-dashboard-page #audits .technician-activity-icon {
   display: grid;
@@ -4293,6 +6027,46 @@ html body.app-shell.technician-dashboard-page #audits .technician-activity-page-
 html body.app-shell.technician-dashboard-page #audits .technician-activity-page-button:hover:not(:disabled) { border-color: #4ade80; background: rgba(34, 197, 94, .17); }
 html body.app-shell.technician-dashboard-page #audits .technician-activity-page-button.is-current { border-color: #22c55e; background: #138044; color: #fff; }
 html body.app-shell.technician-dashboard-page #audits .technician-activity-page-button:disabled { cursor: not-allowed; opacity: .45; }
+html body.app-shell.technician-dashboard-page #audits .technician-archive-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .45rem;
+}
+html body.app-shell.technician-dashboard-page #audits .technician-archive-action-button {
+  display: inline-flex;
+  min-width: 5.2rem;
+  min-height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: .38rem;
+  padding: .42rem .65rem;
+  border: 1px solid rgba(134, 185, 154, .32);
+  border-radius: .58rem;
+  background: rgba(15, 44, 31, .75);
+  color: #d7eadc;
+  font-size: .7rem;
+  font-weight: 750;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, transform .15s ease;
+}
+html body.app-shell.technician-dashboard-page #audits .technician-archive-action-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #4ade80;
+  background: rgba(34, 197, 94, .12);
+}
+html body.app-shell.technician-dashboard-page #audits .technician-archive-action-button.is-delete {
+  border-color: rgba(248, 113, 113, .34);
+  background: rgba(127, 29, 29, .12);
+  color: #fca5a5;
+}
+html body.app-shell.technician-dashboard-page #audits .technician-archive-action-button.is-delete:hover:not(:disabled) {
+  border-color: #f87171;
+  background: rgba(248, 113, 113, .12);
+}
+html body.app-shell.technician-dashboard-page #audits .technician-archive-action-button:disabled { cursor: wait; opacity: .55; }
 
 html body.app-shell.technician-dashboard-page #audits .technician-activity-dialog {
   width: min(38rem, calc(100vw - 2rem));
@@ -4363,12 +6137,16 @@ html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-
 }
 html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-activity-search { color: #477956 !important; }
 html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-activity-search input::placeholder { color: #7b8c80 !important; }
+html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-activity-search input { border: 0 !important; box-shadow: none !important; }
 html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-activity-row {
   border-color: #d8e5db !important;
   background: #fff !important;
   color: #26372c !important;
   box-shadow: 0 1px 2px rgba(26, 55, 36, .035);
 }
+html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-activity-tabs { border-color: #d7e5da; }
+html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-activity-tabs button { color: #5e7565; }
+html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-activity-tabs button.is-active { border-color: #15803d !important; border-bottom-color: #15803d !important; background: #15803d !important; color: #fff !important; font-weight: 800; box-shadow: 0 2px 8px rgba(21, 128, 61, .22); }
 html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-activity-row:hover { border-color: #8bb99a !important; background: #f3faf5 !important; }
 html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-activity-icon.scan { background: #e5f4e9 !important; color: #237547 !important; }
 html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-activity-icon.issue { background: #fff4dc !important; color: #996511 !important; }
@@ -4386,6 +6164,16 @@ html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-
 html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-activity-empty i { color: #40845a !important; }
 html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-activity-page-button { border-color: #cbdccf !important; background: #fff !important; color: #365440 !important; }
 html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-activity-page-button.is-current { border-color: #15803d !important; background: #15803d !important; color: #fff !important; }
+html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-archive-action-button {
+  border-color: #cbdccf;
+  background: #fff;
+  color: #365440;
+}
+html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-archive-action-button.is-delete {
+  border-color: #fca5a5;
+  background: #fff7f7;
+  color: #b91c1c;
+}
 html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-activity-dialog { border-color: #cbdccf !important; background: #fff !important; color: #24372b !important; }
 html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-activity-dialog-header { border-color: #e0e9e2 !important; }
 html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-activity-dialog-header span,
@@ -4394,18 +6182,40 @@ html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-
 html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-activity-detail strong { color: #24372b !important; }
 html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits #closeTechnicianActivityDetails { border-color: #d4e1d7 !important; background: #f6faf7 !important; color: #334c3b !important; }
 html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-activity-detail { border-color: #e0e9e2 !important; background: #f8fbf9 !important; }
+html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-activity-filter-toggle {
+  border-color: #c5d8ca !important;
+  background: #fff !important;
+  color: #263b2d !important;
+}
+html.theme-light body.app-shell.technician-dashboard-page .main-container.theme-light #audits .technician-activity-filter-controls {
+  border-color: #c5d8ca !important;
+  background: #fff !important;
+  box-shadow: 0 18px 44px rgba(35, 76, 49, .16);
+}
 
 @media (max-width: 920px) {
-  html body.app-shell.technician-dashboard-page #audits .technician-activity-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  html body.app-shell.technician-dashboard-page #audits .technician-activity-search { grid-column: 1 / -1; }
-  html body.app-shell.technician-dashboard-page #audits .technician-activity-custom-dates { grid-column: 1 / -1; }
+  html body.app-shell.technician-dashboard-page #audits .technician-activity-toolbar { grid-template-columns: minmax(0, 1fr) 10rem; }
+  html body.app-shell.technician-dashboard-page #audits .technician-activity-filter-controls { width: min(34rem, calc(100vw - 3rem)); }
 }
 @media (max-width: 560px) {
+  html body.app-shell.technician-dashboard-page #audits #technicianEquipmentActivityPanel { padding: .75rem !important; }
   html body.app-shell.technician-dashboard-page #audits .technician-activity-heading { align-items: flex-start; flex-direction: column; gap: .3rem; }
   html body.app-shell.technician-dashboard-page #audits .technician-activity-toolbar { grid-template-columns: minmax(0, 1fr); }
-  html body.app-shell.technician-dashboard-page #audits .technician-activity-search { grid-column: auto; }
-  html body.app-shell.technician-dashboard-page #audits .technician-activity-custom-dates { grid-column: auto; }
-  html body.app-shell.technician-dashboard-page #audits .technician-activity-row { grid-template-columns: 1.85rem minmax(0, 1fr) .7rem; gap: .5rem; padding: .5rem; }
+  html body.app-shell.technician-dashboard-page #audits .technician-activity-filter-group { width: 100%; }
+  html body.app-shell.technician-dashboard-page #audits .technician-activity-filter-controls {
+    position: absolute;
+    right: 0;
+    left: 0;
+    width: 100%;
+    max-height: 70vh;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+  }
+  html body.app-shell.technician-dashboard-page #audits .technician-activity-custom-dates { grid-column: auto; grid-template-columns: minmax(0, 1fr); }
+  html body.app-shell.technician-dashboard-page #audits .technician-activity-row { grid-template-columns: 1.85rem minmax(0, 1fr) auto; gap: .5rem; padding: .5rem; }
+  html body.app-shell.technician-dashboard-page #audits .technician-archive-entry { grid-template-columns: 1.85rem minmax(0, 1fr); }
+  html body.app-shell.technician-dashboard-page #audits .technician-archive-actions { grid-column: 2; justify-content: flex-start; }
+  html body.app-shell.technician-dashboard-page #audits .technician-archive-action-button { min-width: 4.75rem; min-height: 2.1rem; }
   html body.app-shell.technician-dashboard-page #audits .technician-activity-icon { width: 1.85rem; height: 1.85rem; }
   html body.app-shell.technician-dashboard-page #audits .technician-activity-primary { column-gap: .35rem; }
   html body.app-shell.technician-dashboard-page #audits .technician-activity-meta { align-items: flex-start; flex-direction: column; gap: .12rem; }
@@ -4454,8 +6264,8 @@ html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-card 
   box-sizing: border-box;
   display: flex;
   min-width: 0;
-  min-height: 12.5rem;
-  height: 100%;
+  min-height: 15rem;
+  height: auto;
   flex-direction: column;
   padding: .85rem .8rem;
   border: 1px solid #174b35;
@@ -4498,10 +6308,10 @@ html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-title
 
 html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-primary {
   display: flex;
-  align-items: end;
+  align-items: center;
   justify-content: space-between;
   gap: .45rem;
-  margin: .55rem 0 .6rem;
+  margin: .7rem 0 .55rem;
 }
 
 html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-primary-label {
@@ -4521,36 +6331,42 @@ html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-prima
 }
 
 html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-metrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .45rem;
-  margin: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
   padding: 0;
 }
 
 html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-metrics > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem;
   min-width: 0;
-  min-height: 2rem;
-  padding: .32rem .38rem;
-  border: 1px solid rgba(74, 222, 128, .11);
-  border-radius: .65rem;
-  background: rgba(4, 30, 21, .5);
+  min-height: 2.2rem;
+  padding: .42rem 0;
+  border: 0;
+  border-top: 1px solid rgba(74, 222, 128, .13);
+  border-radius: 0;
+  background: transparent;
 }
 
 html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-metrics dt {
-  min-height: 1.1rem;
+  min-width: 0;
   color: #a7c8b5;
-  font-size: .58rem;
-  font-weight: 650;
-  line-height: 1.25;
+  font-size: .7rem;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-metrics dd {
-  margin: .14rem 0 0;
+  flex: 0 0 auto;
+  margin: 0;
   color: #e5f5ec;
-  font-size: .95rem;
+  font-size: .9rem;
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.2;
 }
 
 html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-card:hover {
@@ -4568,10 +6384,6 @@ html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-card:
 html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-card--maintenance.has-items,
 html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-card--borrow.has-pending-items {
   border-color: rgba(245, 158, 11, .55);
-}
-
-html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-card--borrow.has-overdue-items {
-  border-color: rgba(248, 113, 113, .58);
 }
 
 html.theme-light body.app-shell.technician-dashboard-page #dashboard .dashboard-module-card {
@@ -4598,8 +6410,8 @@ html.theme-light body.app-shell.technician-dashboard-page #dashboard .dashboard-
 }
 
 html.theme-light body.app-shell.technician-dashboard-page #dashboard .dashboard-module-metrics > div {
-  border-color: #e1ece4;
-  background: #f6faf7;
+  border-top-color: #e1ece4;
+  background: transparent;
 }
 
 html.theme-light body.app-shell.technician-dashboard-page #dashboard .dashboard-module-card:hover {
@@ -4631,8 +6443,8 @@ html.theme-dark body.app-shell.technician-dashboard-page #dashboard .dashboard-m
 }
 
 html.theme-dark body.app-shell.technician-dashboard-page #dashboard .dashboard-module-metrics > div {
-  border-color: rgba(74, 222, 128, .14);
-  background: #08271d;
+  border-top-color: rgba(74, 222, 128, .14);
+  background: transparent;
 }
 
 html.theme-dark body.app-shell.technician-dashboard-page #dashboard .dashboard-module-card:hover {
@@ -4643,7 +6455,32 @@ html.theme-dark body.app-shell.technician-dashboard-page #dashboard .dashboard-m
 
 @media (max-width: 640px) {
   html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-card {
+    min-height: 13rem;
+    padding: .8rem;
+  }
+
+  html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-metrics {
+    gap: 0;
+  }
+
+  html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-metrics > div {
+    padding: .3rem 0;
+  }
+}
+
+@media (max-width: 380px) {
+  html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  html body.app-shell.technician-dashboard-page .page-section.nav-anchor {
+    scroll-margin-top: 3.25rem;
   }
 }
 
@@ -4655,20 +6492,36 @@ html.theme-dark body.app-shell.technician-dashboard-page #dashboard .dashboard-m
 
 @media (max-width: 420px) {
   html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-card {
-    min-height: 11.75rem;
-    padding: .9rem;
+    min-height: 12.75rem;
+    padding: .75rem;
+  }
+
+  html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-icon {
+    width: 2rem;
+    height: 2rem;
+    flex-basis: 2rem;
+    font-size: .85rem;
+  }
+
+  html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-primary {
+    margin: .45rem 0 .35rem;
+  }
+
+  html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-primary strong {
+    font-size: 1.75rem;
   }
 
   html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-metrics {
-    gap: .35rem;
+    gap: 0;
   }
 
   html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-metrics > div {
-    padding: .42rem;
+    min-height: 1.65rem;
+    padding: .2rem 0;
   }
 
   html body.app-shell.technician-dashboard-page #dashboard .dashboard-module-metrics dt {
-    font-size: .61rem;
+    font-size: .68rem;
   }
 }
 
@@ -4888,6 +6741,8 @@ html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-f
 }
 html body.app-shell.technician-dashboard-page #borrow-requests #technicianBorrowPagination {
   gap: .45rem;
+  margin-left: auto;
+  justify-content: flex-end;
 }
 html body.app-shell.technician-dashboard-page #borrow-requests [data-borrow-page] {
   min-width: 2.45rem;
@@ -4973,22 +6828,41 @@ html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-t
     padding: .85rem;
   }
   html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-header {
+    align-items: stretch;
+    flex-direction: column;
     gap: .8rem;
   }
+  html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-title { min-width: 0; }
+  html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-tabs {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-tabs button {
+    min-width: 0;
+    padding-inline: .5rem;
+  }
   html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-panel > .system-filter-row {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: .75rem;
   }
-  html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-panel > .system-filter-row > div:first-child {
-    grid-column: auto;
+  html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-panel > .system-filter-row > div:first-child,
+  html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-panel > .system-filter-row > div:last-child {
+    grid-column: 1 / -1;
+  }
+  html body.app-shell.technician-dashboard-page #borrow-requests .borrow-filter-label {
+    font-size: .68rem;
+    letter-spacing: .055em;
+  }
+  html body.app-shell.technician-dashboard-page #borrow-requests .borrow-filter-control {
+    font-size: .9rem;
   }
   html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-scroll {
-    max-height: min(58vh, 25rem);
-    overflow-x: auto;
-    overflow-y: auto;
+    max-height: none;
+    overflow: visible;
     border: 0;
-    border-radius: .8rem;
-    background: #fff;
+    border-radius: 0;
+    background: transparent;
   }
   html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-table {
     display: block;
@@ -5008,15 +6882,17 @@ html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-t
   }
   html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-table tbody {
     display: grid;
-    gap: .7rem;
+    gap: .8rem;
   }
   html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-table tbody tr:not(:has(td[colspan])) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: .45rem;
+    gap: .15rem .35rem;
+    padding: .65rem;
     border: 1px solid #dce7df;
-    border-radius: .8rem;
+    border-radius: .9rem;
     background: #fff;
+    box-shadow: 0 3px 10px rgba(24, 67, 41, .05);
   }
   html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-table tbody td {
     display: flex;
@@ -5024,18 +6900,18 @@ html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-t
     width: auto !important;
     flex-direction: column;
     align-items: flex-start;
-    padding: .55rem !important;
+    padding: .6rem !important;
     border: 0;
     font-size: .82rem;
     overflow-wrap: anywhere;
   }
   html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-table tbody td::before {
-    margin-bottom: .25rem;
+    margin-bottom: .3rem;
     color: #718278;
     content: '';
-    font-size: .61rem;
+    font-size: .67rem;
     font-weight: 800;
-    letter-spacing: .07em;
+    letter-spacing: .055em;
     line-height: 1.2;
     text-transform: uppercase;
   }
@@ -5048,7 +6924,7 @@ html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-t
   html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-table tbody td:nth-child(1),
   html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-table tbody td:nth-child(2),
   html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-table tbody td:nth-child(6) {
-    grid-column: 1 / -1;
+    grid-column: auto;
   }
   html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-table tbody td[colspan] {
     display: block;
@@ -5057,7 +6933,24 @@ html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-t
     background: #fff;
   }
   html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-table tbody td[colspan]::before { content: none; }
-  html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-table td:nth-child(6) .technician-borrow-actions { justify-content: flex-start; }
+  html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-table td:nth-child(6) .technician-borrow-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  html body.app-shell.technician-dashboard-page #borrow-requests .borrow-status-pill {
+    min-height: 1.75rem;
+    font-size: .68rem !important;
+  }
+  html body.app-shell.technician-dashboard-page #borrow-requests .borrower-type-label,
+  html body.app-shell.technician-dashboard-page #borrow-requests .borrow-equipment-id,
+  html body.app-shell.technician-dashboard-page #borrow-requests .borrow-date-time {
+    font-size: .72rem;
+  }
+  html body.app-shell.technician-dashboard-page #borrow-requests .technician-borrow-action-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  html body.app-shell.technician-dashboard-page #borrow-requests .technician-borrow-action-btn.view { min-height: 2.75rem; }
   html body.app-shell.technician-dashboard-page .main-container.theme-dark #borrow-requests .borrow-records-table tbody tr:not(:has(td[colspan])) {
     border-color: rgba(74, 222, 128, .2);
     background: rgba(2, 10, 14, .38);
@@ -5068,16 +6961,19 @@ html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-t
     background: rgba(2, 10, 14, .38);
   }
   html body.app-shell.technician-dashboard-page .main-container.theme-dark #borrow-requests .borrow-records-scroll {
-    border: 1px solid rgba(74, 222, 128, .18);
-    background: rgba(2, 10, 14, .32);
+    border: 0;
+    background: transparent;
   }
   html body.app-shell.technician-dashboard-page #borrow-requests .borrow-records-footer {
     align-items: flex-start;
     flex-direction: column;
   }
   html body.app-shell.technician-dashboard-page #borrow-requests #technicianBorrowPagination {
+    box-sizing: border-box;
     width: 100%;
-    justify-content: flex-start;
+    margin-left: auto;
+    padding-right: 3.5rem;
+    justify-content: flex-end;
   }
 }
 

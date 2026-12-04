@@ -3,11 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title></title>
-    <meta name="app-hide-page-title" content="true">
+    <title>Admin Dashboard | ComLab Admin</title>
+    <meta name="app-page-title" content="Admin Dashboard">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/css/sidebar.css?v=94">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/sidebar.css?v=103">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
     <style>
         * {
@@ -633,6 +636,297 @@
             padding: 0.2rem 0;
         }
 
+        .dashboard-operations {
+            margin-top: 1.15rem;
+            padding: 1.25rem;
+            border: 1px solid rgba(74, 222, 128, .18);
+            border-radius: 1.2rem;
+            background: linear-gradient(145deg, rgba(12, 37, 26, .78), rgba(7, 24, 17, .72));
+            color: #f8fafc;
+        }
+
+        .dashboard-operations-heading,
+        .dashboard-detail-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .dashboard-operations-heading {
+            margin-bottom: 1rem;
+        }
+
+        .dashboard-operations-kicker {
+            margin: 0 0 .25rem;
+            color: #86efac;
+            font-size: .68rem;
+            font-weight: 800;
+            letter-spacing: .12em;
+        }
+
+        .dashboard-operations-title {
+            margin: 0;
+            color: inherit;
+            font-size: 1.15rem;
+            font-weight: 750;
+        }
+
+        .dashboard-operations-description {
+            margin: .25rem 0 0;
+            color: rgba(209, 250, 229, .7);
+            font-size: .82rem;
+        }
+
+        .dashboard-operations-link,
+        .dashboard-detail-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .45rem;
+            color: #bbf7d0;
+            font-size: .8rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .dashboard-operations-link:hover,
+        .dashboard-detail-link:hover {
+            color: #fff;
+            text-decoration: underline;
+        }
+
+        .dashboard-pulse-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: .8rem;
+        }
+
+        .dashboard-pulse-card {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            align-items: center;
+            column-gap: .75rem;
+            row-gap: .65rem;
+            min-width: 0;
+            padding: .9rem;
+            border: 1px solid rgba(167, 243, 208, .12);
+            border-radius: .9rem;
+            background: rgba(2, 18, 11, .38);
+            color: inherit;
+            text-decoration: none;
+            transition: border-color 160ms ease, transform 160ms ease, background-color 160ms ease;
+        }
+
+        a.dashboard-pulse-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(74, 222, 128, .42);
+            background: rgba(2, 18, 11, .58);
+        }
+
+        .dashboard-pulse-icon {
+            display: grid;
+            width: 2.45rem;
+            height: 2.45rem;
+            place-items: center;
+            border-radius: .75rem;
+            font-size: .95rem;
+        }
+
+        .dashboard-pulse-icon.serviceable { background: rgba(34, 197, 94, .16); color: #86efac; }
+        .dashboard-pulse-icon.attention { background: rgba(245, 158, 11, .15); color: #fcd34d; }
+        .dashboard-pulse-icon.maintenance { background: rgba(96, 165, 250, .15); color: #93c5fd; }
+        .dashboard-pulse-icon.pc-sets { background: rgba(167, 139, 250, .16); color: #c4b5fd; }
+
+        .dashboard-pulse-copy { min-width: 0; }
+
+        .dashboard-pulse-label {
+            display: block;
+            overflow: hidden;
+            color: rgba(209, 250, 229, .72);
+            font-size: .72rem;
+            font-weight: 650;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .dashboard-pulse-value {
+            display: block;
+            margin-top: .12rem;
+            color: #fff;
+            font-size: 1.45rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .dashboard-pulse-note {
+            display: block;
+            margin-top: .2rem;
+            color: rgba(209, 250, 229, .58);
+            font-size: .68rem;
+            line-height: 1.35;
+        }
+
+        .dashboard-pulse-note strong {
+            color: rgba(248, 250, 252, .9);
+            font-weight: 700;
+        }
+
+        .dashboard-progress-track {
+            grid-column: 1 / -1;
+            height: .3rem;
+            overflow: hidden;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, .2);
+        }
+
+        .dashboard-progress-fill {
+            display: block;
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #22c55e, #86efac);
+            transition: width 240ms ease;
+        }
+
+        .dashboard-detail-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr);
+            gap: .8rem;
+            margin-top: .8rem;
+        }
+
+        .dashboard-detail-card {
+            min-width: 0;
+            padding: 1rem;
+            border: 1px solid rgba(167, 243, 208, .12);
+            border-radius: .9rem;
+            background: rgba(2, 18, 11, .3);
+        }
+
+        .dashboard-detail-heading {
+            min-height: 1.65rem;
+            margin-bottom: .75rem;
+        }
+
+        .dashboard-detail-title {
+            margin: 0;
+            color: inherit;
+            font-size: .92rem;
+            font-weight: 750;
+        }
+
+        .dashboard-recent-list {
+            display: grid;
+            gap: .6rem;
+        }
+
+        .dashboard-recent-item {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            align-items: center;
+            gap: .7rem;
+            min-width: 0;
+            padding: .65rem;
+            border: 1px solid rgba(167, 243, 208, .1);
+            border-radius: .75rem;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        a.dashboard-recent-item:hover {
+            border-color: rgba(74, 222, 128, .35);
+            background: rgba(34, 197, 94, .06);
+        }
+
+        .dashboard-recent-icon {
+            display: grid;
+            width: 2rem;
+            height: 2rem;
+            place-items: center;
+            border-radius: 999px;
+            background: rgba(34, 197, 94, .13);
+            color: #86efac;
+            font-size: .78rem;
+        }
+
+        .dashboard-recent-icon.attention { background: rgba(245, 158, 11, .14); color: #fcd34d; }
+        .dashboard-recent-copy { min-width: 0; }
+
+        .dashboard-recent-label {
+            display: block;
+            color: rgba(209, 250, 229, .68);
+            font-size: .65rem;
+            font-weight: 750;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        .dashboard-recent-title {
+            display: block;
+            overflow: hidden;
+            margin-top: .12rem;
+            color: #f8fafc;
+            font-size: .82rem;
+            font-weight: 700;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .dashboard-recent-meta {
+            display: block;
+            overflow: hidden;
+            margin-top: .12rem;
+            color: rgba(209, 250, 229, .62);
+            font-size: .7rem;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .dashboard-readiness-list {
+            display: grid;
+            gap: .2rem;
+        }
+
+        .dashboard-readiness-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            min-height: 2.35rem;
+            padding: .35rem .15rem;
+            border-bottom: 1px solid rgba(167, 243, 208, .1);
+            color: rgba(209, 250, 229, .74);
+            font-size: .8rem;
+        }
+
+        .dashboard-readiness-row:last-child { border-bottom: 0; }
+        .dashboard-readiness-row strong { color: #f8fafc; font-size: .9rem; }
+
+        .dashboard-empty-state {
+            margin: 0;
+            padding: .6rem .2rem;
+            color: rgba(209, 250, 229, .62);
+            font-size: .78rem;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-pulse-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .dashboard-detail-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 520px) {
+            .dashboard-operations { padding: .9rem; }
+            .dashboard-operations-heading { align-items: flex-start; flex-direction: column; }
+            .dashboard-pulse-grid { gap: .55rem; }
+            .dashboard-pulse-card { column-gap: .55rem; padding: .7rem; }
+            .dashboard-pulse-icon { width: 2rem; height: 2rem; }
+            .dashboard-pulse-value { font-size: 1.2rem; }
+            .dashboard-detail-card { padding: .75rem; }
+            .dashboard-detail-heading { align-items: flex-start; }
+        }
+
         /* Table section */
         .table-card {
             background: var(--card-bg);
@@ -797,7 +1091,7 @@
 
         .availability-toolbar {
             display: grid;
-            grid-template-columns: minmax(220px, 1.5fr) repeat(3, minmax(150px, 1fr));
+            grid-template-columns: minmax(0, 1fr) auto;
             gap: 0.75rem;
             margin-bottom: 1rem;
         }
@@ -1012,7 +1306,7 @@
         .availability-history-table { min-width: 680px; }
 
         @media (max-width: 900px) {
-            .availability-toolbar { grid-template-columns: 1fr 1fr; }
+            .availability-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
 
             .availability-modal-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
@@ -1677,8 +1971,8 @@
             .chart-container { flex-basis: 240px; height: 240px; min-height: 0; }
         }
     </style>
-    <link rel="stylesheet" href="/css/sidebar.css?v=94">
-<link rel="stylesheet" href="/css/system-layout.css?v=8">
+    <link rel="stylesheet" href="/css/sidebar.css?v=103">
+<link rel="stylesheet" href="/css/system-layout.css?v=9">
   <link rel="stylesheet" href="/css/table-readability.css?v=1">
   <style>
     html.theme-light body.app-shell.admin-dashboard-page,
@@ -1694,34 +1988,94 @@
     }
 
     @media (max-width: 767px) {
-      body.admin-dashboard-page .system-dashboard-heading {
-        flex-wrap: nowrap;
-        align-items: center;
-        gap: .5rem;
+      html body.app-shell.system-layout-page.admin-dashboard-page .system-dashboard-heading {
+        box-sizing: border-box !important;
+        display: flex !important;
+        width: 100% !important;
+        height: 3.05rem !important;
+        min-height: 3.05rem !important;
+        flex-flow: row nowrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: .35rem !important;
+        padding: .3rem .55rem !important;
       }
 
-      body.admin-dashboard-page .system-dashboard-heading-main {
-        flex: 0 0 auto !important;
-        justify-content: flex-start;
+      html body.app-shell.system-layout-page.admin-dashboard-page .system-dashboard-heading-main {
+        display: flex !important;
+        width: auto !important;
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+        flex-flow: row nowrap !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: .4rem !important;
       }
 
-      body.admin-dashboard-page .system-dashboard-heading #mobileMenuToggle {
+      html body.app-shell.system-layout-page.admin-dashboard-page .system-dashboard-heading-main h1 {
+        display: block !important;
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+        font-size: clamp(.9rem, 4vw, 1.05rem) !important;
+        line-height: 1.2 !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+      }
+
+      html body.app-shell.system-layout-page.admin-dashboard-page .system-dashboard-heading #mobileMenuToggle {
         position: static !important;
         display: inline-flex !important;
-        width: 2.5rem;
-        height: 2.5rem;
-        flex: 0 0 2.5rem;
+        width: 2.1rem !important;
+        min-width: 2.1rem !important;
+        height: 2.1rem !important;
+        min-height: 2.1rem !important;
+        flex: 0 0 2.1rem !important;
         align-items: center;
         justify-content: center;
       }
 
-      body.admin-dashboard-page .system-dashboard-heading-actions {
-        width: auto;
-        flex: 0 1 auto;
-        flex-wrap: nowrap;
-        justify-content: flex-end;
-        gap: .35rem;
-        margin-left: auto;
+      html body.app-shell.system-layout-page.admin-dashboard-page .system-dashboard-heading-actions {
+        display: flex !important;
+        width: auto !important;
+        min-width: 0 !important;
+        flex: 0 0 auto !important;
+        flex-flow: row nowrap !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: .25rem !important;
+        margin: 0 0 0 auto !important;
+      }
+
+      html body.app-shell.system-layout-page.admin-dashboard-page .system-dashboard-heading-actions :is(#adminBorrowNotificationsButton, .profile-theme-toggle) {
+        width: 2.1rem !important;
+        min-width: 2.1rem !important;
+        height: 2.1rem !important;
+        min-height: 2.1rem !important;
+        padding: .35rem !important;
+      }
+
+      html body.app-shell.system-layout-page.admin-dashboard-page .system-dashboard-heading-actions .system-profile-badge {
+        width: 2.1rem !important;
+        min-width: 2.1rem !important;
+        min-height: 2.1rem !important;
+        justify-content: center !important;
+        padding: .2rem !important;
+      }
+
+      html body.app-shell.system-layout-page.admin-dashboard-page .system-dashboard-heading-actions .system-profile-badge-copy {
+        display: none !important;
+      }
+
+      html body.app-shell.system-layout-page.admin-dashboard-page .system-dashboard-heading-actions .system-profile-badge-avatar {
+        width: 1.65rem !important;
+        height: 1.65rem !important;
+        flex-basis: 1.65rem !important;
+      }
+
+      html body.app-shell.system-layout-page.admin-dashboard-page #mainContainer > .main-content > .system-dashboard-heading {
+        display: none !important;
       }
     }
 
@@ -1864,6 +2218,8 @@
     /* Admin dashboard overview refinement */
     #mainContainer #dashboard-view {
       --dashboard-card: linear-gradient(145deg, #10251a, #0a1b12);
+      --dashboard-kpi-card-fill: #0d2b20;
+      --dashboard-kpi-card-border: rgba(74, 222, 128, .3);
       --dashboard-card-border: rgba(110, 231, 183, .18);
       --dashboard-card-text: #f2fbf5;
       --dashboard-card-muted: #a7c2b2;
@@ -1882,6 +2238,8 @@
 
     #mainContainer.theme-light #dashboard-view {
       --dashboard-card: linear-gradient(145deg, #ffffff, #f3f8f5);
+      --dashboard-kpi-card-fill: #f5f8f6;
+      --dashboard-kpi-card-border: #d6e5da;
       --dashboard-card-border: #c9ddd0;
       --dashboard-card-text: #14251b;
       --dashboard-card-muted: #526b5b;
@@ -1914,19 +2272,17 @@
       justify-content: space-between;
       gap: .6rem;
       padding: 1rem 1.05rem;
-      border: 1px solid var(--dashboard-card-border);
+      border: 1px solid var(--dashboard-kpi-card-border);
       border-radius: 1rem;
-      background: var(--dashboard-card);
+      background: var(--dashboard-kpi-card-fill);
       color: var(--dashboard-card-text);
-      box-shadow: 0 8px 22px rgba(3, 24, 13, .1), inset 0 1px 0 rgba(255, 255, 255, .035);
+      box-shadow: none;
       text-decoration: none;
-      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+      transition: transform .18s ease;
     }
 
     #mainContainer #dashboard-view .dashboard-cards .card:hover {
       transform: translateY(-2px);
-      border-color: rgba(34, 197, 94, .52);
-      box-shadow: 0 14px 28px rgba(3, 24, 13, .15), 0 0 0 3px rgba(34, 197, 94, .06);
     }
 
     #mainContainer #dashboard-view .dashboard-cards .card:focus-visible {
@@ -1982,17 +2338,17 @@
       width: 2.55rem;
       height: 2.55rem;
       flex: 0 0 2.55rem;
-      border: 1px solid rgba(34, 197, 94, .2);
+      border: 0;
       border-radius: .85rem;
-      background: rgba(34, 197, 94, .11);
+      background: transparent;
       color: #86efac;
       font-size: 1rem;
       box-shadow: none;
     }
 
-    #mainContainer #dashboard-view .dashboard-cards .card-icon.orange { color: #fdba74; background: rgba(245, 158, 11, .12); border-color: rgba(245, 158, 11, .22); }
-    #mainContainer #dashboard-view .dashboard-cards .card-icon.purple { color: #fca5a5; background: rgba(239, 68, 68, .1); border-color: rgba(239, 68, 68, .2); }
-    #mainContainer #dashboard-view .dashboard-cards .card-icon.blue { color: #7dd3fc; background: rgba(14, 165, 233, .11); border-color: rgba(14, 165, 233, .22); }
+    #mainContainer #dashboard-view .dashboard-cards .card-icon.orange { color: #fdba74; }
+    #mainContainer #dashboard-view .dashboard-cards .card-icon.purple { color: #fca5a5; }
+    #mainContainer #dashboard-view .dashboard-cards .card-icon.blue { color: #7dd3fc; }
 
     #mainContainer #dashboard-view .dashboard-cards .dashboard-kpi-warning.has-alert {
       border-color: rgba(245, 158, 11, .42);
@@ -3738,6 +4094,161 @@
       color: #9bb7a6;
     }
 
+    #mainContainer #equipment-availability-view .availability-filter-trigger {
+      display: inline-flex;
+      min-width: 5.4rem;
+      min-height: 2.35rem;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      padding: .35rem .65rem;
+      border: 1px solid rgba(110, 231, 183, .24);
+      border-radius: .62rem;
+      background: rgba(34, 197, 94, .12);
+      color: #d1fae5;
+      cursor: pointer;
+      font-size: .74rem;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    #mainContainer #equipment-availability-view .availability-filter-trigger:hover {
+      border-color: rgba(110, 231, 183, .48);
+      background: rgba(34, 197, 94, .2);
+    }
+
+    #mainContainer #equipment-availability-view .availability-filter-trigger:focus-visible,
+    #mainContainer #availabilityFiltersModal :is(button, select):focus-visible {
+      outline: 3px solid rgba(74, 222, 128, .55);
+      outline-offset: 2px;
+    }
+
+    #mainContainer #equipment-availability-view .availability-filter-count {
+      display: inline-grid;
+      min-width: 1.1rem;
+      height: 1.1rem;
+      place-items: center;
+      padding: 0 .2rem;
+      border-radius: 999px;
+      background: #16834a;
+      color: #fff;
+      font-size: .62rem;
+      line-height: 1;
+    }
+
+    #mainContainer #equipment-availability-view .availability-filter-count[hidden] {
+      display: none;
+    }
+
+    #mainContainer #availabilityFiltersModal {
+      z-index: 2110;
+      background: rgba(3, 15, 10, .76);
+      backdrop-filter: blur(8px);
+    }
+
+    #mainContainer #availabilityFiltersModal .availability-modal-card {
+      box-sizing: border-box;
+      width: min(28rem, calc(100vw - 1.25rem));
+      max-width: min(28rem, calc(100vw - 1.25rem));
+      max-height: min(86dvh, 42rem);
+      gap: .8rem;
+      padding: 1rem;
+      border: 1px solid rgba(110, 231, 183, .26);
+      border-radius: 1rem;
+      background: linear-gradient(145deg, #0e2b1f, #071a12);
+      color: #eaf7ef;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, .46), inset 0 1px 0 rgba(255,255,255,.04);
+    }
+
+    #mainContainer #availabilityFiltersModal .availability-modal-header {
+      flex-wrap: nowrap;
+      flex: 0 0 auto;
+      align-items: flex-start;
+      padding-bottom: .7rem;
+      border-bottom: 1px solid rgba(110, 231, 183, .16);
+    }
+
+    #mainContainer #availabilityFiltersModal .availability-modal-header > div {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    #mainContainer #availabilityFiltersModal .availability-filter-modal-kicker {
+      margin: 0 0 .2rem;
+      color: #6ee7b7;
+      font-size: .62rem;
+      font-weight: 850;
+      letter-spacing: .12em;
+    }
+
+    #mainContainer #availabilityFiltersModal .availability-filter-modal-title {
+      margin: 0;
+      color: #ecfdf5;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    #mainContainer #availabilityFiltersModal .availability-filter-modal-subtitle {
+      margin: .2rem 0 0;
+      color: #a7cdb9;
+      font-size: .76rem;
+      line-height: 1.4;
+    }
+
+    #mainContainer #availabilityFiltersModal .availability-filter-fields {
+      display: grid;
+      min-height: 0;
+      gap: .7rem;
+      overflow-y: auto;
+      padding: .15rem .1rem;
+    }
+
+    #mainContainer #availabilityFiltersModal .availability-filter-field {
+      display: grid;
+      min-width: 0;
+      gap: .3rem;
+      color: #c9ead7;
+      font-size: .73rem;
+      font-weight: 750;
+    }
+
+    #mainContainer #availabilityFiltersModal .availability-filter-field select {
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 2.65rem;
+      padding: .5rem .65rem;
+      border: 1px solid rgba(110, 231, 183, .22);
+      border-radius: .62rem;
+      background: #092217;
+      color: #eaf7ef;
+      font: inherit;
+    }
+
+    #mainContainer #availabilityFiltersModal .availability-filter-actions {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: space-between;
+      gap: .55rem;
+      padding-top: .7rem;
+      border-top: 1px solid rgba(110, 231, 183, .16);
+    }
+
+    #mainContainer #availabilityFiltersModal .availability-filter-done {
+      display: inline-flex;
+      min-height: 2.45rem;
+      align-items: center;
+      justify-content: center;
+      padding: .45rem .9rem;
+      border: 1px solid #16834a;
+      border-radius: .62rem;
+      background: #16834a;
+      color: #fff;
+      cursor: pointer;
+      font-size: .76rem;
+      font-weight: 800;
+    }
+
     #mainContainer #equipment-availability-view .availability-clear-filters {
       display: inline-flex;
       min-height: 2.35rem;
@@ -3916,6 +4427,54 @@
       color: #1E293B;
     }
 
+    html.theme-light #mainContainer #equipment-availability-view .availability-filter-trigger {
+      border-color: #c8dccf;
+      background: #eff7f1;
+      color: #1f5134;
+    }
+
+    html.theme-light #mainContainer #equipment-availability-view .availability-filter-trigger:hover {
+      background: #e1f1e6;
+    }
+
+    html.theme-light #mainContainer #availabilityFiltersModal .availability-modal-card {
+      border-color: #cce0d2;
+      background: #fff;
+      color: #1e293b;
+    }
+
+    html.theme-light #mainContainer #availabilityFiltersModal .availability-modal-header,
+    html.theme-light #mainContainer #availabilityFiltersModal .availability-filter-actions {
+      border-color: #e5e7eb;
+    }
+
+    html.theme-light #mainContainer #availabilityFiltersModal .availability-filter-modal-kicker {
+      color: #15803d;
+    }
+
+    html.theme-light #mainContainer #availabilityFiltersModal .availability-filter-modal-title {
+      color: #1e293b;
+    }
+
+    html.theme-light #mainContainer #availabilityFiltersModal .availability-filter-modal-subtitle {
+      color: #64748b;
+    }
+
+    html.theme-light #mainContainer #availabilityFiltersModal .availability-filter-field {
+      color: #475569;
+    }
+
+    html.theme-light #mainContainer #availabilityFiltersModal .availability-filter-field select {
+      border-color: #cbd5e1;
+      background: #fff;
+      color: #1e293b;
+    }
+
+    html.theme-light #mainContainer #availabilityFiltersModal .availability-modal-close {
+      background: #eff7f1;
+      color: #1e293b;
+    }
+
     html.theme-light #mainContainer #equipment-availability-view .availability-laboratory-section {
       border-color: #E5E7EB;
       background: #ffffff;
@@ -3996,11 +4555,11 @@
       }
 
       #mainContainer #equipment-availability-view .availability-toolbar {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 1fr) auto;
       }
 
       #mainContainer #equipment-availability-view .availability-toolbar input {
-        grid-column: 1 / -1;
+        grid-column: auto;
       }
     }
 
@@ -4040,11 +4599,7 @@
       }
 
       #mainContainer #equipment-availability-view .availability-toolbar {
-        grid-template-columns: minmax(0, 1fr);
-      }
-
-      #mainContainer #equipment-availability-view .availability-toolbar input {
-        grid-column: auto;
+        grid-template-columns: minmax(0, 1fr) auto;
       }
 
       #mainContainer #equipment-availability-view .availability-clear-filters {
@@ -5588,6 +6143,7 @@
       background: #94a3b8;
     }
 
+    #mainContainer #maintenance-monitoring .status-dot-in-review { background: #6366f1; }
     #mainContainer #maintenance-monitoring .status-dot-pending { background: #f59e0b; }
     #mainContainer #maintenance-monitoring .status-dot-in-progress { background: #0ea5e9; }
     #mainContainer #maintenance-monitoring .status-dot-resolved { background: #16a34a; }
@@ -5853,8 +6409,8 @@
       padding: 0 !important;
     }
 
-    /* Small-screen fallback: stack each report row as a readable card. */
-    @media (max-width: 899px) {
+    /* Stack rows when the sidebar leaves too little width for six readable columns. */
+    @media (max-width: 1100px) {
       #mainContainer #maintenance-monitoring table {
         display: block !important;
       }
@@ -5886,6 +6442,10 @@
         align-items: center;
         padding: 10px !important;
         text-align: left !important;
+      }
+
+      #mainContainer #maintenance-monitoring table tbody td:nth-child(n) {
+        width: 100% !important;
       }
 
       #mainContainer #maintenance-monitoring table tbody td::before {
@@ -5935,8 +6495,263 @@
         font-size: 1rem;
       }
     }
+
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-operations {
+      border-color: #d3e2d7;
+      background: linear-gradient(145deg, #f8fbf8, #f0f7f2);
+      color: #14231b;
+      box-shadow: 0 12px 30px rgba(20, 50, 32, .06);
+    }
+
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-operations-kicker {
+      color: #15803d;
+    }
+
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-operations-description {
+      color: #64746a;
+    }
+
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view :is(.dashboard-operations-link, .dashboard-detail-link) {
+      color: #16713a;
+    }
+
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-pulse-card,
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-detail-card {
+      border-color: #dce8df;
+      background: #fff;
+    }
+
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view a.dashboard-pulse-card:hover {
+      border-color: #85bd96;
+      background: #fbfefb;
+    }
+
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-pulse-label,
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-recent-label {
+      color: #5f7065;
+    }
+
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-pulse-value,
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-detail-title,
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-recent-title,
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-readiness-row strong {
+      color: #17251c;
+    }
+
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-pulse-note,
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-pulse-note strong,
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-recent-meta,
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-readiness-row,
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-empty-state {
+      color: #64746a;
+    }
+
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-progress-track {
+      background: #e4eee6;
+    }
+
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-recent-item,
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-readiness-row {
+      border-color: #e6eee8;
+    }
+
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view a.dashboard-recent-item:hover {
+      border-color: #a7cfb1;
+      background: #f7fbf8;
+    }
+
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-recent-icon {
+      background: #e8f7ed;
+      color: #15803d;
+    }
+
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer.theme-light #dashboard-view .dashboard-recent-icon.attention {
+      background: #fff5dc;
+      color: #a16207;
+    }
   </style>
-  <link rel="stylesheet" href="/css/maintenance-monitoring.css?v=12">
+  <style>
+    body.app-shell.admin-dashboard-page,
+    body.app-shell.admin-dashboard-page :is(button, input, select, textarea) {
+      font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+    }
+
+    body.app-shell.admin-dashboard-page .system-dashboard-heading-main h1,
+    #mainContainer #dashboard-view :is(.dashboard-cards .card h3, .chart-title, .dashboard-operations-title, .dashboard-detail-title) {
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      letter-spacing: -.025em;
+    }
+
+    body.app-shell.admin-dashboard-page .system-dashboard-heading-main h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    body.app-shell.admin-dashboard-page #shared-sidebar #sidebar .nav-item {
+      font-family: "Inter", "Plus Jakarta Sans", "Segoe UI", sans-serif !important;
+      font-size: .9rem !important;
+      font-weight: 500 !important;
+      letter-spacing: -.012em !important;
+      line-height: 1.35 !important;
+    }
+
+    body.app-shell.admin-dashboard-page #shared-sidebar #sidebar .nav-item:is(.active, [aria-current="page"]) {
+      font-weight: 600 !important;
+      letter-spacing: -.015em !important;
+    }
+
+    body.app-shell.admin-dashboard-page #shared-sidebar #sidebar .sidebar-tagline {
+      display: flex !important;
+      flex-direction: column;
+      gap: .12rem;
+      max-width: 9.5rem;
+      margin: 0 !important;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      text-transform: none !important;
+    }
+
+    body.app-shell.admin-dashboard-page #shared-sidebar #sidebar .sidebar-tagline-primary {
+      color: var(--app-text) !important;
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: -.025em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    body.app-shell.admin-dashboard-page #shared-sidebar #sidebar .sidebar-tagline-secondary {
+      color: var(--app-accent) !important;
+      font-size: .67rem;
+      font-weight: 700;
+      letter-spacing: .015em;
+      line-height: 1.2;
+    }
+
+    body.app-shell.admin-dashboard-page #shared-sidebar #sidebar .sidebar-logo {
+      gap: .9rem !important;
+    }
+
+    body.app-shell.admin-dashboard-page #shared-sidebar #sidebar .sidebar-logo-image {
+      width: 3.25rem !important;
+      height: 3.25rem !important;
+      flex-basis: 3.25rem !important;
+      border: 1px solid rgba(22, 163, 74, .28);
+      border-radius: 1rem !important;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, .18);
+    }
+
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer {
+      background: #f6f9f7 !important;
+    }
+
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer .main-content {
+      background: transparent !important;
+    }
+
+    html.theme-light body.app-shell.admin-dashboard-page .system-dashboard-heading {
+      border-color: #e2ebe5 !important;
+      background: rgba(255, 255, 255, .96) !important;
+      box-shadow: 0 5px 20px rgba(25, 55, 37, .06) !important;
+    }
+
+    #mainContainer #dashboard-view .dashboard-kpi-total,
+    #mainContainer #dashboard-view .dashboard-cards .card-value,
+    #mainContainer #dashboard-view .dashboard-cards .text-4xl {
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      font-weight: 700;
+      letter-spacing: -.04em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #mainContainer #dashboard-view .dashboard-cards .card-title {
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+    }
+
+    #mainContainer #dashboard-view .dashboard-cards .card h3 {
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    #mainContainer #dashboard-view .dashboard-cards .dashboard-kpi-card {
+      border-radius: 1.15rem;
+      border: 1px solid var(--dashboard-kpi-card-border) !important;
+      background: var(--dashboard-kpi-card-fill) !important;
+      background-image: none !important;
+      box-shadow: none !important;
+    }
+
+    #mainContainer #dashboard-view .chart-card {
+      border-radius: 1.15rem;
+      box-shadow: 0 8px 24px rgba(24, 55, 37, .07);
+    }
+
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer #dashboard-view .dashboard-kpi-card {
+      border: 1px solid #d6e5da !important;
+      background: #f5f8f6 !important;
+      background-image: none !important;
+      box-shadow: none !important;
+    }
+
+    html.theme-light body.app-shell.admin-dashboard-page #mainContainer #dashboard-view .chart-card {
+      border-color: #dce8e0 !important;
+      background: linear-gradient(150deg, #ffffff 0%, #fbfdfb 100%) !important;
+    }
+
+    html.theme-dark body.app-shell.admin-dashboard-page #mainContainer #dashboard-view .dashboard-kpi-card {
+      border: 1px solid rgba(74, 222, 128, .3) !important;
+      background: #0d2b20 !important;
+      background-image: none !important;
+      box-shadow: none !important;
+    }
+
+    html.theme-dark body.app-shell.admin-dashboard-page #mainContainer #dashboard-view .chart-card {
+      border-color: #1b5038 !important;
+      background: linear-gradient(150deg, #10271b 0%, #0b1d14 100%) !important;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, .2);
+    }
+
+    #mainContainer #dashboard-view .dashboard-cards .dashboard-kpi-card :is(.dashboard-kpi-overline, .dashboard-kpi-label, .dashboard-kpi-total) {
+      border: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+
+    #mainContainer #dashboard-view .dashboard-cards .dashboard-kpi-icon {
+      border: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+
+    #mainContainer #dashboard-view .dashboard-cards .dashboard-kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: none !important;
+    }
+
+    #mainContainer #dashboard-view .chart-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(24, 55, 37, .11);
+    }
+
+    @media (max-width: 520px) {
+      #mainContainer #dashboard-view .dashboard-cards .card-title {
+        font-size: .7rem;
+      }
+
+      #mainContainer #dashboard-view .chart-title {
+        font-size: 1.12rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #mainContainer #dashboard-view .dashboard-cards .dashboard-kpi-card,
+      #mainContainer #dashboard-view .chart-card {
+        transition: none;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="/css/maintenance-monitoring.css?v=16">
 </head>
 <body class="app-shell system-layout-page admin-dashboard-page">
     <script>window.__CURRENT_USER__ = __CURRENT_USER_JSON__;</script>
@@ -5951,6 +6766,7 @@
                     <button id="mobileMenuToggle" class="menu-toggle" onclick="toggleSidebar()" aria-label="Open navigation">
                         <i class="fas fa-bars"></i>
                     </button>
+                    <h1>Admin Dashboard</h1>
                 </div>
                 <div class="system-dashboard-heading-actions">
                     <button id="adminBorrowNotificationsButton" type="button" class="relative flex h-10 w-10 items-center justify-center rounded-full border border-emerald-500/20 bg-emerald-500/10 text-emerald-200 transition hover:bg-emerald-500/20" aria-label="Borrow notifications">
@@ -6043,6 +6859,85 @@
                         </div>
                     </section>
                 </div>
+
+                <section class="dashboard-operations" aria-labelledby="dashboardOperationsTitle">
+                    <div class="dashboard-operations-heading">
+                        <div>
+                            <p class="dashboard-operations-kicker">OPERATIONS PULSE</p>
+                            <h2 class="dashboard-operations-title" id="dashboardOperationsTitle">Operations at a glance</h2>
+                            <p class="dashboard-operations-description">Inventory health, service workload, PC set readiness, and recent activity.</p>
+                        </div>
+                        <a class="dashboard-operations-link" href="/maintenance-monitoring">
+                            Open service queue <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </div>
+
+                    <div class="dashboard-pulse-grid">
+                        <article class="dashboard-pulse-card">
+                            <span class="dashboard-pulse-icon serviceable" aria-hidden="true"><i class="fas fa-circle-check"></i></span>
+                            <div class="dashboard-pulse-copy">
+                                <span class="dashboard-pulse-label">Serviceable equipment</span>
+                                <strong class="dashboard-pulse-value" id="dashboardServiceableCount">—</strong>
+                                <span class="dashboard-pulse-note"><strong id="dashboardServiceableShare">—</strong> of tracked inventory</span>
+                            </div>
+                            <div class="dashboard-progress-track" role="progressbar" aria-label="Serviceable equipment share" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                <span class="dashboard-progress-fill" id="dashboardServiceableProgress"></span>
+                            </div>
+                        </article>
+
+                        <a class="dashboard-pulse-card" href="/equipment-inventory?view=all">
+                            <span class="dashboard-pulse-icon attention" aria-hidden="true"><i class="fas fa-triangle-exclamation"></i></span>
+                            <div class="dashboard-pulse-copy">
+                                <span class="dashboard-pulse-label">Needs attention</span>
+                                <strong class="dashboard-pulse-value" id="dashboardAttentionCount">—</strong>
+                                <span class="dashboard-pulse-note"><strong id="dashboardUnserviceableCount">—</strong> unserviceable · <strong id="dashboardLostCount">—</strong> lost</span>
+                            </div>
+                        </a>
+
+                        <a class="dashboard-pulse-card" href="/maintenance-monitoring">
+                            <span class="dashboard-pulse-icon maintenance" aria-hidden="true"><i class="fas fa-screwdriver-wrench"></i></span>
+                            <div class="dashboard-pulse-copy">
+                                <span class="dashboard-pulse-label">Open maintenance</span>
+                                <strong class="dashboard-pulse-value" id="dashboardOpenMaintenanceCount">—</strong>
+                                <span class="dashboard-pulse-note"><strong id="dashboardPendingMaintenanceCount">—</strong> pending · <strong id="dashboardInProgressMaintenanceCount">—</strong> in progress</span>
+                            </div>
+                        </a>
+
+                        <a class="dashboard-pulse-card" href="/equipment-inventory?view=pc-sets">
+                            <span class="dashboard-pulse-icon pc-sets" aria-hidden="true"><i class="fas fa-desktop"></i></span>
+                            <div class="dashboard-pulse-copy">
+                                <span class="dashboard-pulse-label">PC sets to review</span>
+                                <strong class="dashboard-pulse-value" id="dashboardPCSetReviewCount">—</strong>
+                                <span class="dashboard-pulse-note"><strong id="dashboardIncompletePCSetCount">—</strong> incomplete · <strong id="dashboardMaintenancePCSetCount">—</strong> in maintenance</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="dashboard-detail-grid">
+                        <section class="dashboard-detail-card" aria-labelledby="dashboardRecentTitle">
+                            <div class="dashboard-detail-heading">
+                                <h3 class="dashboard-detail-title" id="dashboardRecentTitle">Recent activity &amp; follow-ups</h3>
+                                <a class="dashboard-detail-link" href="/equipment-inventory?view=all">View inventory</a>
+                            </div>
+                            <div class="dashboard-recent-list" id="dashboardRecentActivity" aria-live="polite">
+                                <p class="dashboard-empty-state">Loading recent updates...</p>
+                            </div>
+                        </section>
+
+                        <section class="dashboard-detail-card" aria-labelledby="dashboardPCSetReadinessTitle">
+                            <div class="dashboard-detail-heading">
+                                <h3 class="dashboard-detail-title" id="dashboardPCSetReadinessTitle">PC set readiness</h3>
+                                <a class="dashboard-detail-link" href="/equipment-inventory?view=pc-sets">View PC sets</a>
+                            </div>
+                            <div class="dashboard-readiness-list">
+                                <div class="dashboard-readiness-row"><span>Active</span><strong id="dashboardPCSetActiveCount">—</strong></div>
+                                <div class="dashboard-readiness-row"><span>In use</span><strong id="dashboardPCSetInUseCount">—</strong></div>
+                                <div class="dashboard-readiness-row"><span>Incomplete</span><strong id="dashboardPCSetIncompleteReadiness">—</strong></div>
+                                <div class="dashboard-readiness-row"><span>Under maintenance</span><strong id="dashboardPCSetMaintenanceReadiness">—</strong></div>
+                            </div>
+                        </section>
+                    </div>
+                </section>
             </div>
 
             <!-- Maintenance Monitoring -->
@@ -6072,7 +6967,7 @@
                             <div class="maintenance-search-controls">
                                 <div class="search-box maintenance-search-box">
                                     <i class="fas fa-search" aria-hidden="true"></i>
-                                    <input id="maintenanceSearchInput" type="search" placeholder="Search equipment, reporter, issue" aria-label="Search equipment, reporter, or issue" autocomplete="off">
+                                    <input id="maintenanceSearchInput" type="search" placeholder="Search equipment, reporter, or issue" aria-label="Search equipment, reporter, or issue" autocomplete="off">
                                     <button type="button" id="maintenanceSearchClear" class="maintenance-search-clear" aria-label="Clear search" title="Clear search" hidden><i class="fas fa-xmark" aria-hidden="true"></i></button>
                                 </div>
                             </div>
@@ -6091,6 +6986,12 @@
                                         <span class="maintenance-status-dot status-dot-all" aria-hidden="true"></span>
                                         <span class="maintenance-status-option-label">All</span>
                                         <span class="maintenance-status-option-count" data-maintenance-count="All">0</span>
+                                    </button>
+                                    <button type="button" class="maintenance-status-option" role="option" data-filter="In Review" aria-selected="false" tabindex="-1">
+                                        <i class="fas fa-check maintenance-status-option-check" aria-hidden="true"></i>
+                                        <span class="maintenance-status-dot status-dot-in-review" aria-hidden="true"></span>
+                                        <span class="maintenance-status-option-label">In Review</span>
+                                        <span class="maintenance-status-option-count" data-maintenance-count="In Review">0</span>
                                     </button>
                                     <button type="button" class="maintenance-status-option" role="option" data-filter="Pending" aria-selected="false" tabindex="-1">
                                         <i class="fas fa-check maintenance-status-option-check" aria-hidden="true"></i>
@@ -6135,16 +7036,15 @@
                     <table>
                         <thead>
                             <tr>
-                                <th>Equipment</th>
-                                <th>Issue</th>
                                 <th>Reported by</th>
-                                <th>Status</th>
+                                <th>Equipment</th>
                                 <th>Date reported</th>
+                                <th>Status</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
                         <tbody id="maintenanceTableBody">
-                            <tr><td colspan="6" class="maintenance-loading-row">Loading maintenance reports…</td></tr>
+                            <tr><td colspan="5" class="maintenance-loading-row">Loading maintenance reports…</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -6204,23 +7104,8 @@
             <div class="table-card equipment-availability-page">
                 <div class="availability-toolbar system-filter-row">
                     <input id="availabilitySearch" type="search" placeholder="Search equipment name or ID" aria-label="Search equipment">
-                    <select id="availabilityLaboratory" aria-label="Filter by laboratory">
-                        <option value="">All Laboratories</option>
-                    </select>
-                    <select id="availabilityStatus" aria-label="Filter by equipment status">
-                        <option value="">All Statuses</option>
-                        <option value="Serviceable">Serviceable</option>
-                        <option value="Unserviceable">Unserviceable</option>
-                        <option value="Lost">Lost</option>
-                    </select>
-                    <select id="availabilityState" aria-label="Filter by availability">
-                        <option value="">All Availability</option>
-                        <option value="AVAILABLE">Available</option>
-                        <option value="BORROWED">Borrowed</option>
-                        <option value="UNAVAILABLE">Unavailable</option>
-                    </select>
-                    <button id="clearAvailabilityFilters" class="availability-clear-filters" type="button">
-                        <i class="fas fa-arrow-rotate-left" aria-hidden="true"></i><span>Reset filters</span>
+                    <button id="openAvailabilityFilters" class="availability-filter-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="availabilityFiltersModal">
+                        <i class="fas fa-sliders" aria-hidden="true"></i><span>Filters</span><span id="availabilityFilterCount" class="availability-filter-count" hidden>0</span>
                     </button>
                 </div>
                 <div id="equipmentAvailabilityBody">
@@ -6228,6 +7113,51 @@
                 </div>
                 <div id="equipmentAvailabilityCount" class="availability-results-count" role="status" aria-live="polite">Loading equipment availability...</div>
             </div>
+        </div>
+
+        <div id="availabilityFiltersModal" class="availability-modal availability-filters-modal" aria-hidden="true">
+            <section class="availability-modal-card availability-filters-card" role="dialog" aria-modal="true" aria-labelledby="availabilityFiltersTitle" aria-describedby="availabilityFiltersSubtitle">
+                <header class="availability-modal-header">
+                    <div>
+                        <p class="availability-filter-modal-kicker">EQUIPMENT FILTERS</p>
+                        <h2 id="availabilityFiltersTitle" class="availability-filter-modal-title">Filter equipment</h2>
+                        <p id="availabilityFiltersSubtitle" class="availability-filter-modal-subtitle">Choose a laboratory, equipment status, or availability.</p>
+                    </div>
+                    <button id="closeAvailabilityFilters" type="button" class="availability-modal-close" aria-label="Close equipment filters"><i class="fas fa-times" aria-hidden="true"></i></button>
+                </header>
+                <div class="availability-filter-fields">
+                    <label class="availability-filter-field" for="availabilityLaboratory">
+                        <span>Laboratory</span>
+                        <select id="availabilityLaboratory" aria-label="Filter by laboratory">
+                            <option value="">All Laboratories</option>
+                        </select>
+                    </label>
+                    <label class="availability-filter-field" for="availabilityStatus">
+                        <span>Equipment status</span>
+                        <select id="availabilityStatus" aria-label="Filter by equipment status">
+                            <option value="">All Statuses</option>
+                            <option value="Serviceable">Serviceable</option>
+                            <option value="Unserviceable">Unserviceable</option>
+                            <option value="Lost">Lost</option>
+                        </select>
+                    </label>
+                    <label class="availability-filter-field" for="availabilityState">
+                        <span>Availability</span>
+                        <select id="availabilityState" aria-label="Filter by availability">
+                            <option value="">All Availability</option>
+                            <option value="AVAILABLE">Available</option>
+                            <option value="BORROWED">Borrowed</option>
+                            <option value="UNAVAILABLE">Unavailable</option>
+                        </select>
+                    </label>
+                </div>
+                <footer class="availability-filter-actions">
+                    <button id="clearAvailabilityFilters" class="availability-clear-filters" type="button">
+                        <i class="fas fa-arrow-rotate-left" aria-hidden="true"></i><span>Reset filters</span>
+                    </button>
+                    <button id="applyAvailabilityFilters" class="availability-filter-done" type="button">Done</button>
+                </footer>
+            </section>
         </div>
 
         <div id="availabilityHistoryModal" class="availability-modal fixed inset-0 z-50 items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm" aria-hidden="true">
@@ -6265,24 +7195,10 @@
     <script>
         window.__CURRENT_USER__ = __CURRENT_USER_JSON__;
 
-        const dashboardEndpoint = '/api/instructor/attendance-dashboard';
         const equipmentSummaryEndpoint = '/api/reports-summary';
         const maintenanceSummaryEndpoint = '/api/maintenance-summary';
 
         const dashboardState = {
-            summary: {
-                totalSessions: 0,
-                attendanceSessionsConducted: 0,
-                studentsPresentToday: 0,
-                lateToday: 0,
-                absentToday: 0
-            },
-            chart: {
-                labels: [],
-                trend: [],
-                statusLabels: [],
-                statusValues: []
-            },
             equipment: {
                 equipmentTotal: 0,
                 serviceableCount: 0,
@@ -6291,9 +7207,7 @@
                 categoryCounts: null
             },
             computerLabs: {
-                total: null,
-                active: null,
-                archived: null
+                total: null
             },
             pcSets: {
                 total: null,
@@ -6325,7 +7239,6 @@
                 overdueRequests: null
             },
             recent: {
-                attendance: null,
                 maintenance: null,
                 equipment: null,
                 equipmentNeedsAttention: null,
@@ -6337,6 +7250,7 @@
         let borrowEquipmentChart = null;
         let equipmentCategoryChart = null;
         let maintenanceStatusChart = null;
+        let dashboardRefreshPromise = null;
         let equipmentAvailabilityRows = [];
 
         function escapeHtml(value) {
@@ -6361,6 +7275,12 @@
             const laboratory = String(document.getElementById('availabilityLaboratory')?.value || '');
             const status = String(document.getElementById('availabilityStatus')?.value || '');
             const availability = String(document.getElementById('availabilityState')?.value || '');
+            const activeFilterCount = [laboratory, status, availability].filter(Boolean).length;
+            const filterCount = document.getElementById('availabilityFilterCount');
+            if (filterCount) {
+                filterCount.textContent = String(activeFilterCount);
+                filterCount.hidden = activeFilterCount === 0;
+            }
             const filteredRows = equipmentAvailabilityRows.filter((row) => {
                 const searchable = `${row.name} ${row.equipmentId}`.toLowerCase();
                 return (!search || searchable.includes(search)) &&
@@ -6500,6 +7420,26 @@
             }
         }
 
+        function openAvailabilityFilters() {
+            const modal = document.getElementById('availabilityFiltersModal');
+            const trigger = document.getElementById('openAvailabilityFilters');
+            if (!modal || !trigger) return;
+            modal.classList.add('show');
+            modal.setAttribute('aria-hidden', 'false');
+            trigger.setAttribute('aria-expanded', 'true');
+            document.getElementById('availabilityLaboratory')?.focus();
+        }
+
+        function closeAvailabilityFilters() {
+            const modal = document.getElementById('availabilityFiltersModal');
+            const trigger = document.getElementById('openAvailabilityFilters');
+            if (!modal || !trigger) return;
+            modal.classList.remove('show');
+            modal.setAttribute('aria-hidden', 'true');
+            trigger.setAttribute('aria-expanded', 'false');
+            trigger.focus();
+        }
+
         function closeAvailabilityHistory() {
             const modal = document.getElementById('availabilityHistoryModal');
             if (!modal) return;
@@ -6607,19 +7547,12 @@
         }
 
         async function refreshBorrowNotifications() {
-            const badge = document.getElementById('adminBorrowNotificationBadge');
-            const button = document.getElementById('adminBorrowNotificationsButton');
             const availabilityCount = document.getElementById('equipmentAvailabilityBorrowCount');
 
             try {
                 const response = await fetch('/api/borrow-records', { cache: 'no-store' });
                 if (!response.ok) {
-                    if (badge) {
-                        badge.classList.add('hidden');
-                        badge.textContent = '0';
-                    }
                     if (availabilityCount) availabilityCount.textContent = '0';
-                    if (button) button.title = 'No new borrow requests';
                     return;
                 }
 
@@ -6628,22 +7561,10 @@
                     ? records.filter((record) => String(record?.status || '').trim().toLowerCase() === 'pending').length
                     : 0;
 
-                if (badge) {
-                    badge.textContent = String(count);
-                    badge.classList.toggle('hidden', count <= 0);
-                }
                 if (availabilityCount) availabilityCount.textContent = String(count);
-                if (button) {
-                    button.title = count ? `${count} new borrow request${count === 1 ? '' : 's'}` : 'No new borrow requests';
-                }
             } catch (error) {
                 console.warn('Unable to load borrow notifications.', error);
-                if (badge) {
-                    badge.classList.add('hidden');
-                    badge.textContent = '0';
-                }
                 if (availabilityCount) availabilityCount.textContent = '0';
-                if (button) button.title = 'No new borrow requests';
             }
         }
 
@@ -6668,9 +7589,7 @@
             }
         }
 
-        function renderSummary(summary) {
-            setSummaryValue('attendanceSessionsConductedCount', summary.attendanceSessionsConducted ?? 0);
-
+        function renderSummary() {
             const equipmentTotal = (dashboardState.equipment.serviceableCount || 0) +
                                    (dashboardState.equipment.unserviceableCount || 0) +
                                    (dashboardState.equipment.lostCount || 0);
@@ -6680,6 +7599,97 @@
             setCount('dashboardComputerLabsTotal', dashboardState.computerLabs.total);
             setCount('dashboardPCSetsTotal', dashboardState.pcSets.total);
             setCount('dashboardUsersTotal', dashboardState.users.total);
+        }
+
+        function renderDashboardOperations() {
+            const count = (value) => Math.max(0, Number(value) || 0);
+            const serviceable = count(dashboardState.equipment.serviceableCount);
+            const unserviceable = count(dashboardState.equipment.unserviceableCount);
+            const lost = count(dashboardState.equipment.lostCount);
+            const trackedEquipment = serviceable + unserviceable + lost;
+            const serviceableShare = trackedEquipment ? Math.round((serviceable / trackedEquipment) * 100) : 0;
+            const pendingMaintenance = count(dashboardState.maintenance.pendingRequests);
+            const inProgressMaintenance = count(dashboardState.maintenance.inProgressRequests);
+            const pcSetsAvailable = dashboardState.pcSets.total !== null;
+            const incompletePCSets = count(dashboardState.pcSets.incomplete);
+            const maintenancePCSets = count(dashboardState.pcSets.maintenance);
+
+            setSummaryValue('dashboardServiceableCount', serviceable);
+            setSummaryValue('dashboardServiceableShare', trackedEquipment ? `${serviceableShare}%` : '—');
+            setSummaryValue('dashboardAttentionCount', unserviceable + lost);
+            setSummaryValue('dashboardUnserviceableCount', unserviceable);
+            setSummaryValue('dashboardLostCount', lost);
+            setSummaryValue('dashboardOpenMaintenanceCount', pendingMaintenance + inProgressMaintenance);
+            setSummaryValue('dashboardPendingMaintenanceCount', pendingMaintenance);
+            setSummaryValue('dashboardInProgressMaintenanceCount', inProgressMaintenance);
+            setSummaryValue('dashboardPCSetReviewCount', pcSetsAvailable ? incompletePCSets + maintenancePCSets : '—');
+            setSummaryValue('dashboardIncompletePCSetCount', pcSetsAvailable ? incompletePCSets : '—');
+            setSummaryValue('dashboardMaintenancePCSetCount', pcSetsAvailable ? maintenancePCSets : '—');
+
+            const progress = document.getElementById('dashboardServiceableProgress');
+            if (progress) {
+                progress.style.width = `${serviceableShare}%`;
+                progress.parentElement?.setAttribute('aria-valuenow', String(serviceableShare));
+            }
+
+            const readinessCounts = [
+                ['dashboardPCSetActiveCount', dashboardState.pcSets.active],
+                ['dashboardPCSetInUseCount', dashboardState.pcSets.inUse],
+                ['dashboardPCSetIncompleteReadiness', dashboardState.pcSets.incomplete],
+                ['dashboardPCSetMaintenanceReadiness', dashboardState.pcSets.maintenance]
+            ];
+            readinessCounts.forEach(([id, value]) => {
+                setSummaryValue(id, pcSetsAvailable ? count(value) : '—');
+            });
+
+            const maintenance = dashboardState.recent.maintenance;
+            const equipment = dashboardState.recent.equipment;
+            const needsAttention = dashboardState.recent.equipmentNeedsAttention;
+            const activities = [
+                maintenance && {
+                    label: 'Maintenance report',
+                    title: maintenance.issueTitle || 'Maintenance request received',
+                    detail: [maintenance.equipmentName || maintenance.equipmentId, maintenance.reporterName].filter(Boolean).join(' · '),
+                    meta: [maintenance.status || 'Open', formatCompactDate(maintenance.dateReported || maintenance.created_at || maintenance.createdAt)].filter((value) => value && value !== '—').join(' · '),
+                    icon: 'fa-screwdriver-wrench',
+                    href: '/maintenance-monitoring'
+                },
+                equipment && {
+                    label: 'Inventory update',
+                    title: equipment.name || equipment.equipmentName || equipment.equipmentId || 'Equipment record updated',
+                    detail: [equipment.equipmentId, equipment.category, equipment.laboratoryRoom].filter(Boolean).join(' · '),
+                    meta: [equipment.status, formatCompactDate(equipment.updatedAt || equipment.dateAdded || equipment.createdAt)].filter((value) => value && value !== '—').join(' · '),
+                    icon: 'fa-box',
+                    href: '/equipment-inventory?view=all'
+                },
+                needsAttention && {
+                    label: 'Equipment follow-up',
+                    title: needsAttention.name || needsAttention.equipmentName || needsAttention.equipmentId || 'Unserviceable equipment',
+                    detail: [needsAttention.equipmentId, needsAttention.laboratoryRoom].filter(Boolean).join(' · '),
+                    meta: [needsAttention.status || 'Unserviceable', 'Needs service'].join(' · '),
+                    icon: 'fa-triangle-exclamation',
+                    tone: 'attention',
+                    href: '/equipment-inventory?view=all'
+                }
+            ].filter(Boolean);
+
+            const activityContainer = document.getElementById('dashboardRecentActivity');
+            if (!activityContainer) return;
+            if (!activities.length) {
+                activityContainer.innerHTML = '<p class="dashboard-empty-state">No recent reports or inventory changes to show.</p>';
+                return;
+            }
+
+            activityContainer.innerHTML = activities.map((activity) => `
+                <a class="dashboard-recent-item" href="${activity.href}">
+                    <span class="dashboard-recent-icon ${activity.tone || ''}" aria-hidden="true"><i class="fas ${activity.icon}"></i></span>
+                    <span class="dashboard-recent-copy">
+                        <span class="dashboard-recent-label">${escapeHtml(activity.label)}</span>
+                        <span class="dashboard-recent-title">${escapeHtml(activity.title)}</span>
+                        <span class="dashboard-recent-meta">${escapeHtml([activity.detail, activity.meta].filter(Boolean).join(' · ') || 'Details unavailable')}</span>
+                    </span>
+                </a>
+            `).join('');
         }
 
         function syncMaintenanceReportTabsPlacement() {
@@ -6860,6 +7870,17 @@
                     maintainAspectRatio: false,
                     animation: { duration: 520, easing: 'easeOutQuart' },
                     interaction: { mode: 'index', intersect: false },
+                    onClick: (_event, elements) => {
+                        const chartIndex = elements[0]?.index;
+                        const status = ['Borrowed', 'Returned', 'Transferred'][chartIndex];
+                        if (!status) return;
+                        window.location.href = `/page/facilities?status=${encodeURIComponent(status)}#borrowed`;
+                    },
+                    onHover: (event, elements) => {
+                        if (event.native?.target) {
+                            event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+                        }
+                    },
                     layout: { padding: { top: 18, right: 8, left: 4, bottom: 0 } },
                     plugins: {
                         legend: { display: false },
@@ -6990,102 +8011,76 @@
             });
         }
 
-        async function loadInstructorDashboard() {
-            const response = await fetch(dashboardEndpoint, { cache: 'no-store' });
-            if (!response.ok) {
-                throw new Error('Unable to load instructor attendance dashboard.');
-            }
-
-            const payload = await response.json();
-            dashboardState.chart = payload.chart || dashboardState.chart;
-            dashboardState.summary = payload.summary || dashboardState.summary;
-            dashboardState.recent.attendance = findLatestAttendanceSession(payload.sessions || []);
-
-            await loadAdditionalAnalytics(payload);
-            renderSummary(payload.summary || {});
-            renderCharts();
-        }
-
-        async function loadAdditionalAnalytics(attendancePayload = {}) {
+        async function loadAdditionalAnalytics() {
             try {
-                const results = await Promise.allSettled([
+                const requests = [
                     fetch(equipmentSummaryEndpoint, { cache: 'no-store' }),
                     fetch(maintenanceSummaryEndpoint, { cache: 'no-store' }),
                     fetch('/api/maintenance', { cache: 'no-store' }),
                     fetch('/api/equipment', { cache: 'no-store' }),
-                    fetch('/api/borrow-records', { cache: 'no-store' }),
+                    fetch('/api/borrow-summary', { cache: 'no-store' }),
                     fetch('/api/laboratory-schedules', { cache: 'no-store' }),
                     fetch('/api/computer-labs', { cache: 'no-store' }),
-                    fetch('/api/archived-records', { cache: 'no-store' }),
-                    fetch('/api/equipment-sets', { cache: 'no-store' }),
-                    fetch('/api/users', { cache: 'no-store' })
+                    fetch('/api/equipment-sets', { cache: 'no-store' })
+                ];
+                const renderSummaryResponse = async (request, endpoint, applyData) => {
+                    try {
+                        const response = await request;
+                        if (!response.ok) {
+                            console.error(`Unable to fetch ${endpoint} (${response.status}).`);
+                            return;
+                        }
+                        applyData(await response.json());
+                        renderSummary();
+                        renderDashboardOperations();
+                        renderCharts();
+                    } catch (error) {
+                        console.error(`Unable to fetch ${endpoint}.`, error);
+                    }
+                };
+                const summaryUpdates = Promise.all([
+                    renderSummaryResponse(requests[0], equipmentSummaryEndpoint, (equipmentData) => {
+                        dashboardState.equipment.equipmentTotal = equipmentData.equipmentTotal || 0;
+                        dashboardState.equipment.serviceableCount = equipmentData.serviceableCount || 0;
+                        dashboardState.equipment.unserviceableCount = equipmentData.unserviceableCount || 0;
+                        dashboardState.equipment.lostCount = equipmentData.lostCount || 0;
+                        if (equipmentData.categoryCounts && typeof equipmentData.categoryCounts === 'object' &&
+                            !Array.isArray(equipmentData.categoryCounts) &&
+                            (Object.keys(equipmentData.categoryCounts).length ||
+                                !Object.keys(dashboardState.equipment.categoryCounts || {}).length)) {
+                            dashboardState.equipment.categoryCounts = equipmentData.categoryCounts;
+                        }
+                        if (Number.isFinite(Number(equipmentData.totalUsers))) {
+                            dashboardState.users.total = Number(equipmentData.totalUsers);
+                        }
+                    }),
+                    renderSummaryResponse(requests[1], maintenanceSummaryEndpoint, (maintenanceData) => {
+                        dashboardState.maintenance.totalRequests = maintenanceData.totalRequests || 0;
+                        dashboardState.maintenance.pendingRequests = maintenanceData.pendingRequests || 0;
+                        dashboardState.maintenance.inProgressRequests = maintenanceData.inProgressRequests || 0;
+                        dashboardState.maintenance.resolvedRequests = maintenanceData.resolvedRequests || 0;
+                    })
                 ]);
-                const [
-                    equipmentResult,
-                    maintenanceResult,
-                    maintenanceListResult,
-                    equipmentListResult,
-                    borrowResult,
-                    schedulesResult,
-                    computerLabsResult,
-                    archivedRecordsResult,
-                    pcSetsResult,
-                    usersResult
-                ] = results;
-                const getResponse = (result, endpoint) => {
-                    if (result.status === 'rejected') {
-                        console.error(`Unable to fetch ${endpoint}.`, result.reason);
-                        return null;
+                const renderDetailResponse = async (request, endpoint, applyData) => {
+                    try {
+                        const response = await request;
+                        if (!response.ok) {
+                            console.error(`Unable to fetch ${endpoint} (${response.status}).`);
+                            return;
+                        }
+                        await applyData(await response.clone().json());
+                    } catch (error) {
+                        console.error(`Unable to render ${endpoint} data as it loads.`, error);
                     }
-                    return result.value;
                 };
-                const equipmentResponse = getResponse(equipmentResult, equipmentSummaryEndpoint);
-                const maintenanceResponse = getResponse(maintenanceResult, maintenanceSummaryEndpoint);
-                const maintenanceListResponse = getResponse(maintenanceListResult, '/api/maintenance');
-                const equipmentListResponse = getResponse(equipmentListResult, '/api/equipment');
-                const borrowResponse = getResponse(borrowResult, '/api/borrow-records');
-                const schedulesResponse = getResponse(schedulesResult, '/api/laboratory-schedules');
-                const readCollection = async (result, endpoint, selectRecords = (payload) => payload) => {
-                    const response = getResponse(result, endpoint);
-                    if (!response) return null;
-                    if (!response.ok) {
-                        console.error(`Unable to fetch ${endpoint} (${response.status}).`);
-                        return null;
-                    }
-                    const payload = await response.json();
-                    const records = selectRecords(payload);
-                    if (!Array.isArray(records)) {
-                        console.error(`${endpoint} returned an invalid response.`);
-                        return null;
-                    }
-                    return records;
-                };
-
-                if (equipmentResponse?.ok) {
-                    const equipmentData = await equipmentResponse.json();
-                    dashboardState.equipment.equipmentTotal = equipmentData.equipmentTotal || 0;
-                    dashboardState.equipment.serviceableCount = equipmentData.serviceableCount || 0;
-                    dashboardState.equipment.unserviceableCount = equipmentData.unserviceableCount || 0;
-                    dashboardState.equipment.lostCount = equipmentData.lostCount || 0;
-                }
-
-                if (maintenanceResponse?.ok) {
-                    const maintenanceData = await maintenanceResponse.json();
-                    dashboardState.maintenance.pendingRequests = maintenanceData.pendingRequests || 0;
-                    dashboardState.maintenance.inProgressRequests = maintenanceData.inProgressRequests || 0;
-                    dashboardState.maintenance.resolvedRequests = maintenanceData.resolvedRequests || 0;
-                }
-
-                let maintenanceRequests = [];
-                let equipmentRecords = [];
-                let borrowRecords = [];
-
-                if (maintenanceListResponse?.ok) {
-                    const maintenancePayload = await maintenanceListResponse.json();
-                    if (Array.isArray(maintenancePayload)) {
-                        maintenanceRequests = maintenancePayload;
+                const detailUpdates = Promise.all([
+                    renderDetailResponse(requests[2], '/api/maintenance', (records) => {
+                        if (!Array.isArray(records)) {
+                            console.error('/api/maintenance returned an invalid response.');
+                            return;
+                        }
                         const overdueThreshold = Date.now() - (3 * 24 * 60 * 60 * 1000);
-                        dashboardState.maintenance.overdueRequests = maintenanceRequests.filter((record) => {
+                        dashboardState.maintenance.overdueRequests = records.filter((record) => {
                             const status = String(record.status || '').trim().toLowerCase().replace(/[\s_-]+/g, ' ');
                             if (status !== 'pending' && status !== 'in progress') return false;
                             const reportedAt = Date.parse(
@@ -7093,110 +8088,85 @@
                             );
                             return Number.isFinite(reportedAt) && reportedAt <= overdueThreshold;
                         }).length;
-                    } else {
-                        console.error('/api/maintenance returned an invalid response for overdue report totals.');
-                    }
-                } else if (maintenanceListResponse) {
-                    console.error(`Unable to fetch /api/maintenance (${maintenanceListResponse.status}).`);
-                }
-
-                if (equipmentListResponse?.ok) {
-                    equipmentRecords = await equipmentListResponse.json();
-                    if (Array.isArray(equipmentRecords)) {
-                        dashboardState.equipment.categoryCounts = equipmentRecords.reduce((counts, record) => {
+                        dashboardState.recent.maintenance = findLatestMaintenanceRequest(records);
+                        renderSummary();
+                        renderDashboardOperations();
+                        renderCharts();
+                    }),
+                    renderDetailResponse(requests[3], '/api/equipment', (records) => {
+                        if (!Array.isArray(records)) {
+                            console.error('/api/equipment returned an invalid response.');
+                            return;
+                        }
+                        const equipmentCategoryCounts = records.reduce((counts, record) => {
                             const category = String(record.category || '').trim() || 'Uncategorized';
                             counts[category] = (counts[category] || 0) + 1;
                             return counts;
                         }, {});
-                    } else {
-                        console.error('/api/equipment returned an invalid response for category totals.');
-                        equipmentRecords = [];
-                    }
-                }
-
-                if (borrowResponse?.ok) {
-                    borrowRecords = await borrowResponse.json();
-                }
-
-                const [computerLabs, archivedRecords, pcSets, users] = await Promise.all([
-                    readCollection(computerLabsResult, '/api/computer-labs'),
-                    readCollection(archivedRecordsResult, '/api/archived-records', (payload) => payload?.records),
-                    readCollection(pcSetsResult, '/api/equipment-sets', (payload) => payload?.sets),
-                    readCollection(usersResult, '/api/users')
+                        if (!Object.keys(dashboardState.equipment.categoryCounts || {}).length &&
+                            Object.keys(equipmentCategoryCounts).length) {
+                            dashboardState.equipment.categoryCounts = equipmentCategoryCounts;
+                            renderCharts();
+                        }
+                        dashboardState.recent.equipment = findLatestEquipmentActivity(records);
+                        dashboardState.recent.equipmentNeedsAttention = findEquipmentNeedsAttention(records);
+                        renderDashboardOperations();
+                        renderCharts();
+                    }),
+                    renderDetailResponse(requests[4], '/api/borrow-summary', (borrowPayload) => {
+                        if (!borrowPayload || typeof borrowPayload !== 'object') {
+                            console.error('/api/borrow-summary returned an invalid response.');
+                            return;
+                        }
+                        dashboardState.borrow.totalBorrowed = Number(borrowPayload.totalBorrowed) || 0;
+                        dashboardState.borrow.borrowed = Number(borrowPayload.borrowed) || 0;
+                        dashboardState.borrow.returned = Number(borrowPayload.returned) || 0;
+                        dashboardState.borrow.takenOver = Number(borrowPayload.takenOver) || 0;
+                        dashboardState.borrow.pendingReplacement = 0;
+                        renderDashboardOperations();
+                        renderCharts();
+                    }),
+                    renderDetailResponse(requests[5], '/api/laboratory-schedules', (records) => {
+                        if (!Array.isArray(records)) {
+                            console.error('/api/laboratory-schedules returned an invalid response.');
+                            return;
+                        }
+                        dashboardState.recent.schedule = findLatestSchedule(records);
+                        renderDashboardOperations();
+                    }),
+                    renderDetailResponse(requests[6], '/api/computer-labs', (records) => {
+                        if (!Array.isArray(records)) {
+                            console.error('/api/computer-labs returned an invalid response.');
+                            return;
+                        }
+                        dashboardState.computerLabs.total = records.length;
+                        renderSummary();
+                        renderDashboardOperations();
+                        renderCharts();
+                    }),
+                    renderDetailResponse(requests[7], '/api/equipment-sets', (payload) => {
+                        if (!Array.isArray(payload?.sets)) {
+                            console.error('/api/equipment-sets returned an invalid response.');
+                            return;
+                        }
+                        const statusCounts = payload.sets.reduce((counts, set) => {
+                            const status = String(set.status || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+                            if (status === 'active') counts.active += 1;
+                            else if (status === 'in_use') counts.inUse += 1;
+                            else if (status === 'maintenance') counts.maintenance += 1;
+                            else if (status === 'incomplete') counts.incomplete += 1;
+                            else if (status === 'retired') counts.retired += 1;
+                            return counts;
+                        }, { active: 0, inUse: 0, maintenance: 0, incomplete: 0, retired: 0 });
+                        dashboardState.pcSets = { total: payload.sets.length, ...statusCounts };
+                        renderSummary();
+                        renderDashboardOperations();
+                        renderCharts();
+                    })
                 ]);
-
-                if (computerLabs && archivedRecords) {
-                    const userCampus = String(window.__CURRENT_USER__?.campus || '')
-                        .trim()
-                        .replace(/\s*Campus\s*$/i, '')
-                        .toLocaleLowerCase();
-                    const archivedLabs = archivedRecords.filter((record) => {
-                        if (record.entityType !== 'computer-lab') return false;
-                        if (!userCampus) return true;
-                        return String(record.details || '')
-                            .split(/[·,]/)
-                            .some((part) => part.trim().replace(/\s*Campus\s*$/i, '').toLocaleLowerCase() === userCampus);
-                    }).length;
-                    dashboardState.computerLabs.active = computerLabs.length;
-                    dashboardState.computerLabs.archived = archivedLabs;
-                    dashboardState.computerLabs.total = computerLabs.length + archivedLabs;
-                }
-
-                if (pcSets) {
-                    const statusCounts = pcSets.reduce((counts, set) => {
-                        const status = String(set.status || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
-                        if (status === 'active') counts.active += 1;
-                        else if (status === 'in_use') counts.inUse += 1;
-                        else if (status === 'maintenance') counts.maintenance += 1;
-                        else if (status === 'incomplete') counts.incomplete += 1;
-                        else if (status === 'retired') counts.retired += 1;
-                        return counts;
-                    }, { active: 0, inUse: 0, maintenance: 0, incomplete: 0, retired: 0 });
-                    dashboardState.pcSets = { total: pcSets.length, ...statusCounts };
-                }
-
-                if (users) {
-                    const roleCounts = users.reduce((counts, user) => {
-                        const role = String(user.role || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
-                        if (role === 'student') counts.students += 1;
-                        else if (role === 'faculty' || role === 'instructor') counts.faculty += 1;
-                        else if (role === 'technician') counts.technicians += 1;
-                        else if (role.includes('admin')) counts.admins += 1;
-                        return counts;
-                    }, { students: 0, faculty: 0, technicians: 0, admins: 0 });
-                    dashboardState.users = { total: users.length, ...roleCounts };
-                }
-
-                let schedules = [];
-                if (schedulesResponse?.ok) {
-                    const schedulesPayload = await schedulesResponse.json();
-                    if (!Array.isArray(schedulesPayload)) {
-                        throw new Error('Laboratory schedules returned an invalid response.');
-                    }
-                    schedules = schedulesPayload;
-                } else if (schedulesResponse) {
-                    throw new Error(`Unable to fetch laboratory schedules (${schedulesResponse.status}).`);
-                }
-
-                const borrowActivityRecords = Array.isArray(borrowRecords) ? borrowRecords : [];
-                const issuedStatuses = new Set(['borrowed', 'returned', 'lost', 'pending replacement']);
-                dashboardState.borrow.totalBorrowed = borrowActivityRecords.length;
-                dashboardState.borrow.borrowed = borrowActivityRecords.filter((record) =>
-                    issuedStatuses.has(String(record.status || '').trim().toLowerCase())
-                ).length;
-                dashboardState.borrow.returned = borrowActivityRecords.filter((record) =>
-                    String(record.status || '').trim().toLowerCase() === 'returned'
-                ).length;
-                dashboardState.borrow.takenOver = borrowActivityRecords.filter((record) =>
-                    Boolean(record.takenOverBy)
-                ).length;
-                dashboardState.borrow.pendingReplacement = 0;
-
-                dashboardState.recent.maintenance = findLatestMaintenanceRequest(maintenanceRequests);
-                dashboardState.recent.equipment = findLatestEquipmentActivity(equipmentRecords);
-                dashboardState.recent.equipmentNeedsAttention = findEquipmentNeedsAttention(equipmentRecords);
-                dashboardState.recent.schedule = findLatestSchedule(Array.isArray(schedules) ? schedules : []);
-
+                await Promise.all([summaryUpdates, detailUpdates]);
+                renderSummary();
+                renderDashboardOperations();
                 renderCharts();
             } catch (error) {
                 console.error('Unable to load analytics summary data.', error);
@@ -7205,11 +8175,17 @@
         }
 
         async function refreshDashboardData() {
-            await loadInstructorDashboard();
-            await refreshBorrowNotifications();
-            if (window.syncBorrowSidebarBadge) {
-                window.syncBorrowSidebarBadge();
-            }
+            if (dashboardRefreshPromise) return dashboardRefreshPromise;
+            dashboardRefreshPromise = (async () => {
+                await loadAdditionalAnalytics();
+                await refreshBorrowNotifications();
+                if (window.syncBorrowSidebarBadge) {
+                    window.syncBorrowSidebarBadge();
+                }
+            })().finally(() => {
+                dashboardRefreshPromise = null;
+            });
+            return dashboardRefreshPromise;
         }
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -7233,13 +8209,25 @@
                 document.getElementById(id)?.addEventListener('input', renderEquipmentAvailability);
                 document.getElementById(id)?.addEventListener('change', renderEquipmentAvailability);
             });
+            document.getElementById('openAvailabilityFilters')?.addEventListener('click', openAvailabilityFilters);
+            document.getElementById('closeAvailabilityFilters')?.addEventListener('click', closeAvailabilityFilters);
+            document.getElementById('applyAvailabilityFilters')?.addEventListener('click', closeAvailabilityFilters);
+            document.getElementById('availabilityFiltersModal')?.addEventListener('click', (event) => {
+                if (event.target.id === 'availabilityFiltersModal') closeAvailabilityFilters();
+            });
+            document.getElementById('availabilityFiltersModal')?.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    closeAvailabilityFilters();
+                }
+            });
             document.getElementById('clearAvailabilityFilters')?.addEventListener('click', () => {
                 ['availabilitySearch', 'availabilityLaboratory', 'availabilityStatus', 'availabilityState'].forEach((id) => {
                     const filter = document.getElementById(id);
                     if (filter) filter.value = '';
                 });
                 renderEquipmentAvailability();
-                document.getElementById('availabilitySearch')?.focus();
+                document.getElementById('availabilityLaboratory')?.focus();
             });
             document.getElementById('refreshEquipmentAvailability')?.addEventListener('click', loadEquipmentAvailability);
             document.getElementById('equipmentAvailabilityBody')?.addEventListener('click', (event) => {
@@ -7276,7 +8264,7 @@
             }
             window.__DASHBOARD_POLL_INTERVAL__ = window.setInterval(() => {
                 refreshDashboardData().catch((error) => console.error('Background dashboard refresh failed.', error));
-            }, 15000);
+            }, 60000);
 
             if (window.__BORROW_POLL_INTERVAL__) {
                 window.clearInterval(window.__BORROW_POLL_INTERVAL__);
@@ -7304,7 +8292,7 @@
             }
         });
     </script>
-    <script src="/js/sidebar-component.js?v=127" defer></script>
-    <script src="/js/admin-maintenance.js?v=23" defer></script>
+    <script src="/js/sidebar-component.js?v=138" defer></script>
+    <script src="/js/admin-maintenance.js?v=28" defer></script>
 </body>
 </html>

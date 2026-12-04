@@ -6,7 +6,7 @@
   <title>Faculty Laboratory Schedules | ComLab</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="/css/sidebar.css?v=91">
+  <link rel="stylesheet" href="/css/sidebar.css?v=102">
   <style>
     body {
       min-height: 100vh;
@@ -2130,8 +2130,11 @@
     }
 
     #scheduleCalendarModal .schedule-calendar-entry {
-      border: 1px solid color-mix(in srgb, var(--app-accent, #16a36a) 42%, var(--app-border, #174b35));
+      border: 1px solid color-mix(in srgb, var(--schedule-event-accent, var(--app-accent, #16a36a)) 42%, var(--app-border, #174b35));
+      border-left: .25rem solid var(--schedule-event-accent, var(--app-accent, #16a36a)) !important;
       border-radius: .7rem;
+      background: color-mix(in srgb, var(--schedule-event-accent, var(--app-accent, #16a36a)) 24%, var(--app-nav-active-bg, #0d3525));
+      color: var(--app-text, #e6f5ec);
       box-shadow: 0 4px 12px rgba(0, 0, 0, .16);
       transition: filter .15s ease, box-shadow .15s ease, transform .15s ease;
     }
@@ -2183,15 +2186,21 @@
     }
 
     .main-container.theme-light #scheduleCalendarModal .schedule-calendar-entry {
+      border-color: color-mix(in srgb, var(--schedule-event-accent, #16a34a) 48%, #fff);
+      border-left-color: var(--schedule-event-accent, #16a34a) !important;
+      background: color-mix(in srgb, var(--schedule-event-accent, #16a34a) 13%, #fff);
       color: #123b27;
     }
 
     .main-container.theme-light #scheduleCalendarModal .schedule-calendar-entry.is-live {
-      border-color: #16a36a;
+      border-color: color-mix(in srgb, var(--schedule-event-accent, #16a34a) 62%, #fff);
+      border-left-color: var(--schedule-event-accent, #16a34a) !important;
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--schedule-event-accent, #16a34a) 34%, transparent), 0 4px 12px rgba(0, 0, 0, .14);
     }
 
     .main-container.theme-dark #scheduleCalendarModal .schedule-calendar-entry.is-live {
-      border-color: #4ade80;
+      border-color: color-mix(in srgb, var(--schedule-event-accent, #4ade80) 70%, #0d3525);
+      border-left-color: var(--schedule-event-accent, #4ade80) !important;
     }
 
     .main-container.theme-dark #scheduleCalendarModal [data-calendar-status].is-upcoming {
@@ -2478,7 +2487,6 @@
               <option value="">Select Section</option>
               <option>F1</option><option>F2</option><option>F3</option>
             </select>
-            <span class="text-xs font-medium text-emerald-200/75">Example class: 4th Year - F1</span>
           </label>
           <label class="schedule-create-field">
             Campus
@@ -4293,6 +4301,6 @@
     })();
   </script>
   <script src="/js/student-sidebar-config.js?v=30" defer></script>
-  <script src="/js/sidebar-component.js?v=127" defer></script>
+  <script src="/js/sidebar-component.js?v=138" defer></script>
 </body>
 </html>

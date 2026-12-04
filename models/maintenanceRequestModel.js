@@ -117,7 +117,7 @@ export const MaintenanceRequest = sequelize.define("MaintenanceRequest", {
   status: {
     type: DataTypes.STRING,
     allowNull: false,
-    defaultValue: "Pending"
+    defaultValue: "In Review"
   },
   technicianNotes: {
     type: DataTypes.TEXT,

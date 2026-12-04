@@ -452,6 +452,10 @@ html body.app-shell.audit-logs-page #systemAuditPanel .audit-log-description {
   font-size: .75rem !important;
 }
 
+html body.app-shell.audit-logs-page #systemAuditPanel .audit-log-description-full {
+  display: none;
+}
+
 html body.app-shell.audit-logs-page :is(#auditLogsSummary, #equipmentAuditTrailSummary, #loginLogoutSummary) {
   color: #a8c3b2 !important;
   font-size: .74rem !important;
@@ -835,7 +839,16 @@ body.app-shell.audit-logs-page .main-container.theme-light #closeEquipmentTrailD
     table-layout: auto !important;
   }
   html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table thead {
-    display: none !important;
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
   }
   html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table tbody {
     display: grid;
@@ -844,26 +857,49 @@ body.app-shell.audit-logs-page .main-container.theme-light #closeEquipmentTrailD
   html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table tbody tr {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "actor actor"
+      "role action"
+      "module timestamp"
+      "description description";
+    align-items: start;
+    gap: .2rem .4rem;
     min-width: 0;
-    padding: .3rem;
-    border: 1px solid #214b32;
-    border-radius: .55rem;
+    padding: .4rem;
+    border: 1px solid #28583a;
+    border-radius: .8rem;
     background: #0b1d14 !important;
+    box-shadow: 0 5px 14px rgba(0, 0, 0, .12);
   }
   html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table tbody td {
-    display: grid;
-    grid-template-columns: minmax(3.8rem, .42fr) minmax(0, 1fr);
-    align-items: start;
-    gap: .25rem .4rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .15rem;
     min-width: 0;
-    padding: .34rem .38rem !important;
+    padding: .3rem .4rem !important;
     border: 0 !important;
     overflow-wrap: anywhere;
-    font-size: .69rem !important;
+    font-size: .78rem !important;
+    line-height: 1.45 !important;
+    text-align: left !important;
   }
-  html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table tbody td:nth-child(1),
-  html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table tbody td:nth-child(5) {
-    grid-column: 1 / -1;
+  html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table tbody td:nth-child(1) {
+    grid-area: actor;
+    padding: .2rem .45rem .55rem !important;
+    border-bottom: 1px solid rgba(74, 222, 128, .18) !important;
+  }
+  html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table tbody td:nth-child(2) { grid-area: role; }
+  html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table tbody td:nth-child(3) { grid-area: action; }
+  html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table tbody td:nth-child(4) { grid-area: module; }
+  html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table tbody td:nth-child(5) { grid-area: description; }
+  html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table tbody td:nth-child(6) { grid-area: timestamp; }
+  html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table tbody td::before {
+    color: #a8c3b2;
+    font-size: .63rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
   }
   html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table tbody td:nth-child(1)::before { content: "Actor"; }
   html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table tbody td:nth-child(2)::before { content: "Role"; }
@@ -871,15 +907,16 @@ body.app-shell.audit-logs-page .main-container.theme-light #closeEquipmentTrailD
   html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table tbody td:nth-child(4)::before { content: "Module"; }
   html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table tbody td:nth-child(5)::before { content: "Description"; }
   html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table tbody td:nth-child(6)::before { content: "Date / Time"; }
-  html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table tbody td::before {
-    color: #a8c3b2;
-    font-size: .58rem;
-    font-weight: 800;
-    letter-spacing: .04em;
-    text-transform: uppercase;
+  html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table tbody td:first-child > div:first-child {
+    font-size: .92rem !important;
+    line-height: 1.35 !important;
+  }
+  html body.app-shell.audit-logs-page #systemAuditPanel .audit-log-actor-meta {
+    font-size: .72rem !important;
   }
   html body.app-shell.audit-logs-page #systemAuditPanel .audit-logs-table tbody td[colspan] {
     display: block;
+    grid-area: auto;
     grid-column: 1 / -1;
     text-align: center;
   }
@@ -892,8 +929,31 @@ body.app-shell.audit-logs-page .main-container.theme-light #closeEquipmentTrailD
     overflow-wrap: anywhere;
   }
   html body.app-shell.audit-logs-page #systemAuditPanel .audit-log-description {
+    display: block !important;
+    width: 100%;
     max-width: none;
     overflow-wrap: anywhere;
+    font-size: .78rem !important;
+    line-height: 1.5 !important;
+  }
+  html body.app-shell.audit-logs-page #systemAuditPanel .audit-log-description-preview {
+    display: none !important;
+  }
+  html body.app-shell.audit-logs-page #systemAuditPanel .audit-log-description-full {
+    display: block !important;
+  }
+  html body.app-shell.audit-logs-page #systemAuditPanel .audit-log-timestamp {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .3rem .75rem;
+    font-size: .78rem !important;
+  }
+  html body.app-shell.audit-logs-page #systemAuditPanel .audit-log-timestamp span:last-child {
+    color: #a7f3d0 !important;
+    font-size: .78rem !important;
   }
 }
 

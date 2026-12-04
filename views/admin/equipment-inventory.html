@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <link rel="stylesheet" href="/css/sidebar.css?v=91">
+    <link rel="stylesheet" href="/css/sidebar.css?v=102">
     <style>
         :root {
             color-scheme: dark;
@@ -537,6 +537,27 @@
             backdrop-filter: blur(16px) saturate(1.04);
         }
 
+        #serialCameraModal.modal.show {
+            align-items: flex-start;
+            overflow-y: auto;
+            padding: .5rem;
+            box-sizing: border-box;
+        }
+
+        #serialCameraModal .modal-content {
+            box-sizing: border-box;
+            width: min(94vw, 42rem);
+            max-height: calc(100dvh - 1rem);
+            margin: auto;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: clamp(1rem, 3vw, 2rem);
+        }
+
+        #serialCameraModal :is(video, img) {
+            max-height: min(48dvh, 34rem);
+        }
+
         .qr-export-modal-content {
             width: min(94vw, 590px);
             max-height: 90vh;
@@ -612,9 +633,110 @@
         }
 
         #addModal .modal-content {
+            box-sizing: border-box;
+            width: min(920px, calc(100vw - 2rem));
+            max-width: 920px;
+            max-height: calc(100dvh - 2rem);
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: 1.25rem;
             background: var(--panel-strong);
             border-color: var(--border);
             box-shadow: 0 24px 70px rgba(6,64,43,.24);
+        }
+
+        #addModal .add-inventory-header {
+            margin-bottom: .85rem;
+        }
+
+        #addModal .add-inventory-form,
+        #addModal .add-inventory-fields {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: .75rem;
+        }
+
+        #addModal .add-inventory-field {
+            min-width: 0;
+        }
+
+        #addModal .add-inventory-field label {
+            margin-bottom: .35rem;
+            font-size: .8rem;
+        }
+
+        #addModal .add-inventory-field select,
+        #addModal .add-inventory-field input {
+            min-height: 2.65rem;
+            padding-top: .55rem;
+            padding-bottom: .55rem;
+            font-size: .875rem;
+        }
+
+        #addModal .add-inventory-field .add-field-hint {
+            margin-top: .25rem;
+            font-size: .68rem;
+            line-height: 1.35;
+        }
+
+        #addModal .add-inventory-span,
+        #addModal #addEquipmentSetHelp {
+            grid-column: 1 / -1;
+        }
+
+        #addModal .add-inventory-form > #addEquipmentFields,
+        #addModal .add-inventory-form > #addPCSetFields {
+            display: grid;
+            grid-column: 1 / -1;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: .75rem;
+        }
+
+        #addModal .add-inventory-form > #addEquipmentFields.hidden,
+        #addModal .add-inventory-form > #addPCSetFields.hidden {
+            display: none;
+        }
+
+        #addModal .add-inventory-form > #addEquipmentFields > .add-inventory-fields {
+            display: contents;
+        }
+
+        #addModal .add-inventory-form > #addEquipmentFields > #addEquipmentSetHelp {
+            grid-column: 1 / -1;
+        }
+
+        #addModal .add-set-search {
+            min-height: 2.65rem;
+        }
+
+        #addModal .add-inventory-footer {
+            margin-top: .9rem;
+            gap: .6rem;
+        }
+
+        #addModal .add-inventory-footer button {
+            padding: .6rem 1rem;
+            font-size: .82rem;
+        }
+
+        @media (max-width: 600px) {
+            #addModal .modal-content {
+                width: calc(100vw - 1rem);
+                max-height: calc(100dvh - 1rem);
+                padding: 1rem;
+            }
+
+            #addModal .add-inventory-form,
+            #addModal .add-inventory-fields,
+            #addModal .add-inventory-form > #addEquipmentFields,
+            #addModal .add-inventory-form > #addPCSetFields {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            #addModal .add-inventory-span,
+            #addModal #addEquipmentSetHelp {
+                grid-column: auto;
+            }
         }
 
         /* QR Modal layout overrides */
@@ -1169,7 +1291,11 @@
             border: 1px solid rgba(74,222,128,.2);
             border-radius: 0.75rem;
             box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            width: max-content;
             min-width: 200px;
+            max-width: min(280px, calc(100vw - 1rem));
+            max-height: calc(100dvh - 1rem);
+            overflow-y: auto;
             z-index: 100000;
             display: none;
             padding: 0.5rem;
@@ -1388,36 +1514,127 @@
             color: var(--text) !important;
         }
 
+        #qrModalStatus .qr-status-serviceable {
+            border: 1px solid rgba(34,197,94,.45) !important;
+            background: #14532d !important;
+            color: #86efac !important;
+        }
+
+        html.theme-light body.app-shell.equipment-inventory-page #qrModalStatus .qr-status-serviceable {
+            border-color: #86c99c !important;
+            background: #dcfce7 !important;
+            color: #166534 !important;
+        }
+
         /* === Emerald theme overrides for Edit and QR modals === */
         /* Edit modal container */
         #editModal .modal-content {
-            width: min(94vw, 720px);
-            max-height: min(90vh, 860px);
-            overflow-y: auto;
-            padding: clamp(1rem, 2.4vw, 1.75rem);
-            border-radius: 1.5rem;
+            display: flex;
+            box-sizing: border-box;
+            width: min(94vw, 640px);
+            max-height: min(90dvh, 42rem);
+            flex-direction: column;
+            overflow: hidden;
+            padding: clamp(.85rem, 2vw, 1.2rem);
+            border-radius: 1.1rem;
             background: var(--panel-strong);
             border: 1px solid var(--border);
             box-shadow: 0 24px 70px rgba(6,64,43,.24);
         }
 
+        #editModal .modal-content > form {
+            display: flex;
+            min-height: 0;
+            flex: 1 1 auto;
+            flex-direction: column;
+        }
+
         #editModal .edit-modal-header {
             position: relative;
-            margin-bottom: 1.25rem;
-            padding: .5rem 0 1rem;
+            flex: 0 0 auto;
+            margin-bottom: .75rem;
+            padding: .25rem 0 .65rem;
             background: var(--panel-strong);
             border-bottom: 1px solid var(--border);
         }
 
+        #editModal .edit-modal-header .w-12.h-12 {
+            width: 2.5rem;
+            height: 2.5rem;
+        }
+
+        #editModal .edit-modal-header h3 {
+            font-size: 1.25rem;
+            line-height: 1.25;
+        }
+
+        #editModal .edit-modal-header p {
+            font-size: .78rem;
+        }
+
+        #editModal .edit-form-fields {
+            display: grid;
+            min-height: 0;
+            flex: 1 1 auto;
+            gap: .65rem;
+            overflow-y: auto;
+            padding: 0 .2rem .15rem 0;
+            overscroll-behavior: contain;
+        }
+
+        #editModal .edit-form-fields > .grid {
+            gap: .65rem !important;
+        }
+
+        #editModal .edit-form-fields label {
+            margin-bottom: .25rem !important;
+        }
+
+        #editModal .edit-status-field {
+            padding: .65rem .75rem !important;
+            border-radius: .9rem !important;
+        }
+
         #editModal .edit-field-control {
             box-sizing: border-box;
-            min-height: 3rem;
+            min-height: 2.5rem;
             width: 100%;
-            border-radius: .9rem;
+            padding: .52rem .7rem !important;
+            border-radius: .7rem;
             background: linear-gradient(180deg, rgba(7, 17, 31, 0.98), rgba(2, 6, 23, 0.98));
             border: 1px solid rgba(74,222,128,.2);
             color: #f0fdf4;
+            font-size: .84rem !important;
             transition: border-color .18s ease, box-shadow .18s ease;
+        }
+
+        #editModal #editEquipmentId {
+            color: #e2e8f0 !important;
+            opacity: 1;
+        }
+
+        #editModal .edit-status-hint,
+        #editModal .edit-form-fields .text-amber-400\/70 {
+            margin-top: .3rem !important;
+            font-size: .7rem !important;
+            line-height: 1.35;
+        }
+
+        #editModal .edit-modal-footer {
+            display: flex;
+            flex: 0 0 auto;
+            gap: .5rem;
+            margin-top: .75rem;
+            padding: .65rem 0 0;
+            border-top: 1px solid rgba(74,222,128,.18);
+            background: var(--panel-strong);
+        }
+
+        #editModal .edit-modal-footer button {
+            min-height: 2.2rem;
+            padding: .48rem .7rem !important;
+            border-radius: .6rem !important;
+            font-size: .8rem !important;
         }
 
         #editModal .edit-field-control:focus {
@@ -1682,6 +1899,7 @@
         #equipmentPagination {
             gap: 0.4rem;
             margin-left: auto;
+            padding-right: 4.5rem;
         }
 
         .equipment-pagination-button {
@@ -2190,9 +2408,113 @@
             font-size: 0.95rem !important;
         }
     </style>
-<link rel="stylesheet" href="/css/system-layout.css?v=8">
+<link rel="stylesheet" href="/css/system-layout.css?v=9">
   <link rel="stylesheet" href="/css/table-readability.css?v=7">
   <style>
+    html.theme-light body.app-shell.equipment-inventory-page #addModal {
+      background: rgba(226,232,228,.72) !important;
+      backdrop-filter: blur(8px) saturate(1.04) !important;
+      -webkit-backdrop-filter: blur(8px) saturate(1.04) !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #addModal .modal-content {
+      border: 1px solid #cbded2 !important;
+      background: #ffffff !important;
+      color: #1e293b !important;
+      box-shadow: 0 24px 70px rgba(22,76,47,.20) !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #addModal :is(h3, label, .add-field-hint, #addInventoryCampusNote) {
+      color: #476657 !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #addModal :is(select, input, textarea) {
+      border-color: #cbded2 !important;
+      background: #ffffff !important;
+      color: #183b2b !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #addModal :is(select, input, textarea)::placeholder {
+      color: #71867a !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #addModal select {
+      color-scheme: light !important;
+      background-color: #ffffff !important;
+      color: #183b2b !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #addModal select option {
+      background: #ffffff !important;
+      color: #183b2b !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #addModal select option:checked,
+    html.theme-light body.app-shell.equipment-inventory-page #addModal select option:hover {
+      background: #e8f6ed !important;
+      color: #17603c !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #addModal .add-set-selected {
+      border-color: #cbded2 !important;
+      background: #ffffff !important;
+      color: #183b2b !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #addModal .add-inventory-footer button:first-child {
+      border-color: #cbded2 !important;
+      background: #eff8f2 !important;
+      color: #17603c !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #addModal #addEquipmentSetHelp {
+      border-color: #cbded2 !important;
+      background: #eff8f2 !important;
+      color: #476657 !important;
+    }
+
+    html.theme-dark body.app-shell.equipment-inventory-page #addModal {
+      background: rgba(2,18,11,.72) !important;
+      backdrop-filter: blur(8px) saturate(1.08) !important;
+      -webkit-backdrop-filter: blur(8px) saturate(1.08) !important;
+    }
+
+    html.theme-dark body.app-shell.equipment-inventory-page #addModal .modal-content {
+      border: 1px solid rgba(110,231,183,.22) !important;
+      background: #103d2b !important;
+      color: #f0fdf4 !important;
+      box-shadow: 0 24px 70px rgba(0,0,0,.36) !important;
+    }
+
+    html.theme-dark body.app-shell.equipment-inventory-page #addModal :is(select, input, textarea) {
+      border-color: rgba(52,211,153,.38) !important;
+      background: #071b12 !important;
+      color: #ecfdf5 !important;
+    }
+
+    html.theme-dark body.app-shell.equipment-inventory-page #addModal select {
+      color-scheme: dark !important;
+      background-color: #071b12 !important;
+      color: #ecfdf5 !important;
+    }
+
+    html.theme-dark body.app-shell.equipment-inventory-page #addModal select option {
+      background: #071b12 !important;
+      color: #ecfdf5 !important;
+    }
+
+    html.theme-dark body.app-shell.equipment-inventory-page #addModal select option:checked,
+    html.theme-dark body.app-shell.equipment-inventory-page #addModal select option:hover {
+      background: #123d2b !important;
+      color: #f0fdf4 !important;
+    }
+
+    html.theme-dark body.app-shell.equipment-inventory-page #addModal .add-set-selected {
+      border-color: rgba(52,211,153,.38) !important;
+      background: #071b12 !important;
+      color: #ecfdf5 !important;
+    }
+
     html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light {
       background: #f4f7f5 !important;
     }
@@ -2640,6 +2962,11 @@
     body.app-shell.equipment-inventory-page #equipmentTableSection.pc-sets-view > .overflow-x-auto > table:not(.pc-components-table) > thead > tr > th:nth-child(6) { width: 19% !important; }
     body.app-shell.equipment-inventory-page #equipmentTableSection.pc-sets-view > .overflow-x-auto > table:not(.pc-components-table) > thead > tr > th:nth-child(7) { width: 14% !important; }
 
+    body.app-shell.equipment-inventory-page #equipmentTableSection.pc-sets-view > .overflow-x-auto > table:not(.pc-components-table) > thead > tr > th:nth-child(7),
+    body.app-shell.equipment-inventory-page #equipmentTableSection.pc-sets-view > .overflow-x-auto > table:not(.pc-components-table) > tbody#equipmentTable > tr[data-set-id] > td:nth-child(7) {
+      text-align: center !important;
+    }
+
     body.app-shell.equipment-inventory-page #equipmentTableSection.pc-sets-view > .overflow-x-auto > table:not(.pc-components-table) th,
     body.app-shell.equipment-inventory-page #equipmentTableSection.pc-sets-view > .overflow-x-auto > table:not(.pc-components-table) td {
       min-width: 0;
@@ -2676,7 +3003,7 @@
     }
 
     body.app-shell.equipment-inventory-page #equipmentTableSection.pc-sets-view > .overflow-x-auto > table:not(.pc-components-table) > tbody#equipmentTable > tr[data-set-id] > td:nth-child(7) > div {
-      justify-content: center;
+      justify-content: center !important;
       gap: .3rem;
     }
 
@@ -3115,6 +3442,1125 @@
         justify-content: flex-start;
       }
     }
+
+    html.theme-light body.app-shell.equipment-inventory-page #equipmentHistoryModal .modal-content {
+      border-color: #d7e3db !important;
+      background: #ffffff !important;
+      color: #1f2937 !important;
+      box-shadow: 0 24px 64px rgba(15, 23, 42, .2) !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #equipmentHistoryModal .modal-content > div:first-child h3 {
+      color: #1f2937 !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #equipmentHistoryModal #historyModalSubtitle,
+    html.theme-light body.app-shell.equipment-inventory-page #equipmentHistoryModal .modal-content > div:first-child > button {
+      color: #64748b !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #equipmentHistoryModal .history-panel {
+      border-color: #dbe7df !important;
+      background: #f7faf8 !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #equipmentHistoryModal #historyEquipmentInfo {
+      border-color: #bfdbfe !important;
+      background: #f0f9ff !important;
+      color: #334155 !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #historyEquipmentInfo :is(.text-white, .text-emerald-300),
+    html.theme-light body.app-shell.equipment-inventory-page #historyEquipmentInfo span[style*="#86efac"] {
+      color: #166534 !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #historyEquipmentInfo span[style*="#fcd34d"] {
+      color: #92400e !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #equipmentHistoryModal h4:is(.text-violet-300, .text-emerald-300, .text-sky-300) {
+      color: #166534 !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #toggleBorrowCycleButton,
+    html.theme-light body.app-shell.equipment-inventory-page #equipmentHistoryModal .modal-content > .mt-5 button {
+      border-color: #bbd8c4 !important;
+      background: #eff8f2 !important;
+      color: #17603c !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #toggleBorrowCycleButton:hover,
+    html.theme-light body.app-shell.equipment-inventory-page #equipmentHistoryModal .modal-content > .mt-5 button:hover {
+      background: #e4f3e8 !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #borrowCyclePanel {
+      border-color: #cfe2d4 !important;
+      background: #f0f8f2 !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #borrowCyclePanel :is(
+      .text-white, .text-emerald-100, .text-emerald-100\/80, .text-emerald-400,
+      .text-sky-300, .text-sky-200, .text-emerald-300, .text-violet-200,
+      .text-amber-300, .text-slate-400, .text-slate-500
+    ) {
+      color: #334155 !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page .borrow-cycle-event,
+    html.theme-light body.app-shell.equipment-inventory-page .borrow-cycle-event::before {
+      border-left-color: #cbd5e1;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page .borrow-cycle-event::before {
+      border-color: #ffffff;
+      background: #16a34a;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #historyEventList > div,
+    html.theme-light body.app-shell.equipment-inventory-page #maintenanceHistoryList > div {
+      border-color: #dbe7df !important;
+      background: #ffffff !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #historyEventList > div > div:first-child > :is(i, span:not(.ml-auto)) {
+      color: #166534 !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #historyEventList :is(.text-slate-400, .text-slate-300, .text-slate-500),
+    html.theme-light body.app-shell.equipment-inventory-page #maintenanceHistoryList :is(
+      .text-slate-400, .text-slate-300, .text-slate-500
+    ) {
+      color: #475569 !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #historyEventList .text-emerald-400,
+    html.theme-light body.app-shell.equipment-inventory-page #maintenanceHistoryList :is(
+      .text-emerald-100, .text-emerald-200, .text-emerald-300
+    ) {
+      color: #166534 !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #maintenanceHistoryList .rounded-full {
+      border: 1px solid #bbf7d0 !important;
+      background: #ecfdf3 !important;
+      color: #166534 !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #usageHistoryList > button {
+      border-color: #bfdbfe !important;
+      background: #f0f9ff !important;
+      color: #1e293b !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #usageHistoryList > button:hover {
+      background: #eaf5ff !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #usageHistoryList :is(.text-sky-200, .text-slate-400, .text-slate-300, .text-slate-500) {
+      color: #475569 !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #usageHistoryList .rounded-full {
+      border: 1px solid #bfdbfe !important;
+      background: #dbeafe !important;
+      color: #075985 !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #equipmentHistoryModal :is(
+      #usageHistorySearch, #usageHistoryFrom, #usageHistoryTo
+    ) {
+      border-color: #cbd5e1 !important;
+      background: #ffffff !important;
+      color: #1e293b !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #equipmentHistoryModal #usageHistoryCount {
+      color: #64748b !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page #equipmentHistoryModal :is(
+      #usageHistoryExport, #usageHistoryPrevious, #usageHistoryNext
+    ) {
+      border-color: #cbd5e1 !important;
+      background: #ffffff !important;
+      color: #334155 !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page .pc-set-card {
+      border: 1px solid #dbe7df !important;
+      background: #ffffff !important;
+      color: #1f2937 !important;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, .08) !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page .pc-set-card h3,
+    html.theme-light body.app-shell.equipment-inventory-page .pc-set-card .pc-set-component-row span {
+      color: #1f2937 !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page .pc-set-card .pc-set-components-panel {
+      border: 1px solid #e0e8e3 !important;
+      background: #f7faf8 !important;
+    }
+
+    html.theme-light body.app-shell.equipment-inventory-page .pc-set-card .pc-set-components-panel :is(.text-slate-300, .text-slate-400, .text-slate-500, .text-slate-600) {
+      color: #52645a !important;
+    }
+
+    html.theme-dark body.app-shell.equipment-inventory-page .pc-set-card {
+      border: 1px solid rgba(74, 222, 128, .18) !important;
+      background: linear-gradient(145deg, rgba(12, 45, 31, .98), rgba(7, 31, 21, .98)) !important;
+      color: #e7fff2 !important;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, .18) !important;
+    }
+
+    html.theme-dark body.app-shell.equipment-inventory-page .pc-set-card .pc-set-components-panel {
+      border: 1px solid rgba(74, 222, 128, .10) !important;
+      background: rgba(2, 18, 11, .42) !important;
+    }
+
+    @media (max-width: 767px) {
+      html body.app-shell.equipment-inventory-page .main-container {
+        width: 100% !important;
+        max-width: 100vw !important;
+        margin-left: 0 !important;
+      }
+
+      html body.app-shell.equipment-inventory-page .main-container > .page-content {
+        width: 100% !important;
+        max-width: 100vw !important;
+        box-sizing: border-box;
+        overflow-x: hidden;
+      }
+
+      body.app-shell.equipment-inventory-page .system-dashboard-heading {
+        min-height: 3.25rem !important;
+        height: auto !important;
+        flex-wrap: wrap !important;
+        align-items: flex-start !important;
+        padding: .5rem .65rem !important;
+      }
+
+      body.app-shell.equipment-inventory-page .system-dashboard-heading-main {
+        width: 100% !important;
+        flex: 1 1 100% !important;
+      }
+
+      body.app-shell.equipment-inventory-page .system-dashboard-heading-actions {
+        width: 100% !important;
+        flex: 1 0 100% !important;
+        justify-content: flex-end !important;
+      }
+
+      body.app-shell.equipment-inventory-page .system-dashboard-heading :is([data-theme-toggle-anchor], .system-profile-badge-copy) {
+        display: flex !important;
+      }
+
+      body.app-shell.equipment-inventory-page .inventory-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: .35rem !important;
+      }
+
+      body.app-shell.equipment-inventory-page .inventory-summary-card {
+        min-height: 4.25rem;
+        align-items: center;
+        padding: .5rem !important;
+      }
+
+      body.app-shell.equipment-inventory-page .inventory-summary-icon {
+        width: 1.75rem !important;
+        height: 1.75rem !important;
+        flex-basis: 1.75rem !important;
+      }
+
+      body.app-shell.equipment-inventory-page .inventory-summary-label {
+        white-space: normal !important;
+        font-size: .58rem !important;
+        line-height: 1.15 !important;
+      }
+
+      body.app-shell.equipment-inventory-page .inventory-summary-value {
+        font-size: 1rem !important;
+      }
+
+      body.app-shell.equipment-inventory-page .top-controls-section {
+        padding: .35rem !important;
+      }
+
+      body.app-shell.equipment-inventory-page .inventory-filter-controls {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+
+      body.app-shell.equipment-inventory-page .inventory-actions-group {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2.65rem !important;
+      }
+
+      body.app-shell.equipment-inventory-page #equipmentTableSection,
+      body.app-shell.equipment-inventory-page #equipmentTableSection > .overflow-x-auto {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      body.app-shell.equipment-inventory-page #equipmentTableSection > .overflow-x-auto {
+        overflow-x: auto !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      body.app-shell.equipment-inventory-page #equipmentTableSection.pc-sets-view > .overflow-x-auto > table:not(.pc-components-table) {
+        width: 760px !important;
+        min-width: 760px !important;
+        table-layout: fixed !important;
+      }
+
+      body.app-shell.equipment-inventory-page #equipmentTableSection.pc-sets-view > .overflow-x-auto > table:not(.pc-components-table) > thead > tr > th {
+        padding: .42rem .35rem !important;
+        font-size: .58rem !important;
+        letter-spacing: 0 !important;
+        line-height: 1.15 !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+      }
+
+      body.app-shell.equipment-inventory-page #equipmentTableSection.pc-sets-view > .overflow-x-auto > table:not(.pc-components-table) > tbody#equipmentTable > tr[data-set-id] > td {
+        padding: .5rem .35rem !important;
+        font-size: .68rem !important;
+        line-height: 1.25 !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+      }
+
+      body.app-shell.equipment-inventory-page #equipmentTableSection.pc-sets-view table.pc-components-table {
+        width: 720px !important;
+        min-width: 720px !important;
+      }
+
+      body.app-shell.equipment-inventory-page #equipmentPaginationFooter {
+        flex-wrap: wrap !important;
+        justify-content: space-between !important;
+        min-height: 3.25rem !important;
+        padding: .35rem .45rem !important;
+      }
+
+      body.app-shell.equipment-inventory-page #equipmentPagination {
+        max-width: 100%;
+        justify-content: flex-end !important;
+      }
+
+      body.app-shell.equipment-inventory-page #equipmentPagination .equipment-pagination-button {
+        min-width: 2rem !important;
+        height: 2rem !important;
+        padding: 0 .45rem !important;
+      }
+    }
+
+        html body.app-shell.equipment-inventory-page .top-controls-section {
+            padding: .65rem !important;
+            border: 1px solid #dce8e0 !important;
+            border-radius: 14px !important;
+            background: linear-gradient(145deg, #ffffff, #f8fbf9) !important;
+            box-shadow: 0 5px 18px rgba(20, 54, 35, .07) !important;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-filter-row.system-filter-row {
+            display: grid !important;
+            grid-template-columns: minmax(12rem, 1.35fr) repeat(4, minmax(6.75rem, .8fr)) auto !important;
+            align-items: center !important;
+            gap: .5rem !important;
+        }
+
+        html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-filter-row.system-filter-row {
+            grid-template-columns: minmax(12rem, 1.35fr) repeat(4, minmax(6.75rem, .8fr)) auto !important;
+            gap: .5rem !important;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-filter-controls,
+        html body.app-shell.equipment-inventory-page .inventory-toolbar-main {
+            display: contents !important;
+        }
+
+        html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-filter-controls,
+        html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-toolbar-main {
+            display: contents !important;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-search-field {
+            order: 0;
+            min-width: 0;
+            min-height: 2.85rem !important;
+            padding: 0 .85rem !important;
+            border: 1px solid #d5e2d9 !important;
+            border-radius: 11px !important;
+            background: #f7faf8 !important;
+            box-shadow: inset 0 1px 2px rgba(24, 55, 37, .035) !important;
+            transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-search-field:focus-within {
+            border-color: #31a66b !important;
+            background: #ffffff !important;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, .12) !important;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-search-field > i,
+        html body.app-shell.equipment-inventory-page .inventory-filter-field > i {
+            color: #16834a !important;
+            font-size: .9rem !important;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-filter-controls .inventory-filter-field {
+            min-width: 0;
+            min-height: 2.85rem !important;
+            padding: 0 .65rem !important;
+            gap: .45rem !important;
+            border: 1px solid #d5e2d9 !important;
+            border-radius: 11px !important;
+            background: #ffffff !important;
+            box-shadow: 0 1px 2px rgba(24, 55, 37, .035) !important;
+            transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-filter-controls .inventory-filter-field:focus-within {
+            border-color: #31a66b !important;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, .1) !important;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-filter-controls select,
+        html body.app-shell.equipment-inventory-page .inventory-search-field input {
+            min-width: 0;
+            color: #20372a !important;
+            font-size: .84rem !important;
+            font-weight: 600;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-search-field input::placeholder {
+            color: #7b8d82 !important;
+            opacity: 1;
+            font-weight: 500;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-actions-group {
+            order: 5;
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: .4rem !important;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-actions-group button {
+            min-height: 2.85rem !important;
+            border-radius: 11px !important;
+            font-size: .82rem !important;
+            font-weight: 700 !important;
+            transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease, border-color .16s ease;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-actions-group button:hover {
+            transform: translateY(-1px);
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-actions-group button:not(.btn-primary) {
+            border: 1px solid #d1e1d7 !important;
+            background: #f4f9f6 !important;
+            color: #28523a !important;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-actions-group button:not(.btn-primary):hover {
+            border-color: #a9cdb6 !important;
+            background: #eaf5ee !important;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-actions-group button.btn-primary {
+            border: 1px solid #087c49 !important;
+            background: linear-gradient(180deg, #15945c, #087c49) !important;
+            color: #ffffff !important;
+            box-shadow: 0 3px 8px rgba(8, 124, 73, .2) !important;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-actions-group button.btn-primary:hover {
+            background: linear-gradient(180deg, #118751, #06663c) !important;
+            box-shadow: 0 5px 12px rgba(8, 124, 73, .24) !important;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-actions-group #openQrExportModal {
+            width: 2.85rem !important;
+            min-width: 2.85rem !important;
+            padding: 0 !important;
+            border: 1px solid #d1e1d7 !important;
+            border-radius: 11px !important;
+            background: #f4f9f6 !important;
+            color: #16834a !important;
+        }
+
+        html.theme-dark body.app-shell.equipment-inventory-page .top-controls-section {
+            border-color: rgba(91, 154, 116, .28) !important;
+            background: linear-gradient(145deg, #10271d, #0b2118) !important;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .18) !important;
+        }
+
+        html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .top-controls-section {
+            border-color: #dce8e0 !important;
+            background: linear-gradient(145deg, #ffffff, #f8fbf9) !important;
+            box-shadow: 0 5px 18px rgba(20, 54, 35, .07) !important;
+        }
+
+        html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-search-field {
+            border-color: #d5e2d9 !important;
+            background: #f7faf8 !important;
+            box-shadow: inset 0 1px 2px rgba(24, 55, 37, .035) !important;
+        }
+
+        html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-filter-controls .inventory-filter-field {
+            border-color: #d5e2d9 !important;
+            background: #ffffff !important;
+            box-shadow: 0 1px 2px rgba(24, 55, 37, .035) !important;
+        }
+
+        html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-search-field:focus-within,
+        html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-filter-controls .inventory-filter-field:focus-within {
+            border-color: #31a66b !important;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, .12) !important;
+        }
+
+        html.theme-dark body.app-shell.equipment-inventory-page .inventory-search-field,
+        html.theme-dark body.app-shell.equipment-inventory-page .inventory-filter-controls .inventory-filter-field {
+            border-color: #28513a !important;
+            background: #0c2118 !important;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, .14) !important;
+        }
+
+        html.theme-dark body.app-shell.equipment-inventory-page .inventory-search-field:focus-within,
+        html.theme-dark body.app-shell.equipment-inventory-page .inventory-filter-controls .inventory-filter-field:focus-within {
+            border-color: #36b778 !important;
+            background: #102a1e !important;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, .18) !important;
+        }
+
+        html.theme-dark body.app-shell.equipment-inventory-page .inventory-filter-controls select,
+        html.theme-dark body.app-shell.equipment-inventory-page .inventory-search-field input {
+            color: #e7f5eb !important;
+        }
+
+        html.theme-dark body.app-shell.equipment-inventory-page .inventory-search-field input::placeholder {
+            color: #8cae99 !important;
+        }
+
+        @media (max-width: 1120px) {
+            html body.app-shell.equipment-inventory-page .inventory-filter-row.system-filter-row {
+                grid-template-columns: minmax(0, 1fr) auto !important;
+                gap: .55rem !important;
+            }
+
+            html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-filter-row.system-filter-row {
+                grid-template-columns: minmax(0, 1fr) auto !important;
+                gap: .55rem !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-filter-controls {
+                display: grid !important;
+                grid-column: 1 / -1;
+                grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+                gap: .45rem !important;
+                order: 0;
+            }
+
+            html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-filter-controls {
+                display: grid !important;
+                grid-column: 1 / -1;
+                grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)) !important;
+                gap: .45rem !important;
+                order: 0;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-toolbar-main {
+                display: grid !important;
+                grid-column: 1 / -1;
+                grid-template-columns: minmax(0, 1fr) auto;
+                gap: .55rem !important;
+                order: 1;
+            }
+
+            html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-toolbar-main {
+                display: grid !important;
+                grid-column: 1 / -1;
+                grid-template-columns: minmax(0, 1fr) auto;
+                gap: .55rem !important;
+                order: 1;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-actions-group {
+                justify-content: flex-end;
+            }
+        }
+
+        @media (max-width: 560px) {
+            html body.app-shell.equipment-inventory-page .top-controls-section {
+                padding: .45rem !important;
+                border-radius: 12px !important;
+            }
+
+            html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .top-controls-section {
+                padding: .45rem !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-filter-controls {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-toolbar-main {
+                grid-template-columns: minmax(0, 1fr) !important;
+            }
+
+            html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-toolbar-main {
+                grid-template-columns: minmax(0, 1fr) !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-actions-group {
+                display: grid !important;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2.85rem;
+                justify-content: stretch;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-actions-group > button {
+                width: 100%;
+                padding-inline: .5rem !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-actions-group #openQrExportModal {
+                width: 2.85rem !important;
+            }
+        }
+
+        html body.app-shell.equipment-inventory-page .top-controls-section {
+            padding: .8rem !important;
+            border: 1px solid #d5e4db !important;
+            border-top: 3px solid #16834a !important;
+            border-radius: 14px !important;
+            background: linear-gradient(145deg, #ffffff 0%, #f5faf7 100%) !important;
+            box-shadow: 0 8px 24px rgba(20, 54, 35, .09) !important;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-filter-row.system-filter-row {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) !important;
+            gap: .75rem !important;
+        }
+
+        html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .top-controls-section {
+            padding: .8rem !important;
+            border: 1px solid #d5e4db !important;
+            border-top: 3px solid #16834a !important;
+            background: linear-gradient(145deg, #ffffff 0%, #f5faf7 100%) !important;
+            box-shadow: 0 8px 24px rgba(20, 54, 35, .09) !important;
+        }
+
+        html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-filter-row.system-filter-row {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) !important;
+            gap: .75rem !important;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-toolbar-main {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) auto !important;
+            align-items: center;
+            gap: .7rem !important;
+            order: 0;
+        }
+
+        html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-toolbar-main {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) auto !important;
+            gap: .7rem !important;
+            order: 0;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-filter-controls {
+            display: grid !important;
+            grid-template-columns: repeat(auto-fit, minmax(9rem, 12rem));
+            align-items: center;
+            gap: .5rem !important;
+            padding-top: .7rem;
+            border-top: 1px solid #e1ebe4;
+            order: 1;
+        }
+
+        html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-filter-controls {
+            display: grid !important;
+            grid-template-columns: repeat(auto-fit, minmax(9rem, 12rem)) !important;
+            gap: .5rem !important;
+            padding-top: .7rem;
+            border-top: 1px solid #e1ebe4;
+            order: 1;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-filter-controls::before {
+            content: "FILTER INVENTORY";
+            grid-column: 1 / -1;
+            color: #74867a;
+            font-size: .64rem;
+            font-weight: 800;
+            letter-spacing: .12em;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-search-field {
+            min-height: 3rem !important;
+            border-color: #cbded2 !important;
+            border-radius: 11px !important;
+            background: #f7faf8 !important;
+            box-shadow: inset 0 1px 2px rgba(24, 55, 37, .04) !important;
+        }
+
+        html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-search-field {
+            min-height: 3rem !important;
+            border-color: #cbded2 !important;
+            background: #f7faf8 !important;
+            box-shadow: inset 0 1px 2px rgba(24, 55, 37, .04) !important;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-filter-controls .inventory-filter-field {
+            min-height: 2.8rem !important;
+            border-color: #d3e2d9 !important;
+            border-radius: 10px !important;
+            background: #ffffff !important;
+        }
+
+        html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-filter-controls .inventory-filter-field {
+            min-height: 2.8rem !important;
+            border-color: #d3e2d9 !important;
+            background: #ffffff !important;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-actions-group {
+            display: flex !important;
+            align-items: center;
+            justify-content: flex-end;
+            gap: .5rem !important;
+            order: 0;
+        }
+
+        html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-actions-group {
+            display: flex !important;
+            width: auto !important;
+            justify-content: flex-end !important;
+            gap: .5rem !important;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-actions-group button:not(.btn-primary) {
+            border: 1px solid #cfe0d5 !important;
+            border-radius: 10px !important;
+            background: #edf6f0 !important;
+            color: #27563a !important;
+            box-shadow: none !important;
+        }
+
+        html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-actions-group button:not(.btn-primary) {
+            border: 1px solid #cfe0d5 !important;
+            background: #edf6f0 !important;
+            color: #27563a !important;
+        }
+
+        html body.app-shell.equipment-inventory-page .inventory-actions-group button.btn-primary {
+            border: 1px solid #087c49 !important;
+            border-radius: 10px !important;
+            background: #087c49 !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 10px rgba(8, 124, 73, .22) !important;
+        }
+
+        html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-actions-group button.btn-primary {
+            border: 1px solid #087c49 !important;
+            background: #087c49 !important;
+            color: #ffffff !important;
+        }
+
+        html.theme-dark body.app-shell.equipment-inventory-page .top-controls-section {
+            border-color: #28513a !important;
+            border-top-color: #22a365 !important;
+            background: linear-gradient(145deg, #10271d 0%, #0b2118 100%) !important;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .2) !important;
+        }
+
+        html.theme-dark body.app-shell.equipment-inventory-page .inventory-filter-controls {
+            border-top-color: #274c37;
+        }
+
+        html.theme-dark body.app-shell.equipment-inventory-page .inventory-filter-controls::before {
+            color: #91aa99;
+        }
+
+        html.theme-dark body.app-shell.equipment-inventory-page .inventory-filter-controls .inventory-filter-field {
+            border-color: #315b42 !important;
+            background: #10291d !important;
+        }
+
+        html.theme-dark body.app-shell.equipment-inventory-page .inventory-search-field {
+            border-color: #315b42 !important;
+            background: #0c2118 !important;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, .18) !important;
+        }
+
+        html.theme-dark body.app-shell.equipment-inventory-page .inventory-filter-controls select,
+        html.theme-dark body.app-shell.equipment-inventory-page .inventory-search-field input {
+            color: #e7f5eb !important;
+        }
+
+        html.theme-dark body.app-shell.equipment-inventory-page .inventory-search-field input::placeholder {
+            color: #8cae99 !important;
+        }
+
+        html.theme-dark body.app-shell.equipment-inventory-page .inventory-actions-group button:not(.btn-primary),
+        html.theme-dark body.app-shell.equipment-inventory-page .inventory-actions-group #openQrExportModal {
+            border-color: #315b42 !important;
+            background: #132d20 !important;
+            color: #b7d4c1 !important;
+        }
+
+        html.theme-dark body.app-shell.equipment-inventory-page .inventory-actions-group button:not(.btn-primary) i,
+        html.theme-dark body.app-shell.equipment-inventory-page .inventory-actions-group #openQrExportModal i {
+            color: #6ee7a4 !important;
+        }
+
+        html.theme-dark body.app-shell.equipment-inventory-page .inventory-actions-group button.btn-primary {
+            border-color: #15945c !important;
+            background: #11834f !important;
+            color: #ffffff !important;
+        }
+
+        @media (max-width: 560px) {
+            html body.app-shell.equipment-inventory-page .inventory-toolbar-main,
+            html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-toolbar-main {
+                grid-template-columns: minmax(0, 1fr) !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-filter-controls,
+            html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-filter-controls {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-filter-controls::before {
+                grid-column: 1 / -1;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-actions-group,
+            html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-actions-group {
+                display: grid !important;
+                width: 100% !important;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 3rem !important;
+            }
+        }
+
+        body.app-shell.equipment-inventory-page .inventory-filter-toggle {
+            display: none !important;
+        }
+
+        body.app-shell.equipment-inventory-page .inventory-filter-menu {
+            display: contents !important;
+        }
+
+        @media (max-width: 560px) {
+            html body.app-shell.equipment-inventory-page .inventory-filter-row.system-filter-row {
+                grid-template-columns: minmax(0, 1fr) auto !important;
+                grid-auto-flow: row !important;
+                align-items: start !important;
+                gap: .55rem !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-filter-controls {
+                position: static !important;
+                display: contents !important;
+                grid-column: auto !important;
+                grid-row: 1 !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-filter-controls::before {
+                display: none !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-filter-toggle {
+                display: inline-flex !important;
+                grid-column: 2 !important;
+                grid-row: 1 !important;
+                min-height: 2.75rem !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: .45rem !important;
+                padding: .45rem .7rem !important;
+                border: 1px solid #315b42 !important;
+                border-radius: .75rem !important;
+                background: #10291d !important;
+                color: #b7d4c1 !important;
+                font: inherit !important;
+                font-size: .78rem !important;
+                font-weight: 750 !important;
+                white-space: nowrap !important;
+            }
+
+            html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-filter-toggle {
+                border-color: #d5e2d9 !important;
+                background: #ffffff !important;
+                color: #27563a !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-filter-toggle .inventory-filter-chevron {
+                font-size: .65rem !important;
+                transition: transform .15s ease;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-filter-toggle[aria-expanded="true"] .inventory-filter-chevron {
+                transform: rotate(180deg);
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-filter-menu,
+            html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-filter-menu {
+                position: fixed !important;
+                top: 50% !important;
+                left: 50% !important;
+                z-index: 1301 !important;
+                display: grid !important;
+                width: min(22rem, calc(100vw - 2rem)) !important;
+                max-height: min(75vh, 32rem) !important;
+                grid-template-columns: minmax(0, 1fr) !important;
+                gap: .45rem !important;
+                overflow-y: auto !important;
+                padding: .6rem !important;
+                border: 1px solid #315b42 !important;
+                border-radius: .85rem !important;
+                background: #0c2118 !important;
+                box-shadow: 0 12px 30px rgba(0, 0, 0, .35) !important;
+                transform: translate(-50%, -50%) !important;
+            }
+
+            html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-filter-menu {
+                border-color: #d5e2d9 !important;
+                background: #ffffff !important;
+                box-shadow: 0 12px 30px rgba(20, 54, 35, .18) !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-filter-backdrop:not([hidden]) {
+                position: fixed !important;
+                inset: 0 !important;
+                z-index: 1300 !important;
+                display: block !important;
+                border: 0 !important;
+                background: rgba(2, 12, 8, .68) !important;
+                backdrop-filter: blur(3px);
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-filter-backdrop[hidden],
+            html body.app-shell.equipment-inventory-page #inventoryFilterMenu[hidden] {
+                display: none !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-filter-menu .inventory-filter-field {
+                width: 100% !important;
+                min-width: 0 !important;
+                min-height: 2.6rem !important;
+                padding: .35rem .55rem !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-toolbar-main,
+            html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-toolbar-main {
+                display: grid !important;
+                grid-template-columns: minmax(0, 1fr) auto !important;
+                align-items: center !important;
+                gap: .45rem !important;
+                min-width: 0 !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-search-field {
+                grid-column: 1 !important;
+                grid-row: 1 !important;
+                min-width: 0 !important;
+                min-height: 2.55rem !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-filter-toggle {
+                grid-column: 2 !important;
+                grid-row: 1 !important;
+                min-height: 2.55rem !important;
+                padding: .35rem .55rem !important;
+                font-size: .72rem !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-actions-group,
+            html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-actions-group {
+                grid-column: 1 / -1 !important;
+                grid-row: 2 !important;
+                display: grid !important;
+                width: 100% !important;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2.85rem !important;
+                justify-content: stretch !important;
+                gap: .4rem !important;
+            }
+
+            html body.app-shell.equipment-inventory-page #equipmentTableSection.pc-sets-view {
+                height: auto !important;
+                min-height: 0 !important;
+                flex: 0 0 auto !important;
+            }
+
+            html body.app-shell.equipment-inventory-page #equipmentTableSection.pc-sets-view > .overflow-x-auto {
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: min(60vh, 32rem) !important;
+                flex: 0 0 auto !important;
+                overflow-x: auto !important;
+                overflow-y: auto !important;
+            }
+
+            html body.app-shell.equipment-inventory-page #equipmentTableSection.pc-sets-view #equipmentPaginationFooter {
+                min-height: 3rem !important;
+                flex: 0 0 auto !important;
+            }
+        }
+
+        @media (max-width: 767px) {
+            html body.app-shell.equipment-inventory-page .main-container {
+                height: auto !important;
+                min-height: 100dvh !important;
+                overflow: visible !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .main-container > .page-content {
+                height: auto !important;
+                min-height: 0 !important;
+                flex: 0 0 auto !important;
+                overflow: visible !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .table-scroll-wrapper {
+                display: block !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+            }
+
+            html body.app-shell.equipment-inventory-page #equipmentTableSection.pc-sets-view {
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+            }
+
+            html body.app-shell.equipment-inventory-page #equipmentTableSection.pc-sets-view > .overflow-x-auto {
+                max-height: none !important;
+                overflow-x: auto !important;
+                overflow-y: visible !important;
+            }
+        }
+
+        @media (max-width: 560px) {
+            html body.app-shell.equipment-inventory-page .inventory-summary-grid {
+                grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+                gap: 0 !important;
+                margin-bottom: .45rem !important;
+                padding: .3rem !important;
+                border: 1px solid #dbe7df !important;
+                border-radius: .85rem !important;
+                background: #ffffff !important;
+                box-shadow: 0 3px 12px rgba(27, 74, 48, .07) !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-summary-card,
+            html body.app-shell.equipment-inventory-page .inventory-summary-card:hover,
+            html body.app-shell.equipment-inventory-page .inventory-summary-card.is-active {
+                display: flex !important;
+                min-width: 0 !important;
+                min-height: 4.1rem !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: .18rem !important;
+                padding: .25rem .1rem !important;
+                border: 0 !important;
+                border-radius: .55rem !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                outline: none !important;
+                text-align: center !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-summary-card:focus-visible {
+                outline: 2px solid #31a66b !important;
+                outline-offset: -2px !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-summary-icon {
+                width: 1.45rem !important;
+                height: 1.45rem !important;
+                flex: 0 0 1.45rem !important;
+                border-radius: .48rem !important;
+                font-size: .68rem !important;
+                border-color: rgba(110, 231, 183, .2) !important;
+                background: rgba(16, 185, 129, .12) !important;
+                color: #6ee7b7 !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-summary-copy {
+                display: flex !important;
+                min-width: 0 !important;
+                flex-direction: column !important;
+                align-items: center !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-summary-label {
+                display: block !important;
+                overflow: visible !important;
+                font-size: .52rem !important;
+                line-height: 1.1 !important;
+                text-align: center !important;
+                text-overflow: clip !important;
+                white-space: normal !important;
+                overflow-wrap: anywhere !important;
+            }
+
+            html body.app-shell.equipment-inventory-page .inventory-summary-value {
+                margin-top: .08rem !important;
+                font-size: .88rem !important;
+                line-height: 1 !important;
+            }
+
+            html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-summary-grid {
+                border-color: #dbe7df !important;
+                background: #ffffff !important;
+            }
+
+            html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-summary-card,
+            html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-summary-card:hover,
+            html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-summary-card.is-active {
+                border: 0 !important;
+                background: transparent !important;
+                box-shadow: none !important;
+            }
+
+            html.theme-light body.app-shell.equipment-inventory-page .main-container.theme-light .inventory-summary-card.is-active {
+                background: transparent !important;
+                box-shadow: inset 0 -2px 0 #16a34a !important;
+            }
+
+            html.theme-dark body.app-shell.equipment-inventory-page .inventory-summary-grid {
+                border-color: rgba(74, 222, 128, .2) !important;
+                background: linear-gradient(145deg, #0b2b1d, #071b12) !important;
+                box-shadow: 0 3px 12px rgba(0, 0, 0, .2) !important;
+            }
+
+            html.theme-dark body.app-shell.equipment-inventory-page .inventory-summary-card,
+            html.theme-dark body.app-shell.equipment-inventory-page .inventory-summary-card:hover,
+            html.theme-dark body.app-shell.equipment-inventory-page .inventory-summary-card.is-active {
+                border: 0 !important;
+                background: transparent !important;
+                box-shadow: none !important;
+            }
+
+            html.theme-dark body.app-shell.equipment-inventory-page .inventory-summary-card.is-active {
+                background: transparent !important;
+                box-shadow: inset 0 -2px 0 #34d399 !important;
+            }
+        }
+
   </style>
 </head>
 <body class="app-shell system-layout-page equipment-inventory-page">
@@ -3129,6 +4575,7 @@
                     <button onclick="toggleSidebar()" class="menu-toggle" type="button" aria-label="Open navigation">
                         <i class="fas fa-bars" aria-hidden="true"></i>
                     </button>
+                    <h1>Equipment Inventory</h1>
                 </div>
                 <div class="system-dashboard-heading-actions">
                     <div class="inline-flex shrink-0 items-center" data-theme-toggle-anchor></div>
@@ -3168,44 +4615,47 @@
             <section class="card sm mb-3 p-3 top-controls-section">
                 <div class="inventory-filter-row system-filter-row">
                     <div class="inventory-filter-controls" role="group" aria-label="Inventory filters">
-                        <label id="equipmentCategoryFilterWrap" class="inventory-filter-field flex items-center gap-2 rounded-xl border border-emerald-800/40 bg-transparent px-2.5 py-1.5" for="equipmentCategoryFilter">
-                            <i class="fas fa-tags text-emerald-400" aria-hidden="true"></i>
-                            <select id="equipmentCategoryFilter" onchange="changeInventoryCategory()" class="w-full min-w-0 bg-transparent text-white focus:outline-none text-sm">
-                                <option value="pc-sets">PC Sets</option>
-                                <option value="" selected>All Categories</option>
-                            </select>
-                        </label>
-                        <label class="inventory-filter-field flex items-center gap-2 rounded-xl border border-emerald-800/40 bg-transparent px-2.5 py-1.5" for="statusFilter">
-                            <i class="fas fa-filter text-emerald-400" aria-hidden="true"></i>
-                            <select id="statusFilter" onchange="filterEquipment()" class="w-full min-w-0 bg-transparent text-white focus:outline-none text-sm">
-                                <option value="">All Status</option>
-                                <option value="Serviceable">Serviceable</option>
-                                <option value="Unserviceable">Unserviceable</option>
-                                <option value="Lost">Lost</option>
-                                <option value="Missing">Missing</option>
-                                <option value="Under Maintenance">Under Maintenance</option>
-                                <option value="In Use">In Use</option>
-                                <option value="For Repair">For Repair</option>
-                                <option value="For Disposal">For Disposal</option>
-                            </select>
-                        </label>
-                        <label id="campusFilterWrap" class="inventory-filter-field flex items-center gap-2 rounded-xl border border-emerald-800/40 bg-transparent px-2.5 py-1.5" for="campusFilter" hidden>
-                            <i class="fas fa-school text-emerald-400" aria-hidden="true"></i>
-                            <select id="campusFilter" onchange="filterEquipment()" class="w-full min-w-0 bg-transparent text-white focus:outline-none text-sm">
-                                <option value="">All Campuses</option>
-                                <option>Bongabong Campus</option>
-                                <option>Calapan Campus</option>
-                                <option>Victoria Campus</option>
-                            </select>
-                        </label>
-                        <label id="pcSetLabFilterWrap" class="inventory-filter-field flex items-center gap-2 rounded-xl border border-emerald-800/40 bg-transparent px-2.5 py-1.5" for="pcSetLabFilter">
-                            <i class="fas fa-door-open text-emerald-400" aria-hidden="true"></i>
-                            <select id="pcSetLabFilter" onchange="filterEquipment()" class="w-full min-w-0 bg-transparent text-white focus:outline-none text-sm" aria-label="Filter by computer laboratory">
-                                <option value="">All ComLabs</option>
-                                <option value="COMLAB 1">ComLab 1</option>
-                                <option value="COMLAB 2">ComLab 2</option>
-                            </select>
-                        </label>
+                        <button id="inventoryFilterBackdrop" class="inventory-filter-backdrop" type="button" aria-label="Close inventory filters" hidden></button>
+                        <div id="inventoryFilterMenu" class="inventory-filter-menu" role="dialog" aria-modal="true" aria-label="Inventory filters" hidden>
+                            <label id="equipmentCategoryFilterWrap" class="inventory-filter-field flex items-center gap-2 rounded-xl border border-emerald-800/40 bg-transparent px-2.5 py-1.5" for="equipmentCategoryFilter">
+                                <i class="fas fa-tags text-emerald-400" aria-hidden="true"></i>
+                                <select id="equipmentCategoryFilter" onchange="changeInventoryCategory()" class="w-full min-w-0 bg-transparent text-white focus:outline-none text-sm">
+                                    <option value="pc-sets">PC Sets</option>
+                                    <option value="" selected>All Categories</option>
+                                </select>
+                            </label>
+                            <label class="inventory-filter-field flex items-center gap-2 rounded-xl border border-emerald-800/40 bg-transparent px-2.5 py-1.5" for="statusFilter">
+                                <i class="fas fa-filter text-emerald-400" aria-hidden="true"></i>
+                                <select id="statusFilter" onchange="filterEquipment()" class="w-full min-w-0 bg-transparent text-white focus:outline-none text-sm">
+                                    <option value="">All Status</option>
+                                    <option value="Serviceable">Serviceable</option>
+                                    <option value="Unserviceable">Unserviceable</option>
+                                    <option value="Lost">Lost</option>
+                                    <option value="Missing">Missing</option>
+                                    <option value="Under Maintenance">Under Maintenance</option>
+                                    <option value="In Use">In Use</option>
+                                    <option value="For Repair">For Repair</option>
+                                    <option value="For Disposal">For Disposal</option>
+                                </select>
+                            </label>
+                            <label id="campusFilterWrap" class="inventory-filter-field flex items-center gap-2 rounded-xl border border-emerald-800/40 bg-transparent px-2.5 py-1.5" for="campusFilter" hidden>
+                                <i class="fas fa-school text-emerald-400" aria-hidden="true"></i>
+                                <select id="campusFilter" onchange="filterEquipment()" class="w-full min-w-0 bg-transparent text-white focus:outline-none text-sm">
+                                    <option value="">All Campuses</option>
+                                    <option>Bongabong Campus</option>
+                                    <option>Calapan Campus</option>
+                                    <option>Victoria Campus</option>
+                                </select>
+                            </label>
+                            <label id="pcSetLabFilterWrap" class="inventory-filter-field flex items-center gap-2 rounded-xl border border-emerald-800/40 bg-transparent px-2.5 py-1.5" for="pcSetLabFilter">
+                                <i class="fas fa-door-open text-emerald-400" aria-hidden="true"></i>
+                                <select id="pcSetLabFilter" onchange="filterEquipment()" class="w-full min-w-0 bg-transparent text-white focus:outline-none text-sm" aria-label="Filter by computer laboratory">
+                                    <option value="">All ComLabs</option>
+                                    <option value="COMLAB 1">ComLab 1</option>
+                                    <option value="COMLAB 2">ComLab 2</option>
+                                </select>
+                            </label>
+                        </div>
                     </div>
 
                     <div class="inventory-toolbar-main">
@@ -3213,6 +4663,11 @@
                             <i class="fas fa-search text-emerald-400" aria-hidden="true"></i>
                             <input id="searchInput" type="text" placeholder="Search equipment..." oninput="filterEquipment(event)" class="w-full min-w-0 bg-transparent text-white placeholder-emerald-200/70 focus:outline-none text-sm">
                         </label>
+                        <button id="inventoryFilterToggle" class="inventory-filter-toggle" type="button" aria-expanded="false" aria-controls="inventoryFilterMenu">
+                            <i class="fas fa-filter" aria-hidden="true"></i>
+                            <span>Filters</span>
+                            <i class="fas fa-chevron-down inventory-filter-chevron" aria-hidden="true"></i>
+                        </button>
                         <div class="inventory-actions-group" aria-label="Inventory actions">
                             <button type="button" onclick="openCategoryModal()" class="rounded-lg border border-emerald-800/40 bg-emerald-950/30 px-2.5 py-1.5 text-sm font-medium text-emerald-300 hover:bg-emerald-900/30">
                                 <i class="fas fa-tags mr-1" aria-hidden="true"></i>Manage Types
@@ -3269,13 +4724,13 @@
     <!-- Add Equipment Modal -->
     <div id="addModal" class="modal">
         <div class="modal-content mx-auto w-full max-w-2xl rounded-2xl border-2 border-emerald-600/70 bg-emerald-900/80 p-6 shadow-2xl shadow-emerald-950/80">
-            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+            <div class="add-inventory-header flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <div class="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-800/60 bg-emerald-950/80 text-emerald-400">
-                        <i class="fas fa-plus-circle text-lg"></i>
+                    <div class="flex h-9 w-9 items-center justify-center rounded-full border border-emerald-800/60 bg-emerald-950/80 text-emerald-400">
+                        <i class="fas fa-plus-circle"></i>
                     </div>
                     <div>
-                        <h3 id="addInventoryTitle" class="text-xl font-bold text-white">Add to Inventory</h3>
+                        <h3 id="addInventoryTitle" class="text-lg font-bold text-white">Add to Inventory</h3>
                     </div>
                 </div>
                 <button onclick="closeModal('addModal')" class="text-2xl text-emerald-400 hover:text-emerald-200">
@@ -3283,29 +4738,45 @@
                 </button>
             </div>
             <form id="addInventoryForm" onsubmit="handleAddInventory(event)">
-                <div class="space-y-4">
-                    <div>
+                <div class="add-inventory-form">
+                    <div class="add-inventory-field">
                         <label for="addRecordType" class="mb-1.5 block text-sm font-semibold text-emerald-400">What are you adding?</label>
                         <select id="addRecordType" name="recordType" onchange="setAddInventoryMode()" class="w-full rounded-xl border border-emerald-600/50 bg-[#020617] px-4 py-3 text-emerald-100 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400" required>
-                            <option value="equipment">Equipment component</option>
+                            <option value="equipment">Equipment</option>
                             <option value="pc-set">PC set / workstation</option>
                         </select>
                     </div>
-                    <p id="addInventoryCampusNote" class="text-xs text-emerald-100/70"></p>
-                    <div id="addEquipmentFields" class="space-y-4">
-                        <div>
-                            <label for="addEquipmentName" class="mb-1.5 block text-sm font-semibold text-emerald-400">Component type</label>
-                            <select id="addEquipmentName" name="name" onchange="renderAddComponentSetOptions(); syncAddEquipmentSetFields()" class="w-full rounded-xl border border-emerald-600/50 bg-[#020617] px-4 py-3 text-emerald-100 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400" required>
-                                <option value="">Loading component types...</option>
+                    <div id="addEquipmentFields">
+                        <div class="add-inventory-field">
+                            <label for="addLaboratoryRoom" class="mb-1.5 block text-sm font-semibold text-emerald-400">ComLab</label>
+                            <select id="addLaboratoryRoom" name="laboratoryRoom" onchange="onAddLaboratoryChange()" class="w-full rounded-xl border border-emerald-600/50 bg-[#020617] px-4 py-3 text-emerald-100 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400" required>
+                                <option value="">Select a ComLab first</option>
                             </select>
-                            <button type="button" onclick="openCategoryModal()" class="mt-2 text-xs font-medium text-emerald-400 underline hover:text-emerald-300">Manage component types</button>
                         </div>
-                        <div class="grid gap-4 md:grid-cols-2">
-                            <div>
-                                <label for="addSerialNumber" class="mb-1.5 block text-sm font-semibold text-emerald-400">Serial number <span class="text-emerald-600 font-normal">(optional, must be unique)</span></label>
-                                <input id="addSerialNumber" name="serialNumber" type="text" placeholder="e.g., CPU-SN-001" class="w-full rounded-xl border border-emerald-600/50 bg-[#020617] px-4 py-3 text-emerald-100 placeholder:text-emerald-500/70 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400" autocomplete="off">
+                        <div class="add-inventory-field">
+                            <label for="addEquipmentName" class="mb-1.5 block text-sm font-semibold text-emerald-400">Equipment type</label>
+                            <select id="addEquipmentName" name="name" onchange="onAddEquipmentTypeChange()" class="w-full rounded-xl border border-emerald-600/50 bg-[#020617] px-4 py-3 text-emerald-100 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400" required>
+                                <option value="">Loading equipment types...</option>
+                            </select>
+                        </div>
+                        <div class="add-inventory-fields">
+                            <div class="add-inventory-field">
+                                <label for="addSerialNumber" class="mb-1.5 block text-sm font-semibold text-emerald-400">Serial number <span class="text-rose-400" aria-label="required">*</span></label>
+                                <div class="flex min-w-0 items-stretch gap-2">
+                                    <input id="addSerialNumber" name="serialNumber" type="text" placeholder="Enter or scan serial number" class="h-[3.25rem] min-w-0 flex-1 rounded-xl border border-emerald-600/50 bg-[#020617] px-4 py-3 text-emerald-100 placeholder:text-emerald-500/70 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400" autocomplete="off" required>
+                                    <button type="button" onclick="triggerSerialLabelScan('addSerialNumber', 'addSerialScanStatus', 'addSerialScanCandidates')" class="h-[3.25rem] w-10 shrink-0 rounded-xl border border-emerald-500/50 bg-emerald-950/70 text-emerald-200 hover:bg-emerald-900/70 focus:outline-none focus:ring-2 focus:ring-emerald-400" aria-label="Scan serial number label" title="Scan label">
+                                        <i class="fas fa-barcode text-lg" aria-hidden="true"></i>
+                                    </button>
+                                    <button type="button" onclick="document.getElementById('addSerialLabelImage').click()" class="h-[3.25rem] w-10 shrink-0 rounded-xl border border-emerald-700/50 bg-emerald-950/40 text-emerald-200 hover:bg-emerald-900/70 focus:outline-none focus:ring-2 focus:ring-emerald-400" aria-label="Upload a photo of the serial label" title="Upload photo">
+                                        <i class="fas fa-upload text-lg" aria-hidden="true"></i>
+                                    </button>
+                                    <input id="addSerialLabelImage" class="hidden" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose a photo of the serial label" onchange="handleSerialLabelImage(event, 'addSerialNumber', 'addSerialScanStatus', 'addSerialScanCandidates')">
+                                </div>
+                                <p id="addSerialNumberHint" class="add-field-hint mt-1 text-xs text-emerald-100/60" aria-live="polite" hidden></p>
+                                <p id="addSerialScanStatus" class="mt-1 text-xs text-emerald-100/70" role="status" aria-live="polite">Scan a label or choose a photo. Review the result before saving.</p>
+                                <div id="addSerialScanCandidates" class="mt-2 flex flex-wrap gap-2 hidden" hidden aria-label="Alternative serial number suggestions"></div>
                             </div>
-                            <div>
+                            <div class="add-inventory-field">
                                 <label for="addSetSearch" class="mb-1.5 block text-sm font-semibold text-emerald-400">Assign to PC set <span class="text-emerald-600 font-normal">(optional)</span></label>
                                 <div id="addSetPicker" class="add-set-picker">
                                     <select id="addSetId" name="setId" hidden>
@@ -3325,38 +4796,25 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="grid gap-4 md:grid-cols-2">
-                            <div>
-                                <label for="addLaboratoryRoom" class="mb-1.5 block text-sm font-semibold text-emerald-400">ComLab</label>
-                                <select id="addLaboratoryRoom" name="laboratoryRoom" class="w-full rounded-xl border border-emerald-600/50 bg-[#020617] px-4 py-3 text-emerald-100 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400" required>
-                                    <option value="">Select ComLab</option>
-                                    <option value="Lab1">ComLab 1 — Room 202</option>
-                                    <option value="Lab2">ComLab 2 — Room 204</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label for="addCampus" class="mb-1.5 block text-sm font-semibold text-emerald-400">Campus</label>
-                                <select id="addCampus" name="campus" class="w-full rounded-xl border border-emerald-600/50 bg-[#020617] px-4 py-3 text-emerald-100 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400" required>
-                                    <option value="">Select campus</option>
-                                    <option>Calapan Campus</option>
-                                    <option>Victoria Campus</option>
-                                    <option>Bongabong Campus</option>
-                                </select>
-                            </div>
+                        <div class="add-inventory-field add-inventory-span">
+                            <label for="addAccountableFaculty" class="mb-1.5 block text-sm font-semibold text-emerald-400">Assign MR Faculty <span class="text-emerald-600 font-normal">(optional)</span></label>
+                            <select id="addAccountableFaculty" name="accountableFacultyId" class="w-full rounded-xl border border-emerald-600/50 bg-[#020617] px-4 py-3 text-emerald-100 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400">
+                                <option value="">No faculty assignment</option>
+                            </select>
                         </div>
                         <p id="addEquipmentSetHelp" class="hidden rounded-lg border border-emerald-500/20 bg-emerald-950/30 px-3 py-2 text-xs text-emerald-100/75"></p>
                     </div>
-                    <div id="addPCSetFields" class="hidden space-y-4">
-                        <div>
+                    <div id="addPCSetFields" class="hidden">
+                        <div class="add-inventory-field">
                             <label for="newSetId" class="mb-1.5 block text-sm font-semibold text-emerald-400">PC Set ID</label>
                             <input id="newSetId" name="setId" type="text" placeholder="e.g., PC-SET-031" pattern="PC-SET-[0-9]{3,}" title="Use the format PC-SET- followed by at least three digits." class="w-full rounded-xl border border-emerald-600/50 bg-[#020617] px-4 py-3 text-emerald-100 placeholder:text-emerald-500/70 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400" autocomplete="off">
                             <p id="newSetIdSuggestion" class="mt-1 text-xs text-emerald-100/60"></p>
                         </div>
-                        <div>
+                        <div class="add-inventory-field">
                             <label for="newSetName" class="mb-1.5 block text-sm font-semibold text-emerald-400">PC Station name</label>
                             <input id="newSetName" name="setName" type="text" placeholder="e.g., PC Station 031" class="w-full rounded-xl border border-emerald-600/50 bg-[#020617] px-4 py-3 text-emerald-100 placeholder:text-emerald-500/70 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400">
                         </div>
-                        <div>
+                        <div class="add-inventory-field">
                             <label for="newLocation" class="mb-1.5 block text-sm font-semibold text-emerald-400">ComLab location</label>
                             <select id="newLocation" name="location" class="w-full rounded-xl border border-emerald-600/50 bg-[#020617] px-4 py-3 text-emerald-100 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400">
                                 <option value="">Select ComLab</option>
@@ -3364,18 +4822,18 @@
                                 <option value="COMLAB 2">ComLab 2 — Room 204</option>
                             </select>
                         </div>
-                        <div>
+                        <div class="add-inventory-field">
                             <label for="newDescription" class="mb-1.5 block text-sm font-semibold text-emerald-400">Description <span class="text-emerald-600 font-normal">(optional)</span></label>
                             <textarea id="newDescription" name="description" rows="2" placeholder="Optional notes about this PC set" class="w-full rounded-xl border border-emerald-600/50 bg-[#020617] px-4 py-3 text-emerald-100 placeholder:text-emerald-500/70 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400"></textarea>
                         </div>
                     </div>
                 </div>
-                <div class="mt-6 flex flex-col gap-3 sm:flex-row modal-footer">
+                <div class="add-inventory-footer flex flex-row modal-footer">
                     <button type="button" onclick="closeModal('addModal')" class="flex-1 rounded-xl border border-emerald-800/60 bg-emerald-950/40 px-6 py-2.5 text-sm font-semibold text-emerald-300 hover:bg-emerald-900/50">
                         Cancel
                     </button>
                     <button id="addInventorySubmit" type="submit" class="flex-1 rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-950/50 hover:bg-emerald-500">
-                        Add component
+                        Add
                     </button>
                 </div>
             </form>
@@ -3465,12 +4923,12 @@
                 </button>
             </div>
             <form onsubmit="handleEditEquipment(event)">
-                <div class="space-y-5">
+                <div class="edit-form-fields">
                     <div>
                         <label for="editEquipmentId" class="mb-2 block text-xs font-bold uppercase tracking-[.12em] text-emerald-300/80">Equipment ID</label>
                         <input type="text" id="editEquipmentId" class="edit-field-control px-4 py-3" readonly>
                     </div>
-                    <div class="rounded-2xl border border-emerald-700/30 bg-emerald-950/25 p-4">
+                    <div class="edit-status-field rounded-2xl border border-emerald-700/30 bg-emerald-950/25 p-4">
                         <label for="editEquipmentStatus" class="mb-2 block text-sm font-semibold text-emerald-200">Equipment Status</label>
                         <select id="editEquipmentStatus" class="edit-field-control px-4 py-3" required></select>
                         <p id="editStatusHint" class="edit-status-hint mt-2 text-xs text-emerald-300/70" aria-live="polite">Choose the equipment's current condition.</p>
@@ -3478,7 +4936,18 @@
                     <div class="grid gap-4 md:grid-cols-2">
                         <div>
                             <label for="editSerialNumber" class="mb-2 block text-sm font-semibold text-emerald-200">Serial Number <span class="text-emerald-500/80 font-normal text-xs">(unique)</span></label>
-                            <input type="text" id="editSerialNumber" placeholder="e.g., CPU-SN-001" class="edit-field-control px-4 py-3 placeholder:text-emerald-300/40">
+                            <div class="flex min-w-0 items-stretch gap-2">
+                                <input type="text" id="editSerialNumber" placeholder="e.g., CPU-SN-001" class="edit-field-control min-w-0 flex-1 px-4 py-3 placeholder:text-emerald-300/40">
+                                <button type="button" onclick="triggerSerialLabelScan('editSerialNumber', 'editSerialScanStatus', 'editSerialScanCandidates')" class="h-[3.25rem] w-10 shrink-0 rounded-xl border border-emerald-500/50 bg-emerald-950/70 text-emerald-200 hover:bg-emerald-900/70 focus:outline-none focus:ring-2 focus:ring-emerald-400" aria-label="Scan serial number label" title="Scan label">
+                                    <i class="fas fa-barcode text-lg" aria-hidden="true"></i>
+                                </button>
+                                <button type="button" onclick="document.getElementById('editSerialLabelImage').click()" class="h-[3.25rem] w-10 shrink-0 rounded-xl border border-emerald-700/50 bg-emerald-950/40 text-emerald-200 hover:bg-emerald-900/70 focus:outline-none focus:ring-2 focus:ring-emerald-400" aria-label="Choose a photo of the serial label" title="Upload photo">
+                                    <i class="fas fa-upload text-lg" aria-hidden="true"></i>
+                                </button>
+                                <input id="editSerialLabelImage" class="hidden" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose a photo of the serial label" onchange="handleSerialLabelImage(event, 'editSerialNumber', 'editSerialScanStatus', 'editSerialScanCandidates')">
+                            </div>
+                            <p id="editSerialScanStatus" class="mt-1 text-xs text-emerald-100/70" role="status" aria-live="polite">Scan a label or choose a photo. Review the result before saving.</p>
+                            <div id="editSerialScanCandidates" class="mt-2 flex flex-wrap gap-2 hidden" hidden aria-label="Alternative serial number suggestions"></div>
                         </div>
                         <div>
                             <label for="editSetId" class="mb-2 block text-sm font-semibold text-emerald-200">PC Set ID <span class="text-emerald-500/80 font-normal text-xs">(optional)</span></label>
@@ -3506,7 +4975,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="sticky bottom-0 -mx-1 mt-6 flex flex-col-reverse gap-3 border-t border-emerald-800/30 bg-[var(--panel-strong)] px-1 pt-4 sm:flex-row">
+                <div class="edit-modal-footer flex flex-col-reverse sm:flex-row">
                     <button type="button" onclick="closeModal('editModal')" class="flex-1 rounded-lg border border-emerald-800/60 bg-emerald-950/30 px-4 py-2.5 text-emerald-300 hover:bg-emerald-900/50 hover:text-white font-semibold">
                         Cancel
                     </button>
@@ -3538,6 +5007,40 @@
                 <button onclick="confirmArchive()" class="flex-1 bg-emerald-700 text-white px-4 py-3 rounded-2xl font-semibold hover:bg-emerald-600">
                     Archive Equipment
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="serialCameraModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="serialCameraTitle">
+        <div class="modal-content w-[min(94vw,42rem)]">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <h2 id="serialCameraTitle" class="text-xl font-bold text-white">Scan serial number</h2>
+                    <p class="mt-1 text-sm text-emerald-100/70">Align the serial text or barcode inside the guide, then capture when ready.</p>
+                </div>
+                <button type="button" onclick="stopSerialCameraScan()" class="text-2xl leading-none text-emerald-300 hover:text-white" aria-label="Cancel scan">&times;</button>
+            </div>
+            <div class="relative mt-4 overflow-hidden rounded-xl bg-black">
+                <video id="serialCameraPreview" class="max-h-[55vh] w-full object-contain" autoplay playsinline muted></video>
+                <img id="serialCameraCapturedFrame" class="max-h-[55vh] w-full object-contain" alt="Captured serial label frame" hidden>
+                <div id="serialCameraGuide" class="pointer-events-none absolute inset-x-[4%] top-[22.5%] bottom-[22.5%] rounded-lg border-2 border-emerald-300/90 shadow-[0_0_0_999px_rgba(0,0,0,.18)]" aria-hidden="true"></div>
+            </div>
+            <p id="serialCameraStatus" class="mt-3 text-sm text-emerald-100/70" role="status" aria-live="polite">Starting camera...</p>
+            <div id="serialCameraDetected" class="mt-3 rounded-xl border border-emerald-400/50 bg-emerald-950/60 p-4" hidden>
+                <p id="serialCameraDetectedLabel" class="text-xs font-semibold uppercase tracking-wide text-emerald-300">Review detected serial</p>
+                <p id="serialCameraDetectedValue" class="mt-1 break-all font-mono text-2xl font-bold text-white"></p>
+                <p class="mt-2 text-xs text-emerald-100/70">You can edit it in the form after using it.</p>
+            </div>
+            <div id="serialCameraCandidates" class="mt-3 grid gap-2" hidden></div>
+            <div class="mt-4 grid grid-cols-2 gap-3 lg:flex lg:flex-wrap lg:justify-end">
+                <button id="captureSerialCameraFrameButton" type="button" onclick="captureSerialCameraFrame()" class="col-span-2 w-full rounded-xl bg-emerald-600 px-4 py-3 font-semibold text-white hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-300 disabled:cursor-wait disabled:opacity-70 lg:order-2 lg:col-span-1 lg:w-auto">
+                    <i class="fas fa-camera mr-1" aria-hidden="true"></i>Capture and read
+                </button>
+                <button id="useSerialCameraResultButton" type="button" onclick="applySerialCameraSelection()" class="col-span-2 w-full rounded-xl bg-emerald-500 px-5 py-3 font-bold text-emerald-950 shadow-lg shadow-emerald-950/30 hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-200 lg:order-4 lg:col-span-1 lg:w-auto" hidden>
+                    <i class="fas fa-check mr-1" aria-hidden="true"></i>Use this serial
+                </button>
+                <button type="button" onclick="stopSerialCameraScan()" class="w-full rounded-xl border border-emerald-700/60 px-4 py-3 font-semibold text-emerald-200 hover:bg-emerald-900/50 focus:outline-none focus:ring-2 focus:ring-emerald-400 lg:order-1 lg:w-auto">Cancel</button>
+                <button id="retakeSerialCameraFrameButton" type="button" onclick="retakeSerialCameraFrame()" class="w-full rounded-xl border border-emerald-700/60 px-4 py-3 font-semibold text-emerald-200 hover:bg-emerald-900/50 focus:outline-none focus:ring-2 focus:ring-emerald-400 lg:order-3 lg:w-auto" hidden>Retake</button>
             </div>
         </div>
     </div>
@@ -3680,7 +5183,8 @@
     </div>
 
     <script>window.__CURRENT_USER__ = __CURRENT_USER_JSON__;</script>
-    <script src="/js/equipment-inventory-page.js?v=20261124-set-picker-no-campus"></script>
+    <script src="/vendor/zxing/zxing-browser.min.js?v=0.1.5"></script>
+    <script src="/js/equipment-inventory-page.js?v=20261201-live-serial-v9"></script>
     <!-- ===== REPORT MISSING MODAL ===== -->
     <div id="reportMissingModal" class="modal">
         <div class="modal-content mx-auto w-full max-w-xl rounded-2xl p-6">
@@ -3962,8 +5466,8 @@
 
     <script src="/js/equipment-inventory-modals.js?v=20261104"></script>
 
-    <script src="/js/pc-sets-table.js?v=43"></script>
+    <script src="/js/pc-sets-table.js?v=51"></script>
     <script src="/js/equipment-id-tooltip.js?v=2" defer></script>
-    <script src="/js/sidebar-component.js?v=127" defer></script>
+    <script src="/js/sidebar-component.js?v=138" defer></script>
 </body>
 </html>

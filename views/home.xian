@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="/css/sidebar.css?v=11">
+  <link rel="stylesheet" href="/css/public-report-chat.css?v=11">
   <style>
     * {
       box-sizing: border-box;
@@ -18,6 +19,7 @@
     body {
       min-height: 100%;
       margin: 0;
+      scroll-behavior: smooth;
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       color: #f8fafc;
       background: #020806;
@@ -33,8 +35,9 @@
       position: relative;
       min-height: 100vh;
       background: url('/images/MinSU_Bongabong_enhanced.jpg') center / cover no-repeat;
-      filter: saturate(1.4) contrast(1.1) brightness(1.02);
+      filter: saturate(1.2) contrast(1.04) brightness(1.05);
       isolation: isolate;
+      overflow: clip;
     }
 
     .landing-hero::before {
@@ -42,10 +45,34 @@
       inset: 0;
       z-index: -1;
       content: '';
-      background: linear-gradient(135deg, rgba(3, 16, 12, 0.58) 0%, rgba(2, 10, 22, 0.66) 100%);
+      background:
+        radial-gradient(ellipse at 82% 18%, rgba(52, 211, 153, .2), transparent 34%),
+        radial-gradient(ellipse at 14% 82%, rgba(20, 184, 166, .16), transparent 38%),
+        linear-gradient(115deg, rgba(1, 16, 12, .5) 0%, rgba(1, 20, 13, .3) 48%, rgba(1, 20, 13, .18) 100%);
+    }
+
+    .landing-hero::after {
+      position: absolute;
+      z-index: 0;
+      inset: -42%;
+      background:
+        radial-gradient(ellipse at 72% 28%, rgba(52, 211, 153, .2), transparent 34%),
+        radial-gradient(ellipse at 24% 72%, rgba(45, 212, 191, .15), transparent 38%),
+        radial-gradient(ellipse at 52% 52%, rgba(16, 185, 129, .12), transparent 46%);
+      content: '';
+      opacity: .62;
+      pointer-events: none;
+      animation: landingAmbientDrift 34s ease-in-out infinite;
+    }
+
+    @keyframes landingAmbientDrift {
+      0%, 100% { transform: translate3d(-13%, -5%, 0) scale(1); }
+      50% { transform: translate3d(13%, 7%, 0) scale(1.12); }
     }
 
     .landing-hero-content {
+      position: relative;
+      z-index: 1;
       display: flex;
       min-height: 100vh;
       flex-direction: column;
@@ -60,11 +87,13 @@
       justify-content: space-between;
       gap: 1.25rem;
       padding: 0.75rem 2rem;
-      border-bottom: 1px solid rgba(52, 211, 153, 0.18);
-      background: rgba(3, 12, 9, 0.8);
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(20px) saturate(1.3);
-      -webkit-backdrop-filter: blur(20px) saturate(1.3);
+      border-bottom: 1px solid rgba(167, 243, 208, .2);
+      background:
+        linear-gradient(105deg, rgba(4, 24, 19, .76), rgba(4, 18, 19, .62) 54%, rgba(3, 24, 18, .74)),
+        rgba(3, 12, 9, .58);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .08);
+      backdrop-filter: blur(24px) saturate(1.45);
+      -webkit-backdrop-filter: blur(24px) saturate(1.45);
     }
 
     .landing-brand-group {
@@ -139,6 +168,305 @@
       outline: none;
       background: rgba(16, 185, 129, 0.1);
       color: #34d399;
+    }
+
+    .landing-info-section {
+      position: relative;
+      isolation: isolate;
+      scroll-margin-top: 1.5rem;
+      padding: clamp(3.5rem, 8vw, 6rem) 1.5rem;
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(52, 211, 153, .2), transparent 38%),
+        radial-gradient(ellipse at 88% 100%, rgba(20, 184, 166, .11), transparent 42%),
+        linear-gradient(135deg, #091b14 0%, #06120d 48%, #020806 100%);
+      border-top: 1px solid rgba(167, 243, 208, .16);
+    }
+
+    .landing-info-section::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(255, 255, 255, .025), transparent 42%, rgba(52, 211, 153, .025));
+      content: '';
+      pointer-events: none;
+    }
+
+    .landing-info-container {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+    }
+
+    .landing-section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      margin: 0 0 .75rem;
+      color: #6ee7b7;
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .landing-section-eyebrow::before {
+      width: 1.5rem;
+      height: 2px;
+      border-radius: 2px;
+      background: #10b981;
+      content: '';
+    }
+
+    .landing-section-title {
+      max-width: 46rem;
+      margin: 0;
+      color: #f8fafc;
+      font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -.035em;
+      line-height: 1.1;
+    }
+
+    .landing-section-intro {
+      max-width: 44rem;
+      margin: .9rem 0 0;
+      color: #b7c9c0;
+      font-size: 1rem;
+      line-height: 1.75;
+    }
+
+    .landing-feature-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .landing-feature-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 13rem;
+      padding: 1.35rem;
+      border: 1px solid rgba(167, 243, 208, .2);
+      border-radius: 1.1rem;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, .095), rgba(255, 255, 255, .018) 48%, rgba(16, 185, 129, .055)),
+        rgba(6, 25, 17, .58);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .1);
+      backdrop-filter: blur(18px) saturate(135%);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease;
+    }
+
+    .landing-feature-card::before,
+    .landing-about-panel::before,
+    .landing-contact-card::before {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(209, 250, 229, .48), transparent);
+      content: '';
+      pointer-events: none;
+    }
+
+    .landing-feature-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(110, 231, 183, .52);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, .3), 0 0 24px rgba(16, 185, 129, .1), inset 0 1px 0 rgba(255, 255, 255, .16);
+    }
+
+    .landing-feature-icon {
+      display: grid;
+      width: 2.8rem;
+      height: 2.8rem;
+      margin-bottom: 1rem;
+      place-items: center;
+      border: 1px solid rgba(52, 211, 153, .24);
+      border-radius: .9rem;
+      background: rgba(16, 185, 129, .12);
+      color: #6ee7b7;
+      font-size: 1.15rem;
+    }
+
+    .landing-feature-card h3 {
+      margin: 0;
+      color: #f0fdf4;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 750;
+    }
+
+    .landing-feature-card p {
+      margin: .55rem 0 0;
+      color: #aebfb5;
+      font-size: .88rem;
+      line-height: 1.65;
+    }
+
+    .landing-info-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .8rem;
+      margin-top: 1.75rem;
+    }
+
+    .landing-info-link {
+      display: inline-flex;
+      min-height: 2.8rem;
+      align-items: center;
+      justify-content: center;
+      gap: .55rem;
+      padding: .65rem 1rem;
+      border: 1px solid rgba(167, 243, 208, .27);
+      border-radius: .8rem;
+      background: linear-gradient(135deg, rgba(255, 255, 255, .09), rgba(16, 185, 129, .09));
+      color: #d1fae5;
+      font-size: .88rem;
+      font-weight: 750;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 8px 22px rgba(0, 0, 0, .15);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color .2s ease, background .2s ease, transform .2s ease;
+    }
+
+    .landing-info-link:hover,
+    .landing-info-link:focus-visible {
+      transform: translateY(-2px);
+      border-color: rgba(110, 231, 183, .65);
+      outline: none;
+      background: rgba(16, 185, 129, .2);
+    }
+
+    .landing-about-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(15rem, .8fr);
+      align-items: center;
+      gap: clamp(2rem, 6vw, 5rem);
+    }
+
+    .landing-about-panel {
+      position: relative;
+      overflow: hidden;
+      padding: 1.5rem;
+      border: 1px solid rgba(167, 243, 208, .22);
+      border-radius: 1.2rem;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .02) 50%, rgba(16, 185, 129, .07)),
+        rgba(5, 25, 17, .62);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, .26), inset 0 1px 0 rgba(255, 255, 255, .12);
+      backdrop-filter: blur(20px) saturate(135%);
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+    }
+
+    .landing-about-panel strong {
+      display: block;
+      color: #ecfdf5;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.08rem;
+    }
+
+    .landing-about-panel p {
+      margin: .55rem 0 0;
+      color: #b7c9c0;
+      font-size: .9rem;
+      line-height: 1.7;
+    }
+
+    .landing-contact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .landing-contact-card {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      min-width: 0;
+      align-items: flex-start;
+      gap: .9rem;
+      padding: 1.15rem;
+      border: 1px solid rgba(167, 243, 208, .2);
+      border-radius: 1rem;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, .075), rgba(16, 185, 129, .045)),
+        rgba(5, 24, 16, .58);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .08);
+      backdrop-filter: blur(16px) saturate(130%);
+      -webkit-backdrop-filter: blur(16px) saturate(130%);
+    }
+
+    .landing-contact-card i {
+      display: grid;
+      width: 2.5rem;
+      height: 2.5rem;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: .8rem;
+      background: rgba(16, 185, 129, .13);
+      color: #6ee7b7;
+    }
+
+    .landing-contact-card h3 {
+      margin: .05rem 0 .3rem;
+      color: #ecfdf5;
+      font-size: .92rem;
+      font-weight: 800;
+    }
+
+    .landing-contact-card p {
+      margin: 0;
+      color: #aebfb5;
+      font-size: .83rem;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 900px) {
+      .landing-feature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .landing-about-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .landing-contact-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .landing-info-section {
+        padding: 3.25rem 1rem;
+        scroll-margin-top: .75rem;
+      }
+
+      .landing-feature-grid {
+        grid-template-columns: 1fr;
+        gap: .75rem;
+        margin-top: 1.4rem;
+      }
+
+      .landing-feature-card {
+        min-height: 0;
+        padding: 1.1rem;
+      }
+
+      .landing-about-panel {
+        padding: 1.2rem;
+      }
+
+      .landing-contact-grid {
+        gap: .7rem;
+        margin-top: 1.4rem;
+      }
+    }
+
+    body[data-public-auth-view="login"] .landing-info-section,
+    body[data-public-auth-view="register"] .landing-info-section {
+      display: none;
     }
 
     .landing-actions {
@@ -237,6 +565,15 @@
       background: rgba(15, 23, 42, .65);
       color: #fff;
       font-weight: 600;
+      transition: border-color .2s ease, background .2s ease, color .2s ease;
+    }
+
+    .mobile-menu-items a:hover,
+    .mobile-menu-items a:focus-visible {
+      border-color: rgba(52, 211, 153, .38);
+      outline: none;
+      background: rgba(16, 185, 129, .13);
+      color: #a7f3d0;
     }
 
     .landing-main {
@@ -250,7 +587,7 @@
     .landing-hero-grid {
       display: grid;
       width: min(1200px, calc(100% - 2rem));
-      grid-template-columns: 1.18fr .82fr;
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr);
       align-items: center;
       gap: 2.5rem;
     }
@@ -259,10 +596,11 @@
       display: flex;
       max-width: 600px;
       flex-direction: column;
+      gap: 1rem;
     }
 
     .session-expired-notice {
-      margin: 0 0 1.25rem;
+      margin: 0;
       padding: .9rem 1rem;
       border: 1px solid rgba(252, 211, 77, .48);
       border-radius: .9rem;
@@ -286,15 +624,15 @@
       font-weight: 850;
       letter-spacing: -0.035em;
       line-height: 1.08;
-      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.7);
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.82), 0 8px 30px rgba(0, 0, 0, 0.55);
+      text-wrap: balance;
     }
 
     .landing-headline-highlight {
       display: block;
-      background: linear-gradient(135deg, #4ade80 0%, #10b981 55%, #059669 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 4px 18px rgba(16, 185, 129, 0.35));
+      text-wrap: balance;
+      color: #4ade80;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.78)) drop-shadow(0 4px 16px rgba(0, 0, 0, 0.45));
     }
 
     .landing-description {
@@ -311,7 +649,7 @@
       display: flex;
       align-items: center;
       gap: 1rem;
-      margin-top: .4rem;
+      margin-top: 0;
     }
 
     .landing-cta {
@@ -348,10 +686,45 @@
       transform: translateX(4px);
     }
 
+    .landing-copy,
     .landing-visual-wrap {
+      animation: landingContentIn .55s ease-out both;
+    }
+
+    .landing-visual-wrap {
+      animation-delay: .08s;
+    }
+
+    @keyframes landingContentIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .landing-visual-wrap {
+      position: relative;
       display: flex;
+      min-height: min(78vh, 760px);
       align-items: center;
       justify-content: center;
+    }
+
+    .landing-logo-stage,
+    .public-login-panel,
+    .public-register-panel {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .mobile-auth-slot {
+      display: none;
     }
 
     .landing-badge-image {
@@ -399,6 +772,51 @@
         max-width: none;
         align-items: center;
       }
+
+      .landing-visual-wrap {
+        min-height: min(74vh, 700px);
+      }
+
+      .mobile-auth-slot {
+        display: block;
+        width: 100%;
+      }
+
+      .mobile-auth-slot:empty {
+        display: none;
+      }
+
+      .mobile-auth-slot > .public-login-panel,
+      .mobile-auth-slot > .public-register-panel {
+        position: static;
+        inset: auto;
+        width: 100%;
+        transform: none;
+      }
+
+      body[data-public-auth-view="login"] .landing-main,
+      body[data-public-auth-view="register"] .landing-main {
+        align-items: flex-start;
+      }
+
+      body[data-public-auth-view="login"] .landing-hero-grid,
+      body[data-public-auth-view="register"] .landing-hero-grid {
+        align-items: start;
+        gap: .85rem;
+      }
+
+      body[data-public-auth-view="login"] .landing-copy,
+      body[data-public-auth-view="register"] .landing-copy {
+        width: 100%;
+        max-width: 540px;
+        justify-self: center;
+        gap: .85rem;
+      }
+
+      body[data-public-auth-view="login"] .landing-visual-wrap,
+      body[data-public-auth-view="register"] .landing-visual-wrap {
+        display: none;
+      }
     }
 
     @media (max-width: 640px) {
@@ -421,25 +839,1026 @@
         min-width: 40px;
       }
 
+      .landing-main {
+        padding: 1rem 1rem 1.5rem;
+      }
+
+      .landing-hero-grid {
+        width: 100%;
+        gap: 1rem;
+      }
+
+      .landing-visual-wrap {
+        min-height: clamp(16rem, 42vh, 22rem);
+      }
+
+      .landing-badge-image {
+        width: min(20rem, 76vw);
+        max-width: 310px;
+      }
+
+      .landing-headline {
+        max-width: 18ch;
+        font-size: clamp(2rem, 7.6vw, 2.8rem);
+        line-height: 1.04;
+      }
+
       .landing-description {
-        font-size: .98rem;
+        max-width: 34rem;
+        font-size: clamp(.94rem, 3.8vw, 1rem);
+        line-height: 1.55;
       }
 
       .landing-cta-row {
         justify-content: center;
       }
+
+      .landing-cta {
+        min-height: 3rem;
+        padding-inline: 1.5rem;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
       .landing-btn,
-      .landing-cta {
+      .landing-cta,
+      .landing-copy,
+      .landing-visual-wrap {
         transition: none;
+        animation: none;
+      }
+
+      .landing-hero::after {
+        animation: none;
+      }
+    }
+
+    .landing-main {
+      position: relative;
+    }
+
+    .public-login-panel {
+      width: 100%;
+    }
+
+    .public-login-panel[hidden] {
+      display: none !important;
+    }
+
+    .public-register-panel {
+      width: 100%;
+    }
+
+    .public-register-panel[hidden],
+    .public-register-panel [hidden] {
+      display: none !important;
+    }
+
+    .landing-logo-stage[hidden] {
+      display: none !important;
+    }
+
+    .public-register-panel .register-card {
+      width: min(540px, 100%);
+      max-height: none;
+      overflow: visible;
+      padding: clamp(1.15rem, 2vw, 1.5rem);
+      border: 1px solid rgba(110, 231, 183, .28);
+      border-radius: 1.25rem;
+      background: rgba(3, 20, 13, .94);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .48), 0 0 30px rgba(16, 185, 129, .12);
+      color: #f3f8f4;
+      backdrop-filter: blur(18px) saturate(1.2);
+      -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    }
+
+    .public-register-panel .register-card-content {
+      display: grid;
+      gap: .85rem;
+    }
+
+    body[data-public-auth-view="login"] .landing-cta-row,
+    body[data-public-auth-view="register"] .landing-cta-row {
+      display: none;
+    }
+
+
+
+    .public-register-panel .register-logo {
+      display: none;
+    }
+
+    .public-register-panel .register-heading {
+      margin: 0;
+      text-align: center;
+    }
+
+    .public-register-panel .register-heading h1 {
+      margin: 0;
+      color: #f3f8f4;
+      font: 800 1.4rem/1.2 'Outfit', sans-serif;
+    }
+
+    .public-register-panel .register-heading p {
+      margin: .35rem 0 0;
+      color: #cbd5d0;
+      font-size: .82rem;
+    }
+
+    .public-register-panel .register-qr-notice,
+    .public-register-panel .register-message {
+      margin: 0;
+      padding: .65rem .8rem;
+      border: 1px solid rgba(110, 231, 183, .2);
+      border-radius: .75rem;
+      background: rgba(16, 185, 129, .1);
+      color: #d1fae5;
+      font-size: .78rem;
+      line-height: 1.45;
+    }
+
+    .public-register-panel .register-message.is-error {
+      border-color: rgba(248, 113, 113, .3);
+      background: rgba(239, 68, 68, .12);
+      color: #fee2e2;
+    }
+
+    .public-register-panel .register-form-grid,
+    .public-register-panel .register-step {
+      display: grid;
+      gap: .85rem;
+    }
+
+    .public-register-panel .register-form-grid[hidden],
+    .public-register-panel .register-step[hidden] {
+      display: none !important;
+    }
+
+    .public-register-panel .register-stepper,
+    .public-register-panel .register-form-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .85rem;
+    }
+
+    .public-register-panel #registerManualFields {
+      display: grid;
+      gap: .85rem;
+    }
+
+    .public-register-panel #registerManualFields[hidden] {
+      display: none !important;
+    }
+
+    .public-register-panel .register-stepper {
+      grid-template-columns: 1fr 1fr;
+      margin-bottom: .15rem;
+    }
+
+    .public-register-panel .register-stepper-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .45rem;
+      padding: .45rem;
+      border-bottom: 2px solid rgba(148, 163, 184, .25);
+      color: #a7b3ac;
+      font-size: .75rem;
+      font-weight: 700;
+    }
+
+    .public-register-panel .register-stepper-item.is-active,
+    .public-register-panel .register-stepper-item.is-complete {
+      border-color: #34d399;
+      color: #a7f3d0;
+    }
+
+    .public-register-panel .register-stepper-dot {
+      display: grid;
+      width: 1.35rem;
+      height: 1.35rem;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(52, 211, 153, .16);
+    }
+
+    .public-register-panel .register-step > label,
+    .public-register-panel .register-form-row > label,
+    .public-register-panel .register-student-fields > label {
+      display: grid;
+      min-width: 0;
+      gap: .3rem;
+      color: #d1fae5;
+      font-size: .75rem;
+      font-weight: 700;
+    }
+
+    .public-register-panel .register-step label > span:first-child {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .public-register-panel .register-step input:not([type="checkbox"]),
+    .public-register-panel .register-step select {
+      width: 100%;
+      min-width: 0;
+      min-height: 2.5rem;
+      padding: .55rem .7rem;
+      border: 1px solid rgba(52, 211, 153, .32);
+      border-radius: .65rem;
+      background: rgba(2, 22, 15, .88);
+      color: #f0fdf4;
+      font: inherit;
+      font-size: .8rem;
+    }
+
+    .public-register-panel .register-step input::placeholder {
+      color: #9ab6a7;
+    }
+
+    .public-register-panel .register-step input:focus,
+    .public-register-panel .register-step select:focus {
+      border-color: #6ee7b7;
+      outline: 2px solid rgba(110, 231, 183, .35);
+      outline-offset: 1px;
+    }
+
+    .public-register-panel .register-auth-method-block {
+      display: grid;
+      gap: .55rem;
+    }
+
+    .public-register-panel .register-auth-method-title,
+    .public-register-panel .register-auth-note,
+    .public-register-panel .register-step-hint {
+      margin: 0;
+      color: #cbd5d0;
+      font-size: .72rem;
+    }
+
+    .public-register-panel .register-auth-method {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .5rem;
+    }
+
+    .public-register-panel[data-facebook-auth-available="false"] .register-auth-method {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .public-register-panel .register-auth-method button,
+    .public-register-panel .register-step-controls button {
+      display: inline-flex;
+      min-height: 2.55rem;
+      align-items: center;
+      justify-content: center;
+      gap: .35rem;
+      padding: .5rem .65rem;
+      border: 1px solid rgba(110, 231, 183, .25);
+      border-radius: .65rem;
+      background: rgba(15, 40, 29, .72);
+      color: #e2e8e4;
+      cursor: pointer;
+      font: inherit;
+      font-size: .72rem;
+      font-weight: 700;
+    }
+
+    .public-register-panel[data-facebook-auth-available="false"] .register-auth-method button {
+      width: 100%;
+      min-width: 0;
+      min-height: 2.75rem;
+    }
+
+    .public-register-panel .register-auth-method button[aria-pressed="true"] {
+      border-color: #34d399;
+      background: rgba(16, 185, 129, .2);
+      color: #a7f3d0;
+    }
+
+    .public-register-panel .register-auth-method button:disabled {
+      cursor: not-allowed;
+      opacity: .48;
+    }
+
+    .public-register-panel .register-auth-method svg,
+    .public-register-panel .register-auth-method img,
+    .public-register-panel .register-create svg,
+    .public-register-panel .register-create img {
+      width: 1rem;
+      height: 1rem;
+      flex: none;
+    }
+
+    .public-register-panel .register-auth-method .register-email-mark {
+      fill: none;
+      stroke: #a7f3d0;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .public-register-panel .register-step-controls {
+      display: flex;
+      justify-content: space-between;
+      gap: .6rem;
+    }
+
+    .public-register-panel .register-step-controls button {
+      min-width: 6rem;
+    }
+
+    .public-register-panel .register-step-controls .register-create,
+    .public-register-panel .register-step-controls .register-next {
+      border-color: transparent;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+    }
+
+    .public-register-panel .register-step-controls .register-create {
+      flex: 1;
+    }
+
+    .public-register-panel .register-step-controls .register-create:disabled {
+      cursor: wait;
+      opacity: .7;
+    }
+
+    .public-register-panel .register-step-controls .register-next {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      flex: 1;
+      justify-content: center;
+      padding-inline: 2.5rem;
+      box-shadow: 0 7px 18px rgba(16, 185, 129, .2);
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+
+    .public-register-panel .register-step-controls .register-next:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(16, 185, 129, .32);
+      filter: brightness(1.08);
+    }
+
+    .public-register-panel .register-step-controls .register-next svg {
+      position: absolute;
+      right: 1rem;
+      width: .95rem;
+      height: .95rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2;
+      transition: transform .18s ease;
+    }
+
+    .public-register-panel .register-step-controls .register-next:hover svg {
+      transform: translateX(2px);
+    }
+
+    .public-register-panel .register-step-controls .register-create[data-auth-method="google"],
+    .public-register-panel .register-step-controls .register-create[data-auth-method="facebook"] {
+      border-color: #e5e7eb;
+      background: #fff;
+      color: #202124;
+    }
+
+    .public-register-panel .register-step-controls .register-create[data-auth-method="google"] .register-google-mark {
+      object-fit: contain;
+    }
+
+    .public-register-panel .register-step-controls .register-create[data-auth-method="google"]:hover,
+    .public-register-panel .register-step-controls .register-create[data-auth-method="facebook"]:hover {
+      background: #f8f9fa;
+      filter: none;
+    }
+
+    .public-register-panel .register-step-controls .register-create .register-facebook-mark {
+      display: block;
+      width: 1rem;
+      height: 1rem;
+      object-fit: contain;
+    }
+
+    .public-register-panel .register-student-fields {
+      display: grid;
+      gap: .6rem;
+    }
+
+    .public-register-panel .register-password-control {
+      position: relative;
+    }
+
+    .public-register-panel .register-password-control input {
+      padding-right: 2.8rem !important;
+    }
+
+    .public-register-panel .register-password-toggle {
+      position: absolute;
+      top: 50%;
+      right: .6rem;
+      display: grid;
+      width: 1.8rem;
+      height: 1.8rem;
+      place-items: center;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: #a7f3d0;
+      cursor: pointer;
+    }
+
+    .public-register-panel .register-password-toggle svg {
+      width: 1.1rem;
+      height: 1.1rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+    }
+
+    .public-register-panel .register-caps-warning {
+      margin: .2rem 0 0;
+      color: #fcd34d;
+      font-size: .68rem;
+    }
+
+    .public-register-panel .register-footer {
+      display: grid;
+      gap: .5rem;
+      padding-top: .8rem;
+      border-top: 1px solid rgba(209, 250, 229, .14);
+      color: #cbd5d0;
+      font-size: .72rem;
+      text-align: center;
+    }
+
+    .public-register-panel .register-footer p {
+      margin: 0;
+    }
+
+    .public-register-panel .register-footer a {
+      color: #6ee7b7;
+      font-weight: 800;
+    }
+
+    .public-register-panel .register-footer a:hover {
+      color: #a7f3d0;
+    }
+
+    .public-register-panel .register-loading {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      color: #d1fae5;
+      font-size: .75rem;
+    }
+
+    .public-register-panel .register-loading[hidden] {
+      display: none !important;
+    }
+
+    .public-register-panel .register-checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      color: #d1fae5;
+      font-size: .72rem;
+    }
+
+    .public-login-card {
+      width: min(440px, 100%);
+      max-height: none;
+      overflow: visible;
+      padding: clamp(.9rem, 2vw, 1.25rem);
+      border: 1px solid rgba(110, 231, 183, .28);
+      border-radius: 1.35rem;
+      background: rgba(8, 24, 17, .9);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .48), 0 0 30px rgba(16, 185, 129, .12);
+      color: #f3f8f4;
+      backdrop-filter: blur(18px) saturate(1.2);
+      -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    }
+
+    .public-login-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .55rem;
+      margin-bottom: .25rem;
+    }
+
+    .public-login-brand img {
+      width: 2rem;
+      height: 2rem;
+      object-fit: contain;
+      filter: drop-shadow(0 0 12px rgba(16, 185, 129, .25));
+    }
+
+    .public-login-brand img:first-child {
+      border: 1px solid rgba(110, 231, 183, .25);
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .public-login-heading {
+      margin-bottom: .55rem;
+      text-align: center;
+    }
+
+    .public-login-eyebrow {
+      margin: 0 0 .15rem;
+      color: #86efac;
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .public-login-heading h1 {
+      margin: 0;
+      font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.35rem, 4vw, 1.65rem);
+      font-weight: 800;
+      letter-spacing: -.025em;
+    }
+
+    .public-login-heading > p:last-child {
+      margin: .25rem 0 0;
+      color: #d3ddd6;
+      font-size: .8rem;
+    }
+
+    .public-login-form {
+      display: grid;
+      gap: .55rem;
+    }
+
+    .public-login-field label {
+      display: block;
+      margin: 0 0 .3rem .1rem;
+      color: #e2f5e9;
+      font-size: .76rem;
+      font-weight: 700;
+    }
+
+    .public-login-field input {
+      width: 100%;
+      min-height: 2.5rem;
+      padding: .5rem .75rem;
+      border: 1px solid rgba(167, 243, 208, .32);
+      border-radius: .72rem;
+      outline: none;
+      background: rgba(3, 16, 11, .75);
+      color: #fff;
+      font: inherit;
+      font-size: .88rem;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .public-login-field input::placeholder {
+      color: #b7c9bd;
+    }
+
+    .public-login-field input:focus-visible {
+      border-color: #6ee7b7;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, .2);
+    }
+
+    .public-login-field input[aria-invalid="true"] {
+      border-color: #f87171;
+      box-shadow: 0 0 0 3px rgba(248, 113, 113, .16);
+    }
+
+    .public-password-control {
+      position: relative;
+    }
+
+    .public-password-control input {
+      padding-right: 3rem;
+    }
+
+    .public-password-toggle {
+      position: absolute;
+      top: 50%;
+      right: .5rem;
+      display: grid;
+      width: 2rem;
+      height: 2rem;
+      transform: translateY(-50%);
+      place-items: center;
+      border: 0;
+      border-radius: .5rem;
+      background: transparent;
+      color: #a7f3d0;
+      cursor: pointer;
+    }
+
+    .public-password-toggle svg {
+      width: 1.2rem;
+      height: 1.2rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .public-login-options,
+    .public-login-options label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+    }
+
+    .public-login-options {
+      color: #e2e8e4;
+      font-size: .75rem;
+    }
+
+    .public-login-options label {
+      justify-content: flex-start;
+    }
+
+    .public-login-options input {
+      accent-color: #22c55e;
+    }
+
+    .public-login-options a,
+    .public-login-footer a,
+    .public-back-home {
+      color: #86efac;
+      font: inherit;
+      font-weight: 750;
+      text-decoration: none;
+    }
+
+    .public-login-submit,
+    .public-scan-station {
+      display: inline-flex;
+      min-height: 2.55rem;
+      align-items: center;
+      justify-content: center;
+      gap: .55rem;
+      width: 100%;
+      border: 1px solid rgba(110, 231, 183, .35);
+      border-radius: .75rem;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .public-login-submit:disabled {
+      cursor: wait;
+      opacity: .76;
+    }
+
+    .public-submit-spinner {
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid rgba(255,255,255,.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: publicLoginSpin .7s linear infinite;
+    }
+
+    .public-submit-spinner[hidden] {
+      display: none;
+    }
+
+    @keyframes publicLoginSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .public-field-message,
+    .public-caps-warning {
+      margin: .3rem .1rem 0;
+      color: #fecaca;
+      font-size: .73rem;
+    }
+
+    .public-caps-warning {
+      color: #fde68a;
+    }
+
+    .public-field-message[hidden],
+    .public-caps-warning[hidden],
+    .public-auth-message[hidden] {
+      display: none;
+    }
+
+    .public-auth-message {
+      margin: 0 0 .75rem;
+      padding: .65rem .75rem;
+      border: 1px solid rgba(248, 113, 113, .24);
+      border-radius: .7rem;
+      background: rgba(127, 29, 29, .22);
+      color: #fecaca;
+      font-size: .78rem;
+      line-height: 1.45;
+    }
+
+    .public-auth-message.is-success {
+      border-color: rgba(110, 231, 183, .24);
+      background: rgba(6, 78, 59, .25);
+      color: #d1fae5;
+    }
+
+    .public-auth-divider {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      margin: .5rem 0;
+      color: #d3ddd6;
+      font-size: .72rem;
+    }
+
+    .public-auth-divider::before,
+    .public-auth-divider::after {
+      height: 1px;
+      flex: 1;
+      background: rgba(209, 250, 229, .2);
+      content: '';
+    }
+
+    .public-social-auth {
+      display: grid;
+      gap: .55rem;
+    }
+
+    .public-social-button {
+      display: flex;
+      min-height: 2.45rem;
+      align-items: center;
+      justify-content: center;
+      gap: .65rem;
+      padding: .55rem .8rem;
+      border: 1px solid #d8deda;
+      border-radius: .65rem;
+      background: #fff;
+      color: #202124;
+      font: inherit;
+      font-size: .84rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .public-social-button img,
+    .public-social-button svg {
+      width: 1.2rem;
+      height: 1.2rem;
+    }
+
+    .public-social-button[aria-busy="true"] {
+      opacity: .75;
+      pointer-events: none;
+    }
+
+    .public-login-footer {
+      display: grid;
+      gap: .55rem;
+      margin-top: .55rem;
+      padding-top: .5rem;
+      border-top: 1px solid rgba(209, 250, 229, .16);
+      color: #e2e8e4;
+      font-size: .76rem;
+      text-align: center;
+    }
+
+    .public-login-footer p {
+      margin: 0;
+    }
+
+    .public-back-home {
+      justify-self: center;
+      padding: .2rem .5rem;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .public-login-card button:focus-visible,
+    .public-login-card a:focus-visible,
+    .public-login-card input:focus-visible {
+      outline: 2px solid #6ee7b7;
+      outline-offset: 2px;
+    }
+
+    .landing-logo-stage {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      width: auto;
+      max-width: none;
+    }
+
+    .landing-logo-stage[hidden] {
+      display: none !important;
+    }
+
+    .landing-logo-stage .landing-badge-image {
+      width: min(20rem, 55vw);
+      max-width: 310px;
+    }
+
+    .public-auth-fade-out {
+      animation: publicAuthFadeOut 210ms ease both;
+    }
+
+    .public-auth-fade-in {
+      animation: publicAuthFadeIn 210ms ease both;
+    }
+
+    @keyframes publicAuthFadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    @keyframes publicAuthFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    body[data-public-auth-view="login"] .comlab-footer-root,
+    body[data-public-auth-view="register"] .comlab-footer-root {
+      display: none;
+    }
+
+    body[data-public-auth-view="login"] .landing-actions,
+    body[data-public-auth-view="login"] .mobile-menu-toggle,
+    body[data-public-auth-view="login"] .mobile-menu,
+    body[data-public-auth-view="register"] .landing-actions,
+    body[data-public-auth-view="register"] .mobile-menu-toggle,
+    body[data-public-auth-view="register"] .mobile-menu {
+      display: none;
+    }
+
+    body[data-public-auth-view="login"] .landing-cta-row,
+    body[data-public-auth-view="register"] .landing-cta-row {
+      display: none;
+    }
+
+    body[data-public-pc-station-scanner="true"] #qr-scanner-modal {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 5000 !important;
+      display: none;
+      align-items: center !important;
+      justify-content: center !important;
+      overflow-y: auto !important;
+      padding: max(1rem, env(safe-area-inset-top, 0px)) 1rem max(1rem, env(safe-area-inset-bottom, 0px)) !important;
+      background: rgba(2, 14, 9, .88) !important;
+      backdrop-filter: blur(10px) !important;
+    }
+
+    body[data-public-pc-station-scanner="true"] #qr-scanner-modal.is-open {
+      display: flex !important;
+    }
+
+    body[data-public-pc-station-scanner="true"] #qr-scanner-modal .qr-scanner-dialog {
+      box-sizing: border-box !important;
+      width: min(100%, 32rem) !important;
+      max-height: 100% !important;
+      overflow: auto !important;
+      padding: 1.1rem !important;
+      border: 1px solid rgba(110, 231, 183, .25) !important;
+      border-radius: 1.2rem !important;
+      background: linear-gradient(145deg, #10291c, #07170f) !important;
+      color: #f0fdf4 !important;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .48) !important;
+    }
+
+    body[data-public-pc-station-scanner="true"] #qr-scanner-modal .qr-scanner-dialog :is(h2, p) {
+      margin: 0 !important;
+    }
+
+    body[data-public-pc-station-scanner="true"] #qr-scanner-modal .qr-scanner-title-row {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: .8rem !important;
+      margin-bottom: .9rem !important;
+    }
+
+    body[data-public-pc-station-scanner="true"] #qr-scanner-modal .qr-scanner-close {
+      display: inline-grid !important;
+      width: 2.4rem !important;
+      height: 2.4rem !important;
+      place-items: center !important;
+      border: 1px solid rgba(110, 231, 183, .23) !important;
+      border-radius: .75rem !important;
+      background: rgba(14, 67, 43, .56) !important;
+      color: #d1fae5 !important;
+      cursor: pointer !important;
+    }
+
+    body[data-public-pc-station-scanner="true"] #qr-scanner-modal .qr-reader-frame {
+      position: relative !important;
+      overflow: hidden !important;
+      border-radius: .9rem !important;
+    }
+
+    body[data-public-pc-station-scanner="true"] #qr-reader {
+      overflow: hidden !important;
+      border: 1px solid rgba(110, 231, 183, .2) !important;
+      border-radius: .9rem !important;
+      background: #04150d !important;
+    }
+
+    body[data-public-pc-station-scanner="true"] #qr-reader video {
+      border-radius: .85rem !important;
+      object-fit: cover !important;
+    }
+
+    body[data-public-pc-station-scanner="true"] #qr-scan-status {
+      margin-top: .8rem !important;
+      color: #a7f3d0 !important;
+      font-size: .88rem !important;
+      line-height: 1.45 !important;
+    }
+
+    body[data-public-pc-station-scanner="true"] #qr-scan-status[data-state="error"] {
+      color: #fecaca !important;
+    }
+
+    body[data-public-pc-station-scanner="true"] #qr-scanner-modal [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 640px) {
+      .public-login-panel input:not([type="checkbox"]),
+      .public-login-panel select,
+      .public-login-panel textarea,
+      .public-register-panel input:not([type="checkbox"]),
+      .public-register-panel select,
+      .public-register-panel textarea {
+        font-size: 16px !important;
+      }
+
+      .public-login-card {
+        padding: .85rem;
+        border-radius: 1rem;
+      }
+
+      .public-login-brand img {
+        width: 2rem;
+        height: 2rem;
+      }
+
+      .public-login-heading {
+        margin-bottom: .5rem;
+      }
+
+      .public-register-panel .register-card {
+        padding: .8rem;
+      }
+    }
+
+    @media (min-width: 901px) and (max-height: 820px) {
+      .landing-visual-wrap {
+        min-height: min(72vh, 680px);
+      }
+
+      .public-login-card {
+        padding: .8rem 1rem;
+      }
+
+      .public-login-heading {
+        margin-bottom: .4rem;
+      }
+
+      .public-login-footer {
+        gap: .35rem;
+        margin-top: .4rem;
+        padding-top: .4rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .landing-copy,
+      .landing-visual-wrap,
+      .public-submit-spinner {
+        animation: none;
       }
     }
   </style>
 </head>
-<body data-public-pc-station-scanner="true">
-  <section class="landing-hero">
+<body data-public-pc-station-scanner="true" data-public-auth-view="{{publicAuthView}}">
+  <section class="landing-hero" id="home">
     <div class="landing-hero-content">
       <header class="landing-header">
         <a href="/" class="landing-brand-group" aria-label="Mindoro State University home">
@@ -451,26 +1870,30 @@
         </a>
 
         <nav class="landing-nav" aria-label="Main navigation">
-          <a href="/">Home</a>
+          <a href="/#home">Home</a>
           <a href="/#features">Features</a>
           <a href="/#about">About</a>
           <a href="/#contact">Contact</a>
         </nav>
 
         <div class="landing-actions">
-          <a href="/login" class="landing-btn secondary">Login</a>
-          <a href="/register" class="landing-btn primary">Sign Up</a>
+          <a href="/login" class="landing-btn secondary" data-public-login-link>Login</a>
+          <a href="/register" class="landing-btn primary" data-public-register-link>Sign Up</a>
         </div>
 
-        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">
           <i class="fas fa-bars"></i>
         </button>
       </header>
 
       <div class="mobile-menu" id="mobileMenu">
         <div class="mobile-menu-items">
-          <a href="/login" onclick="closeMobileMenu()">Login</a>
-          <a href="/register" onclick="closeMobileMenu()">Sign Up</a>
+          <a href="/#home" onclick="closeMobileMenu()">Home</a>
+          <a href="/#features" onclick="closeMobileMenu()">Features</a>
+          <a href="/#about" onclick="closeMobileMenu()">About</a>
+          <a href="/#contact" onclick="closeMobileMenu()">Contact</a>
+          <a href="/login" data-public-login-link onclick="closeMobileMenu()">Login</a>
+          <a href="/register" data-public-register-link onclick="closeMobileMenu()">Sign Up</a>
         </div>
       </div>
 
@@ -486,22 +1909,442 @@
             </h1>
             <p class="landing-description">Manage laboratory logs, equipment reports, inventory, and borrow requests in one centralized platform.</p>
             <div class="landing-cta-row">
-              <a href="/login" class="landing-cta">
+              <a href="/login" class="landing-cta" data-public-login-link>
                 <span>Get Started</span>
                 <i class="fas fa-arrow-right"></i>
               </a>
             </div>
+            <div class="mobile-auth-slot" id="mobileAuthSlot"></div>
           </div>
 
           <div class="landing-visual-wrap">
-            <img src="/images/ccs-logo.png" alt="CCS Logo" class="landing-badge-image" />
+            <div class="landing-logo-stage" {{#if showLogin}}hidden inert{{/if}}{{#if showRegister}}hidden inert{{/if}}>
+              <img src="/images/ccs-logo.png" alt="CCS Logo" class="landing-badge-image" />
+            </div>
+            <div id="publicLoginPanel" class="public-login-panel" {{#unless showLogin}}hidden inert{{/unless}}>
+              <section class="public-login-card" aria-labelledby="publicLoginTitle">
+                <div class="public-login-brand">
+                  <img src="/images/minsu-logo.png.jpg" alt="Mindoro State University" />
+                  <img src="/images/ccs-logo.png" alt="College of Computer Studies" />
+                </div>
+                <header class="public-login-heading">
+                  <p class="public-login-eyebrow">Welcome back</p>
+                  <h1 id="publicLoginTitle">Sign in to ComLab</h1>
+                  <p>Access your laboratory dashboard and services.</p>
+                </header>
+
+                {{#if isEquipmentLogin}}
+                  <p class="public-auth-message is-success" role="status">You scanned an equipment QR. Sign in to continue to that item's borrow request.</p>
+                {{/if}}
+                {{#if error_msg}}
+                  <p class="public-auth-message is-error" role="alert">{{error_msg}}</p>
+                {{/if}}
+                {{#if success_msg}}
+                  <p class="public-auth-message is-success" role="status">{{success_msg}}</p>
+                {{/if}}
+                {{#if pcStationNotice}}
+                  <p class="public-auth-message is-error" role="alert">{{pcStationNotice}}</p>
+                  <button class="public-login-submit public-scan-station" id="scanPcStationButton" type="button">Scan PC station</button>
+                {{/if}}
+
+                <form class="public-login-form" autocomplete="on" method="POST" action="/login">
+                  <input type="hidden" name="pending_station" value="{{pendingPcStationToken}}" />
+                  <div class="public-login-field">
+                    <label for="publicLoginEmail">Email address</label>
+                    <input id="publicLoginEmail" autocomplete="email" type="email" name="email" placeholder="you@example.com" aria-describedby="publicLoginEmailMessage" required />
+                    <p id="publicLoginEmailMessage" class="public-field-message" role="status" aria-live="polite" hidden></p>
+                  </div>
+                  <div class="public-login-field">
+                    <label for="publicLoginPassword">Password</label>
+                    <div class="public-password-control">
+                      <input id="publicLoginPassword" autocomplete="current-password" type="password" name="password" placeholder="Enter your password" aria-describedby="publicLoginCapsLock" required />
+                      <button class="public-password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                          <circle cx="12" cy="12" r="3"></circle>
+                          <path class="public-password-eye-slash" d="m4 4 16 16" hidden></path>
+                        </svg>
+                      </button>
+                    </div>
+                    <p id="publicLoginCapsLock" class="public-caps-warning" role="status" aria-live="polite" hidden>Caps Lock is on.</p>
+                  </div>
+                  <div class="public-login-options">
+                    <label><input type="checkbox" name="rememberMe" value="on" /> <span>Remember me</span></label>
+                    <a href="/forgot-password">Forgot password?</a>
+                  </div>
+                  <button class="public-login-submit" type="submit">
+                    <span class="public-submit-spinner" aria-hidden="true" hidden></span>
+                    <span class="public-submit-label">Sign in</span>
+                  </button>
+                </form>
+
+                <div class="public-auth-divider" aria-hidden="true"><span>or</span></div>
+                <div class="public-social-auth">
+                  {{#if googleAuthAvailable}}
+                    <a class="public-social-button" href="/auth/google?intent=login">
+                      <img src="/images/google-g.svg" alt="" aria-hidden="true" />
+                      <span>Continue with Google</span>
+                    </a>
+                  {{else}}
+                    <button class="public-social-button" type="button" disabled>Google sign-in unavailable</button>
+                  {{/if}}
+                  {{#if facebookAuthAvailable}}
+                    <a
+                      class="public-social-button"
+                      href="/auth/facebook"
+                      data-facebook-sdk-login
+                      data-facebook-app-id="{{facebookSdkAppId}}"
+                      data-facebook-sdk-state="{{facebookSdkState}}"
+                      aria-describedby="publicFacebookSdkError"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3h2.8v8h3.4z" fill="#0866FF"></path></svg>
+                      <span>Continue with Facebook</span>
+                    </a>
+                  {{/if}}
+                </div>
+                {{#if facebookAuthAvailable}}
+                  <p id="publicFacebookSdkError" class="public-auth-message is-error" role="alert" hidden></p>
+                {{/if}}
+                <footer class="public-login-footer">
+                  {{#if isEquipmentLogin}}
+                    <p>Don't have an account? <a href="/register?role=faculty">Register</a></p>
+                  {{else}}
+                    <p>Don't have an account? <a href="/register" data-public-register-link>Sign up</a></p>
+                  {{/if}}
+                  <button class="public-back-home" type="button" data-public-back-home>&larr; Back to Home</button>
+                </footer>
+              </section>
+            </div>
+            <div id="publicRegisterPanel" class="public-register-panel" data-google-auth-available="{{googleAuthAvailable}}" data-facebook-auth-available="{{facebookAuthAvailable}}" {{#unless showRegister}}hidden inert{{/unless}}>
+              <section class="register-card custom-scrollbar" aria-labelledby="publicRegisterTitle">
+                <div class="register-card-content">
+                  <header class="register-heading">
+                    <h1 id="publicRegisterTitle">Create Your Account</h1>
+                    <p>Create your student account to continue to ComLab.</p>
+                    {{#if isEquipmentRegistration}}
+                      <p class="register-qr-notice" role="status">You scanned an equipment QR code. Register as a Student, verify your email, and continue to the scanned item's borrow request.</p>
+                    {{/if}}
+                  </header>
+
+                  {{#if error_msg}}
+                    <p class="register-message is-error" role="alert">{{error_msg}}</p>
+                  {{/if}}
+                  {{#if success_msg}}
+                    <p class="register-message" role="status">{{success_msg}}</p>
+                  {{/if}}
+
+                  <form id="publicRegisterForm" class="register-form-grid" autocomplete="on" method="POST" action="/register" novalidate>
+                    <div class="register-stepper" aria-label="Registration progress">
+                      <div class="register-stepper-item is-active" data-register-marker="1" aria-current="step">
+                        <span class="register-stepper-dot">1</span><span>Account</span>
+                      </div>
+                      <div class="register-stepper-item" data-register-marker="2">
+                        <span class="register-stepper-dot">2</span><span>Student</span>
+                      </div>
+                    </div>
+
+                    <div class="register-step" data-register-step="1">
+                      <label>
+                        <span>Full Name</span>
+                        <input autocomplete="name" type="text" name="name" placeholder="Full name" maxlength="120" required />
+                      </label>
+
+                      <div class="register-auth-method-block">
+                        <p class="register-auth-method-title">Sign-up method</p>
+                        <div class="register-auth-method" role="group" aria-label="Choose a sign-up method">
+                          <button type="button" data-register-auth-method="google" aria-pressed="false" {{#unless googleAuthAvailable}}disabled aria-disabled="true" title="Google OAuth is not configured"{{/unless}}>
+                            <img src="/images/google-g.svg" alt="" aria-hidden="true" />Google
+                          </button>
+                          {{#if facebookAuthAvailable}}
+                            <button type="button" data-register-auth-method="facebook" aria-pressed="false">
+                              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3h2.8v8h3.4z" fill="#0866FF"></path></svg>Facebook
+                            </button>
+                          {{/if}}
+                          <button type="button" data-register-auth-method="manual" aria-pressed="true">
+                            <svg class="register-email-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m4.5 7 7.5 6 7.5-6"></path></svg>Manual Email
+                          </button>
+                        </div>
+                        <p id="registerAuthHint" class="register-auth-note" aria-live="polite">
+                          {{#if googleAuthAvailable}}Use a verified Google account. Google will confirm your email.{{else}}Google sign-up needs server OAuth configuration. Manual email registration is available.{{/if}}
+                        </p>
+                      </div>
+
+                      <div id="registerManualFields">
+                        <label>
+                          <span>Email address</span>
+                          <input autocomplete="email" type="email" name="email" placeholder="name@example.com" required />
+                        </label>
+                        <div class="register-form-row">
+                          <label>
+                            <span>Password</span>
+                            <div class="register-password-control">
+                              <input id="registerPassword" autocomplete="new-password" type="password" name="password" placeholder="At least 8 characters" aria-describedby="registerPasswordCapsLockWarning" required />
+                              <button class="register-password-toggle" type="button" data-password-toggle="registerPassword" aria-label="Show password" aria-pressed="false">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="register-password-eye-slash" d="m4 4 16 16" hidden></path></svg>
+                              </button>
+                            </div>
+                            <span id="registerPasswordCapsLockWarning" class="register-caps-warning" role="status" aria-live="polite" hidden>Caps Lock is on.</span>
+                          </label>
+                          <label>
+                            <span>Confirm Password</span>
+                            <div class="register-password-control">
+                              <input id="registerConfirmPassword" autocomplete="new-password" type="password" name="confirmPassword" placeholder="Re-enter your password" aria-describedby="registerConfirmPasswordCapsLockWarning" required />
+                              <button class="register-password-toggle" type="button" data-password-toggle="registerConfirmPassword" aria-label="Show password" aria-pressed="false">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="register-password-eye-slash" d="m4 4 16 16" hidden></path></svg>
+                              </button>
+                            </div>
+                            <span id="registerConfirmPasswordCapsLockWarning" class="register-caps-warning" role="status" aria-live="polite" hidden>Caps Lock is on.</span>
+                          </label>
+                        </div>
+                      </div>
+
+                      <div class="register-step-controls">
+                        <button class="register-next" type="button" data-register-next>
+                          Continue
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="register-step" data-register-step="2" hidden>
+                      <div class="register-student-fields">
+                        <h2 class="register-auth-method-title">Student information</h2>
+                        <p class="register-step-hint">You can choose or update your campus later from your profile.</p>
+                        <div class="register-form-row">
+                          <label>
+                            <span>Student ID</span>
+                            <input id="studentIdInput" autocomplete="off" type="text" name="student_number" placeholder="e.g. 2023-0001" required />
+                          </label>
+                          <label>
+                            <span>Program</span>
+                            <select name="program" required>
+                              <option value="" selected disabled>Choose your program</option>
+                              <option value="BSIT">BSIT — Bachelor of Science in Information Technology</option>
+                              <option value="BSCPE">BSCPE — Bachelor of Science in Computer Engineering</option>
+                            </select>
+                          </label>
+                        </div>
+                        <div class="register-form-row">
+                          <label>
+                            <span>Year</span>
+                            <select name="year" required>
+                              <option value="" selected disabled>Choose your year level</option>
+                              <option value="1st Year">1st Year</option>
+                              <option value="2nd Year">2nd Year</option>
+                              <option value="3rd Year">3rd Year</option>
+                              <option value="4th Year">4th Year</option>
+                            </select>
+                          </label>
+                          <label>
+                            <span>Section</span>
+                            <select name="section" required>
+                              <option value="" selected disabled>Choose your section</option>
+                              <option value="F1">F1</option>
+                              <option value="F2">F2</option>
+                              <option value="F3">F3</option>
+                            </select>
+                          </label>
+                        </div>
+                      </div>
+
+                      {{#if isEquipmentRegistration}}
+                        <label class="register-checkbox-row">
+                          <input type="checkbox" name="rememberMe" value="on" />
+                          <span>Remember me on this device for 30 days</span>
+                        </label>
+                      {{/if}}
+
+                      <div class="register-step-controls">
+                        <button class="register-prev" type="button" data-register-prev>Back</button>
+                        <button id="registerButton" class="register-create" type="submit" data-auth-method="manual" aria-label="Create account">
+                          <img id="registerGoogleMark" src="/images/google-g.svg" alt="" aria-hidden="true" hidden />
+                          <img id="registerFacebookMark" class="register-facebook-mark" src="/images/facebook-f.svg" alt="" aria-hidden="true" hidden />
+                          <span id="registerButtonLabel">Create Account</span>
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+
+                  <div id="registerLoading" class="register-loading" role="status" aria-live="polite" hidden>
+                    <span class="public-submit-spinner" aria-hidden="true"></span>
+                    <span><strong id="registerLoadingTitle">Sending verification code…</strong><span id="registerLoadingMessage"> Setting up your account and sending a 6-digit code to your email.</span></span>
+                  </div>
+
+                  <footer class="register-footer">
+                    {{#if isEquipmentRegistration}}
+                      <p>Already have an account? <a href="/login" data-public-login-link>Log in</a> to continue with the scanned equipment.</p>
+                    {{else}}
+                      <p>Already have an account? <a href="/login" data-public-login-link>Log in</a></p>
+                    {{/if}}
+                    <p><button class="public-back-home" type="button" data-public-back-home>&larr; Back to Home</button></p>
+                  </footer>
+                </div>
+              </section>
+            </div>
           </div>
         </div>
       </main>
     </div>
   </section>
 
-  <script src="/js/qr-scanner-button.js?v=12" defer></script>
+  <main class="landing-info" aria-label="About ComLab">
+    <section class="landing-info-section" id="features" aria-labelledby="featuresTitle">
+      <div class="landing-info-container">
+        <p class="landing-section-eyebrow">What you can do</p>
+        <h2 class="landing-section-title" id="featuresTitle">One place for everyday laboratory operations.</h2>
+        <p class="landing-section-intro">ComLab brings common laboratory workflows together so students, faculty, and staff can find the tools and information they need.</p>
+
+        <div class="landing-feature-grid">
+          <article class="landing-feature-card">
+            <span class="landing-feature-icon"><i class="fa-solid fa-desktop" aria-hidden="true"></i></span>
+            <h3>PC Logs</h3>
+            <p>Review sign-in and sign-out activity at your PC workstation.</p>
+          </article>
+          <article class="landing-feature-card">
+            <span class="landing-feature-icon"><i class="fa-solid fa-computer" aria-hidden="true"></i></span>
+            <h3>Equipment &amp; maintenance</h3>
+            <p>Keep equipment records, condition reports, and maintenance activity organized.</p>
+          </article>
+          <article class="landing-feature-card">
+            <span class="landing-feature-icon"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i></span>
+            <h3>Borrow &amp; return</h3>
+            <p>Submit equipment requests and follow their status through the borrowing process.</p>
+          </article>
+          <article class="landing-feature-card">
+            <span class="landing-feature-icon"><i class="fa-solid fa-qrcode" aria-hidden="true"></i></span>
+            <h3>Quick QR workflows</h3>
+            <p>Scan supported equipment and PC station codes to open the related workflow.</p>
+          </article>
+        </div>
+
+        <div class="landing-info-actions">
+          <a class="landing-info-link" href="/login" data-public-login-link>Sign in to ComLab <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          <a class="landing-info-link" href="/register" data-public-register-link>Create a student account</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-info-section" id="about" aria-labelledby="aboutTitle">
+      <div class="landing-info-container landing-about-layout">
+        <div>
+          <p class="landing-section-eyebrow">About the system</p>
+          <h2 class="landing-section-title" id="aboutTitle">Supporting the MinSU College of Computer Studies.</h2>
+          <p class="landing-section-intro">The Computer Laboratory Facilities Management System helps organize laboratory resources and the day-to-day processes around them. Access is provided according to your account and assigned role.</p>
+        </div>
+        <aside class="landing-about-panel">
+          <strong>Designed around lab work</strong>
+          <p>From schedules and equipment records to borrowing and service reports, ComLab provides a shared starting point for the College of Computer Studies community.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="landing-info-section" id="contact" aria-labelledby="contactTitle">
+      <div class="landing-info-container">
+        <p class="landing-section-eyebrow">Visit the laboratory office</p>
+        <h2 class="landing-section-title" id="contactTitle">Need help with laboratory access?</h2>
+        <p class="landing-section-intro">For account or laboratory assistance, contact the laboratory office during its operating hours.</p>
+
+        <div class="landing-contact-grid">
+          <article class="landing-contact-card">
+            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+            <div>
+              <h3>Campus</h3>
+              <p>Bongabong Campus, Labasan, Bongabong, Oriental Mindoro</p>
+            </div>
+          </article>
+          <article class="landing-contact-card">
+            <i class="fa-regular fa-clock" aria-hidden="true"></i>
+            <div>
+              <h3>Office hours</h3>
+              <p>Monday–Friday, 7:00 AM–6:00 PM</p>
+            </div>
+          </article>
+          <article class="landing-contact-card">
+            <i class="fa-solid fa-building" aria-hidden="true"></i>
+            <div>
+              <h3>Computer laboratories</h3>
+              <p>Laboratories 1, 2, and 3</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="landing-info-actions">
+          <a class="landing-info-link" href="https://www.google.com/maps/search/?api=1&amp;query=Bongabong%20Campus%2C%20Labasan%2C%20Bongabong%2C%20Oriental%20Mindoro" target="_blank" rel="noopener noreferrer">Open campus in Maps <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+          <a class="landing-info-link" href="/#home">Back to top <i class="fa-solid fa-arrow-up" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="public-report-chat-root">
+    <section id="public-report-chat-panel" role="dialog" aria-labelledby="public-report-chat-title" hidden>
+      <header class="public-report-chat-header">
+        <div>
+          <h2 id="public-report-chat-title">ComLab Assistant</h2>
+          <p>Ask about ComLab or describe a problem</p>
+        </div>
+        <div class="public-report-chat-header-actions">
+          <button id="public-report-chat-new" class="public-report-chat-header-button" type="button" aria-label="New conversation" title="New conversation">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+          </button>
+          <button id="public-report-chat-history-toggle" class="public-report-chat-header-button" type="button" aria-label="Conversation history" aria-expanded="false" title="Conversation history">
+            <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+          </button>
+          <button id="public-report-chat-close" class="public-report-chat-close" type="button" aria-label="Close report chat">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+      </header>
+      <div id="public-report-chat-messages" role="log" aria-live="polite" aria-relevant="additions">
+        <p class="public-report-chat-message">Hi! Ask me about ComLab or describe an issue. I’ll help gather the details.</p>
+        <div id="public-report-chat-suggestions" aria-label="Suggested questions">
+          <button type="button" data-prompt="What can I do in the ComLab system?">What can I do in ComLab?</button>
+          <button type="button" data-prompt="How do I register for an account?">How do I register?</button>
+          <button type="button" data-prompt="How can I borrow equipment?">How can I borrow equipment?</button>
+          <button type="button" data-prompt="I want to report a problem, but I’m not sure what details you need.">I want to report a problem</button>
+        </div>
+      </div>
+      <section id="public-report-chat-history" aria-label="Conversation history" hidden>
+        <h3>Recent conversations</h3>
+        <p id="public-report-chat-history-empty" hidden>No saved conversations yet.</p>
+        <div id="public-report-chat-history-list"></div>
+      </section>
+      <p id="public-report-chat-status" role="status" hidden></p>
+      <section id="public-report-chat-review" aria-label="Review report details" hidden>
+        <p id="public-report-chat-detected-category"></p>
+        <label><span id="public-report-chat-equipment-label">Equipment name or asset ID</span>
+          <input id="public-report-chat-equipment-id" maxlength="120" autocomplete="off">
+        </label>
+        <label>Room or location
+          <input id="public-report-chat-location" maxlength="120" autocomplete="off">
+        </label>
+        <label>Issue description
+          <textarea id="public-report-chat-description" maxlength="1200"></textarea>
+        </label>
+        <div class="public-report-chat-auth-actions">
+          <button id="public-report-chat-sign-in" type="button">Sign in to continue</button>
+          <button id="public-report-chat-register" type="button">Register as student</button>
+        </div>
+      </section>
+      <form id="public-report-chat-form">
+        <textarea id="public-report-chat-input" rows="1" maxlength="600" autocomplete="off" enterkeyhint="send" placeholder="Type a message…" aria-label="Message ComLab Assistant" required></textarea>
+        <button class="public-report-chat-send" type="submit" aria-label="Send message">
+          <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+        </button>
+      </form>
+    </section>
+    <button id="public-report-chat-toggle" type="button" aria-label="Open ComLab Assistant" aria-haspopup="dialog" aria-controls="public-report-chat-panel" aria-expanded="false">
+      <i class="fa-solid fa-message" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <script src="/js/qr-scanner-button.js?v=15" defer></script>
+  <script src="/js/public-auth-transition.js?v=10" defer></script>
+  <script src="/js/public-register.js?v=2" defer></script>
+  <script src="/js/public-report-chat.js?v=13" defer></script>
+  {{#if facebookAuthAvailable}}
+    <script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
+  {{/if}}
   <script>
     if (document.querySelector('[data-pc-session-expired]')) {
       const pendingStationStorageKeys = ['pending_pc_station', 'pending_pc_station_token', 'pendingPcStationToken'];
@@ -520,14 +2363,21 @@
 
     if (mobileMenuToggle && mobileMenu) {
       mobileMenuToggle.addEventListener('click', function() {
-        mobileMenu.classList.toggle('active');
-        mobileMenuToggle.classList.toggle('active');
+        const isOpen = mobileMenuToggle.getAttribute('aria-expanded') === 'true';
+        mobileMenu.classList.toggle('active', !isOpen);
+        mobileMenuToggle.classList.toggle('active', !isOpen);
+        mobileMenuToggle.setAttribute('aria-expanded', String(!isOpen));
+        mobileMenuToggle.setAttribute('aria-label', isOpen ? 'Open menu' : 'Close menu');
       });
     }
 
     function closeMobileMenu() {
       if (mobileMenu) mobileMenu.classList.remove('active');
-      if (mobileMenuToggle) mobileMenuToggle.classList.remove('active');
+      if (mobileMenuToggle) {
+        mobileMenuToggle.classList.remove('active');
+        mobileMenuToggle.setAttribute('aria-expanded', 'false');
+        mobileMenuToggle.setAttribute('aria-label', 'Open menu');
+      }
     }
 
     document.addEventListener('click', function(event) {

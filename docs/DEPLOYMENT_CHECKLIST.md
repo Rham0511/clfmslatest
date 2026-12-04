@@ -38,6 +38,39 @@
    curl --fail --silent --show-error http://127.0.0.1:3000/ >/dev/null
    ```
 
+## Semester equipment check tables
+
+Apply [`migrations/044_semester_equipment_checks.sql`](../migrations/044_semester_equipment_checks.sql)
+before creating a semester check. It creates the cycle, laboratory-progress,
+and item-checklist tables. The migration is safe to rerun when those tables
+already exist; it does not alter an existing table.
+
+From the project root on a local machine, use the same host, port, user, and
+database configured for the local app (the password is requested interactively):
+
+```bash
+mysql -h 127.0.0.1 -P 3306 -u DB_USER -p DB_NAME < migrations/044_semester_equipment_checks.sql
+```
+
+On the production server, SSH to the app host and run the same command from
+the application directory, replacing `DB_HOST`, `DB_PORT`, `DB_USER`, and
+`DB_NAME` with the production database settings. The current production error
+identifies the database as `comlab`:
+
+```bash
+cd /home/ubuntu/clfmslatest
+mysql -h DB_HOST -P DB_PORT -u DB_USER -p comlab < migrations/044_semester_equipment_checks.sql
+```
+
+Do not put the database password in the command. Verify that all three tables
+exist before retrying the create flow:
+
+```bash
+mysql -h DB_HOST -P DB_PORT -u DB_USER -p comlab -e "SELECT TABLE_NAME FROM information_schema.tables WHERE TABLE_SCHEMA = 'comlab' AND TABLE_NAME IN ('semester_checks', 'semester_check_labs', 'semester_check_items');"
+```
+
+Running this schema migration alone does not require restarting the app.
+
 ## SMTP credentials rejected
 
 For Gmail SMTP, set `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, and use the

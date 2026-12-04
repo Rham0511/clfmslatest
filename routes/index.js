@@ -7,6 +7,7 @@
 */
 
 import express from "express";
+import { randomBytes } from "node:crypto";
 import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
@@ -17,31 +18,32 @@ import { User } from "../models/userModel.js";
 import { Equipment } from "../models/equipmentModel.js";
 import { BorrowRecord } from "../models/borrowRecordModel.js";
 import { MaintenanceRequest } from "../models/maintenanceRequestModel.js";
-import { loginPage, registerPage, loginUser, registerUser, startGoogleLogin, startGoogleRegistration, googleOAuthCallback, dashboardPage, logoutUser, forgotPasswordPage, forgotPassword, verifyOtpPage, verifyOtp, resendOtp, resetPasswordPage, resetPassword, verifyEmail, updateProfile, uploadStudentPhoto } from "../controllers/authController.js";
+import { loginPage, registerPage, loginUser, registerUser, startGoogleLogin, startGoogleRegistration, googleOAuthCallback, startFacebookLogin, startFacebookRegistration, facebookOAuthCallback, facebookSdkLogin, dashboardPage, logoutUser, forgotPasswordPage, forgotPassword, verifyOtpPage, verifyOtp, resendOtp, resetPasswordPage, resetPassword, verifyEmail, updateProfile, uploadStudentPhoto } from "../controllers/authController.js";
 import { homePage } from "../controllers/homeController.js";
-import { inventoryPage, scanEquipmentQr, redirectLegacyEquipmentQr, resolveEquipmentQrToken, getEquipment, getStudentEquipment, getEquipmentCampusTotals, createEquipment, updateEquipment, updateEquipmentStatus, deleteEquipment, getEquipmentQr, getEquipmentCategories, createEquipmentCategory, deleteEquipmentCategory, reportEquipmentMissing, markEquipmentFound, transferEquipmentSet, getMissingEquipment, getEquipmentHistory, getEquipmentBorrowCycle, logEquipmentScan, getEquipmentScanHistory } from "../controllers/equipmentController.js";
-import { listBorrowRecords, createBorrowRecord, createStudentQrBorrowRecord, createFacultyQrBorrowRecord, getFacultyQrBorrowStatus, getStudentQrBorrowStatus, returnBorrowRecord, requestBorrowReturn, cancelBorrowRecord, releaseBorrowRecord, getBorrowHistory, listBorrowAudit, approveBorrowRecord, rejectBorrowRecord, listBorrowNotifications, markBorrowNotificationRead, markBorrowRecordLost, searchBorrowTurnoverRecipients, turnOverBorrowRecord } from "../controllers/borrowController.js";
+import { inventoryPage, scanEquipmentQr, redirectLegacyEquipmentQr, resolveEquipmentQrToken, getEquipment, getStudentEquipment, getEquipmentCampusTotals, createEquipment, updateEquipment, updateEquipmentStatus, deleteEquipment, getEquipmentQr, getEquipmentCategories, checkEquipmentSerialAvailability, getNextEquipmentSerial, recognizeEquipmentSerial, createEquipmentCategory, deleteEquipmentCategory, reportEquipmentMissing, markEquipmentFound, transferEquipmentSet, getMissingEquipment, getEquipmentHistory, getEquipmentBorrowCycle, logEquipmentScan, getEquipmentScanHistory } from "../controllers/equipmentController.js";
+import { listBorrowRecords, getBorrowActivitySummary, createBorrowRecord, createStudentQrBorrowRecord, createFacultyQrBorrowRecord, getFacultyQrBorrowStatus, getStudentQrBorrowStatus, returnBorrowRecord, requestBorrowReturn, cancelBorrowRecord, releaseBorrowRecord, getBorrowHistory, listBorrowAudit, approveBorrowRecord, rejectBorrowRecord, listBorrowNotifications, markBorrowNotificationRead, markBorrowRecordLost, searchBorrowTurnoverRecipients, turnOverBorrowRecord } from "../controllers/borrowController.js";
 import { listEquipmentAvailability, getEquipmentBorrowingHistory } from "../controllers/equipmentAvailabilityController.js";
 import { listEquipmentAssignments, updateEquipmentAssignment, getEquipmentAssignmentHistory, listMyEquipmentAssignments, getMyEquipmentAssignmentHistory } from "../controllers/equipmentAssignmentController.js";
-import { getAttendanceRecords, getAttendanceStats, getInstructorAttendanceDashboard, getInstructorAttendanceSessionDetails, getFacultyScheduleAttendanceHistory, exportFacultyScheduleAttendanceHistory, scanAttendance, createAttendanceSession, getStudentAttendanceQrRoster, createStudentAttendanceQrs, getClassScheduleStatus } from "../controllers/attendanceController.js";
+import { getAttendanceRecords, getAttendanceStats, getInstructorAttendanceDashboard, getInstructorAttendanceSessionDetails, getFacultyScheduleAttendanceHistory, exportFacultyScheduleAttendanceHistory, scanAttendance, createAttendanceSession, getStudentAttendanceQrRoster, createStudentAttendanceQrs, getClassScheduleStatus, normalizeAttendanceYear, normalizeAttendanceSection } from "../controllers/attendanceController.js";
 import { getAuditLogs, logAuditEntry } from "../controllers/auditController.js";
 import { getPCStationQr, getPCStationScanAvailability, getMyPCStationSessions, logoutMyPCStationSession, redirectLegacyPCStationQr, scanPCStationQr, showPCStationScanResult, submitPCStationAction, enforceStudentPCStationSessionLimit, enforceExpiredStudentPCStationSession } from "../controllers/pcStationController.js";
 import { getAuditTrail } from "../controllers/auditTrailController.js";
 import { getPCAvailability, assignPC, endPCSession, getCurrentPCAssignment } from "../controllers/pcAssignmentController.js";
 import { answerRoleHelp, createRoleHelpChat, getRoleHelpChatMessages, listRoleHelpChats } from "../controllers/roleHelpController.js";
+import { answerPublicReportChat, continuePublicReportAfterLogin } from "../controllers/publicReportChatController.js";
 import { getScheduleSeatingChart } from "../controllers/seatingChartController.js";
 import {
   clearUserNotifications,
   deleteUserNotification,
   hideUserNotification,
   listUserNotifications,
-  markAllUserNotificationsRead,
   markUserNotificationRead,
   muteUserNotification
 } from "../controllers/notificationController.js";
 import { getUserAuthContext, getUserCampusFromSession, canManageRecord, isAdminRole as isCampusAdminRole } from "../controllers/campusAuthController.js";
 import { LaboratorySchedule } from "../models/laboratoryScheduleModel.js";
 import { ClassListEntry } from "../models/classListEntryModel.js";
+import { StudentRosterMembership } from "../models/studentRosterMembershipModel.js";
 import { AttendanceSession } from "../models/attendanceSessionModel.js";
 import { Attendance } from "../models/attendanceModel.js";
 import { sequelize } from "../models/db.js";
@@ -49,6 +51,7 @@ import { ensureArchiveRecordsTable, getArchivedEntityIds } from "../models/archi
 import { findComputerLabByLabel, formatComputerLabLocation, getLegacyComputerLabNumber, normalizeLabLabel } from "../models/computerLabService.js";
 import { DataTypes, Op, QueryTypes } from "sequelize";
 import XLSX from "xlsx";
+import { createUserDirectoryDocx, formatUserDirectoryValue, groupUsersByYearSection, sortUsersByYearSection } from "../utils/userDirectoryExportDocuments.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -92,6 +95,7 @@ const staticHtmlPages = [
   "admin-computer-labs",
   "admin-facilities",
   "admin-faculty-management",
+  "admin-users",
   "admin-user-management",
   "admin-technician-accomplishments",
   "equipment-assignment",
@@ -153,14 +157,19 @@ const requireScheduleUpdateAccess = async (req, res, next) => {
     });
     if (!user) return res.status(401).json({ error: "Your account could not be verified." });
     const role = normalizeRoleName(user.role);
-    if (!["faculty", "instructor"].includes(role)) {
+    const isAdmin = isAdminRole(role);
+    const isFaculty = ["faculty", "instructor"].includes(role);
+    if (!isAdmin && !isFaculty) {
       return res.status(403).json({ error: "Only the assigned faculty instructor or an administrator can update this schedule." });
     }
     const schedule = await LaboratorySchedule.findByPk(req.params.id);
     if (!schedule) return res.status(404).json({ error: "Schedule not found." });
     const isOwner = String(schedule.instructorUserId || "") === String(user.id);
     const userCampus = normalizeCampus(user.campus) || await getUserCampusFromSession(req);
-    if (!isOwner || !userCampus || !canManageRecord(userCampus, schedule.campus)) {
+    if (!userCampus || !canManageRecord(userCampus, schedule.campus)) {
+      return res.status(403).json({ error: "You can update only schedules from your campus." });
+    }
+    if (!isAdmin && !isOwner) {
       return res.status(403).json({ error: "You can update only schedules assigned to you at your campus." });
     }
     req.scheduleManager = user;
@@ -1690,14 +1699,24 @@ const pageConfigs = {
           cursor: pointer;
         }
         .schedule-color-value {
-          min-width: 5.25rem;
+          box-sizing: border-box;
+          width: 6rem;
+          min-width: 6rem;
+          flex: 0 0 6rem;
           padding: .35rem .55rem;
           border: 1px solid rgba(255,255,255,.25);
           border-radius: .55rem;
+          background: rgba(11,26,19,.72);
+          color: #e2e8f0;
           font-size: .82rem;
           font-weight: 700;
           letter-spacing: .04em;
           text-align: center;
+          font-family: inherit;
+        }
+        .schedule-color-value:focus-visible {
+          outline: 2px solid rgba(74,222,128,.75);
+          outline-offset: 2px;
         }
         .schedule-table-wrap {
           overflow-x: auto;
@@ -1837,10 +1856,8 @@ const pageConfigs = {
           padding-top: 0.1rem;
           justify-content: flex-end;
         }
-        #scheduleModal .w-full,
-        #qrModal .w-full,
-        #scheduleModal .rounded-3xl,
-        #qrModal .rounded-3xl {
+        #scheduleModal .modal-content,
+        #qrModal .modal-content {
           background: linear-gradient(180deg, rgba(13,23,18,.98), rgba(10,18,14,.96)) !important;
           border: 1px solid rgba(74,222,128,.24) !important;
           box-shadow: 0 16px 40px rgba(6,64,43,.22) !important;
@@ -1910,11 +1927,36 @@ const pageConfigs = {
         <header class="schedule-manager-intro">
           <span class="schedule-manager-icon" aria-hidden="true"><i class="fas fa-calendar-week"></i></span>
           <div class="schedule-manager-heading">
-            <p class="schedule-manager-eyebrow">Academic planning</p>
-            <h2 class="schedule-manager-title">Weekly laboratory schedule</h2>
+            <h2 class="schedule-manager-title">Laboratory schedule</h2>
           </div>
-          <span class="schedule-manager-hours"><i class="fas fa-clock" aria-hidden="true"></i> Monday–Friday <span aria-hidden="true">·</span> 7:30 AM–5:30 PM</span>
+          <span class="schedule-manager-hours"><i class="fas fa-clock" aria-hidden="true"></i> Monday–Friday <span aria-hidden="true">·</span> 7:30 AM–6:00 PM</span>
         </header>
+        <section class="schedule-overview-grid" aria-label="Schedule overview" aria-live="polite" aria-busy="true">
+          <article class="schedule-overview-item">
+            <span class="schedule-overview-icon" aria-hidden="true"><i class="fas fa-calendar-check"></i></span>
+            <span class="schedule-overview-label">Scheduled sessions</span>
+            <strong class="schedule-overview-value" data-schedule-metric="sessions">—</strong>
+            <span class="schedule-overview-note">Campus schedule total</span>
+          </article>
+          <article class="schedule-overview-item">
+            <span class="schedule-overview-icon" aria-hidden="true"><i class="fas fa-calendar-day"></i></span>
+            <span class="schedule-overview-label">Today's classes</span>
+            <strong class="schedule-overview-value" data-schedule-metric="today">—</strong>
+            <span class="schedule-overview-note">Across all labs</span>
+          </article>
+          <article class="schedule-overview-item">
+            <span class="schedule-overview-icon" aria-hidden="true"><i class="fas fa-computer"></i></span>
+            <span class="schedule-overview-label">Labs with classes</span>
+            <strong class="schedule-overview-value" data-schedule-metric="labs">—</strong>
+            <span class="schedule-overview-note">From campus schedules</span>
+          </article>
+          <article class="schedule-overview-item">
+            <span class="schedule-overview-icon" aria-hidden="true"><i class="fas fa-chalkboard-user"></i></span>
+            <span class="schedule-overview-label">Faculty assigned</span>
+            <strong class="schedule-overview-value" data-schedule-metric="faculty">—</strong>
+            <span class="schedule-overview-note">Distinct instructors</span>
+          </article>
+        </section>
         <div class="schedule-toolbar">
           <div class="schedule-instructor-filter">
             <label class="schedule-filter-group">
@@ -1928,6 +1970,7 @@ const pageConfigs = {
             <button type="button" class="schedule-lab-filter is-active" data-lab-filter="1" aria-pressed="true">COMLAB 1</button>
             <button type="button" class="schedule-lab-filter" data-lab-filter="2" aria-pressed="false">COMLAB 2</button>
           </div>
+          <!-- schedule-create-action -->
           <span id="scheduleCount" class="schedule-count" aria-live="polite">Loading schedules…</span>
         </div>
 
@@ -2022,18 +2065,17 @@ const pageConfigs = {
                     <option value="F2">F2</option>
                     <option value="F3">F3</option>
                   </select>
-                  <p class="mt-1 text-xs text-slate-400">Example class: 4th Year · F1</p>
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-300 mb-2">Campus</label>
                   <input id="scheduleCampus" type="text" readonly required aria-readonly="true" placeholder="Uses instructor or Supply Office campus" class="w-full rounded-2xl border border-slate-700 bg-slate-900/80 px-4 py-3 text-white focus:border-green-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label for="scheduleColor" class="block text-sm font-medium text-gray-300 mb-2">Schedule color</label>
+                  <label for="scheduleColorHex" class="block text-sm font-medium text-gray-300 mb-2">Schedule color</label>
                   <div class="schedule-color-control">
                     <input id="scheduleColor" type="color" value="#16a34a" aria-label="Choose schedule color" />
-                    <output id="scheduleColorValue" class="schedule-color-value" for="scheduleColor">#16A34A</output>
-                    <span class="text-xs text-slate-300">Used on the weekly schedule map</span>
+                    <input id="scheduleColorHex" class="schedule-color-value" type="text" value="#16A34A" maxlength="7" pattern="#?[0-9A-Fa-f]{6}" autocomplete="off" spellcheck="false" aria-label="Paste or type a six-digit hex color" title="Paste or type a six-digit hex color, e.g. #16A34A" required />
+                    <span class="text-xs text-slate-300">Paste a hex code or use the picker</span>
                   </div>
                 </div>
               </div>
@@ -2061,7 +2103,7 @@ const pageConfigs = {
                     <p class="mt-1 text-sm text-emerald-100/80">Upload the official class list for this laboratory schedule. You can add this later if needed.</p>
                     <p class="mt-2 text-sm text-slate-300">Accepted file formats: .xlsx, .xls, .csv</p>
                     <p class="mt-2 text-xs text-slate-400">Columns: Last Name, First Name, Middle Initial. Course, Year, and Section are supported when available.</p>
-                    <label class="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-emerald-500/40 bg-slate-950/60 px-4 py-3 text-sm font-semibold text-emerald-200 hover:bg-slate-900">
+                    <label id="scheduleClassListUploadButton" class="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-emerald-500/40 bg-slate-950/60 px-4 py-3 text-sm font-semibold text-emerald-200 hover:bg-slate-900">
                       <i class="fas fa-cloud-upload-alt"></i>
                       <span>Choose File</span>
                       <input id="scheduleClassListFile" type="file" accept=".csv,.xlsx,.xls" onchange="window.handleClassListFileChange && window.handleClassListFileChange(this.files)" class="hidden" />
@@ -2226,7 +2268,7 @@ const pageConfigs = {
 
         <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.3/dist/xlsx.full.min.js"></script>
         <script src="/js/comlab1-weekly-schedule.js?v=20261107-1"></script>
-        <script src="/js/laboratory-schedules-page.js?v=20261107-comlab1-5"></script>
+        <script src="/js/laboratory-schedules-page.js?v=20261126-lab-only-conflicts-6pm-1"></script>
 
         <!-- Seating Chart Modal -->
         <div id="seatingChartModal" class="seating-chart-modal hidden fixed inset-0 z-50 items-center justify-center bg-black/70 backdrop-blur-sm">
@@ -3431,7 +3473,7 @@ const pageConfigs = {
               <tr>
                 <th class="px-3 py-2 font-semibold text-slate-300">Equipment</th>
                 <th class="px-3 py-2 font-semibold text-slate-300">Activity</th>
-                <th class="px-3 py-2 font-semibold text-slate-300">Reason</th>
+                <th class="px-3 py-2 font-semibold text-slate-300">Details</th>
                 <th class="px-3 py-2 font-semibold text-slate-300">Performed by</th>
                 <th class="px-3 py-2 font-semibold text-slate-300 whitespace-nowrap">Date / Time</th>
                 <th class="px-3 py-2 font-semibold text-slate-300">Action</th>
@@ -3842,6 +3884,11 @@ const pageConfigs = {
           gap: .55rem;
           padding: 1rem !important;
         }
+        @media (min-width: 1024px) {
+          #summaryCards.report-summary-inventory {
+            grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+          }
+        }
         #summaryCards .report-summary-value {
           margin: 0;
           font-size: 2rem !important;
@@ -4007,96 +4054,120 @@ const pageConfigs = {
       <section class="card mb-6 report-card-surface panel-card report-builder-card" style="padding: 1rem;">
         <div class="report-builder-intro">
           <span class="report-builder-icon" aria-hidden="true"><i class="fas fa-sliders-h"></i></span>
-          <div>
+          <div class="report-builder-copy">
             <h2>Build a report</h2>
             <p>Choose a report type. The preview updates automatically as you adjust filters.</p>
           </div>
+          <div class="report-builder-actions">
+            <div id="reportActionsMenuWrap" class="report-actions-menu-wrap">
+              <button id="reportActionsToggle" type="button" class="report-actions-toggle" aria-label="Report actions" title="Report actions" aria-haspopup="menu" aria-expanded="false" aria-controls="reportActionsMenu">
+                <i class="fas fa-ellipsis-vertical" aria-hidden="true"></i>
+              </button>
+              <div id="reportActionsMenu" class="report-actions-menu" role="menu" aria-label="Report actions" hidden>
+                <button type="button" role="menuitem" data-report-export onclick="exportReport('pdf-preview')" class="report-actions-menu-item"><i class="fas fa-eye" aria-hidden="true"></i> Preview PDF</button>
+                <button type="button" role="menuitem" data-report-export onclick="exportReport('pdf')" class="report-actions-menu-item"><i class="fas fa-file-pdf" aria-hidden="true"></i> Export PDF</button>
+                <button type="button" role="menuitem" data-report-export onclick="exportReport('print')" class="report-actions-menu-item"><i class="fas fa-print" aria-hidden="true"></i> Print Report</button>
+                <button type="button" role="menuitem" data-report-export onclick="exportReport('csv')" class="report-actions-menu-item"><i class="fas fa-file-csv" aria-hidden="true"></i> Export CSV</button>
+              </div>
+            </div>
+          </div>
         </div>
-        <div id="reportFiltersForm" class="grid gap-4">
-          <div class="report-filter-grid">
-            <div>
-              <label class="block text-sm font-semibold text-emerald-100/80 mb-1.5">Report Type</label>
-              <select id="reportTypeSelect" class="form-control report-select">
-                <option>Equipment Inventory</option>
-                <option>Borrow Equipment</option>
-                <option>Maintenance</option>
-                <option>Attendance</option>
-                <option>User Activity</option>
-              </select>
+        <div id="reportSearchField" class="report-filter-field report-search-field">
+          <label id="reportSearchLabel" class="block text-sm font-semibold text-emerald-100/80 mb-1.5" for="reportSearchInput">Search</label>
+          <div class="report-search-actions">
+            <div class="report-search-control">
+              <i class="fas fa-search" aria-hidden="true"></i>
+              <input id="reportSearchInput" type="search" class="form-control report-select" placeholder="Search matching records" autocomplete="off">
+              <button id="reportSearchClear" type="button" class="report-search-clear" aria-label="Clear search" title="Clear search" hidden><i class="fas fa-xmark" aria-hidden="true"></i></button>
             </div>
-            <div id="campusFilterField" class="report-filter-field">
-              <label class="block text-sm font-semibold text-emerald-100/80 mb-1.5">Campus</label>
-              <select id="campusFilter" class="form-control report-select">
-                <option value="">All Campuses</option>
-              </select>
-            </div>
-            <div id="reportPeriodField" class="report-filter-field">
-              <label class="block text-sm font-semibold text-emerald-100/80 mb-1.5">Report Period</label>
-              <select id="reportPeriodFilter" class="form-control report-select">
-                <option value="all">All Records</option>
-                <option value="today">Today</option>
-                <option value="week">This Week</option>
-                <option value="month">This Month</option>
-                <option value="semester">This Semester</option>
-                <option value="school-year">This School Year</option>
-                <option value="custom">Custom Date Range</option>
-              </select>
-            </div>
-            <div id="laboratoryFilterField" class="report-filter-field">
-              <label class="block text-sm font-semibold text-emerald-100/80 mb-1.5">Laboratory</label>
-              <select id="laboratoryFilter" class="form-control report-select">
-                <option value="">All Laboratories</option>
-              </select>
-            </div>
-            <div id="statusFilterField" class="report-filter-field">
-              <label id="statusFilterLabel" class="block text-sm font-semibold text-emerald-100/80 mb-1.5">Status</label>
-              <select id="statusFilter" class="form-control report-select">
-                <option value="">All Statuses</option>
-              </select>
-            </div>
-            <div id="technicianFilterField" class="report-filter-field" hidden>
-              <label class="block text-sm font-semibold text-emerald-100/80 mb-1.5" for="technicianFilter">Technician</label>
-              <select id="technicianFilter" class="form-control report-select"><option value="">All Technicians</option></select>
-            </div>
-            <div id="issueTypeFilterField" class="report-filter-field" hidden>
-              <label class="block text-sm font-semibold text-emerald-100/80 mb-1.5" for="issueTypeFilter">Issue Type</label>
-              <select id="issueTypeFilter" class="form-control report-select"><option value="">All Issue Types</option></select>
-            </div>
-            <div id="reportSearchField" class="report-filter-field">
-              <label id="reportSearchLabel" class="block text-sm font-semibold text-emerald-100/80 mb-1.5" for="reportSearchInput">Search</label>
-              <div class="report-search-actions">
-                <div class="report-search-control">
-                  <i class="fas fa-search" aria-hidden="true"></i>
-                  <input id="reportSearchInput" type="search" class="form-control report-select" placeholder="Search matching records" autocomplete="off">
-                  <button id="reportSearchClear" type="button" class="report-search-clear" aria-label="Clear search" title="Clear search" hidden><i class="fas fa-xmark" aria-hidden="true"></i></button>
+            <button id="reportFiltersToggle" type="button" class="report-filters-toggle" aria-expanded="false" aria-controls="reportFiltersModal">
+              <i class="fas fa-filter" aria-hidden="true"></i>
+              <span>Filters</span>
+              <span id="reportFilterCount" class="report-filter-count" hidden></span>
+            </button>
+          </div>
+        </div>
+        <div id="reportFiltersModal" class="report-filters-modal" aria-hidden="true" hidden>
+          <div class="report-filters-backdrop" data-report-filters-close></div>
+          <section class="report-filters-dialog" role="dialog" aria-modal="true" aria-labelledby="reportFiltersTitle" tabindex="-1">
+            <header class="report-filters-header">
+              <div>
+                <h2 id="reportFiltersTitle">Report filters</h2>
+                <p>Choose the records to include in your report.</p>
+              </div>
+              <button id="closeReportFilters" type="button" class="report-filters-close" aria-label="Close filters">
+                <i class="fas fa-xmark" aria-hidden="true"></i>
+              </button>
+            </header>
+            <div id="reportFiltersForm" class="grid gap-4">
+              <div class="report-filter-grid">
+                <div>
+                  <label class="block text-sm font-semibold text-emerald-100/80 mb-1.5" for="reportTypeSelect">Report Type</label>
+                  <select id="reportTypeSelect" class="form-control report-select">
+                    <option>Equipment Inventory</option>
+                    <option>Borrow Equipment</option>
+                    <option>Maintenance</option>
+                    <option>Attendance</option>
+                    <option>User Activity</option>
+                  </select>
                 </div>
-                <div id="reportActionsMenuWrap" class="report-actions-menu-wrap">
-                  <button id="reportActionsToggle" type="button" class="report-actions-toggle" aria-label="Report actions" title="Report actions" aria-haspopup="menu" aria-expanded="false" aria-controls="reportActionsMenu">
-                    <i class="fas fa-ellipsis-vertical" aria-hidden="true"></i>
-                  </button>
-                  <div id="reportActionsMenu" class="report-actions-menu" role="menu" aria-label="Report actions" hidden>
-                    <button type="button" role="menuitem" data-report-export onclick="exportReport('pdf-preview')" class="report-actions-menu-item"><i class="fas fa-eye" aria-hidden="true"></i> Preview PDF</button>
-                    <button type="button" role="menuitem" data-report-export onclick="exportReport('pdf')" class="report-actions-menu-item"><i class="fas fa-file-pdf" aria-hidden="true"></i> Export PDF</button>
-                    <button type="button" role="menuitem" data-report-export onclick="exportReport('print')" class="report-actions-menu-item"><i class="fas fa-print" aria-hidden="true"></i> Print Report</button>
-                    <button type="button" role="menuitem" data-report-export onclick="exportReport('csv')" class="report-actions-menu-item"><i class="fas fa-file-csv" aria-hidden="true"></i> Export CSV</button>
-                    <div class="report-actions-menu-divider" role="separator"></div>
-                    <button id="resetReportFilters" type="button" role="menuitem" class="report-actions-menu-item"><i class="fas fa-rotate-left" aria-hidden="true"></i> Reset Filters</button>
+                <div id="campusFilterField" class="report-filter-field">
+                  <label class="block text-sm font-semibold text-emerald-100/80 mb-1.5" for="campusFilter">Campus</label>
+                  <select id="campusFilter" class="form-control report-select">
+                    <option value="">All Campuses</option>
+                  </select>
+                </div>
+                <div id="reportPeriodField" class="report-filter-field">
+                  <label class="block text-sm font-semibold text-emerald-100/80 mb-1.5" for="reportPeriodFilter">Report Period</label>
+                  <select id="reportPeriodFilter" class="form-control report-select">
+                    <option value="all">All Records</option>
+                    <option value="today">Today</option>
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                    <option value="semester">This Semester</option>
+                    <option value="school-year">This School Year</option>
+                    <option value="custom">Custom Date Range</option>
+                  </select>
+                </div>
+                <div id="laboratoryFilterField" class="report-filter-field">
+                  <label class="block text-sm font-semibold text-emerald-100/80 mb-1.5" for="laboratoryFilter">Laboratory</label>
+                  <select id="laboratoryFilter" class="form-control report-select">
+                    <option value="">All Laboratories</option>
+                  </select>
+                </div>
+                <div id="statusFilterField" class="report-filter-field">
+                  <label id="statusFilterLabel" class="block text-sm font-semibold text-emerald-100/80 mb-1.5" for="statusFilter">Status</label>
+                  <select id="statusFilter" class="form-control report-select">
+                    <option value="">All Statuses</option>
+                  </select>
+                </div>
+                <div id="technicianFilterField" class="report-filter-field" hidden>
+                  <label class="block text-sm font-semibold text-emerald-100/80 mb-1.5" for="technicianFilter">Technician</label>
+                  <select id="technicianFilter" class="form-control report-select"><option value="">All Technicians</option></select>
+                </div>
+                <div id="issueTypeFilterField" class="report-filter-field" hidden>
+                  <label class="block text-sm font-semibold text-emerald-100/80 mb-1.5" for="issueTypeFilter">Issue Type</label>
+                  <select id="issueTypeFilter" class="form-control report-select"><option value="">All Issue Types</option></select>
+                </div>
+                <div id="customDateRangeFields" class="report-custom-date-fields" hidden>
+                  <div>
+                    <label class="block text-sm font-semibold text-emerald-100/80 mb-1.5" for="reportDateFromFilter">From</label>
+                    <input id="reportDateFromFilter" type="date" class="form-control report-select">
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold text-emerald-100/80 mb-1.5" for="reportDateToFilter">To</label>
+                    <input id="reportDateToFilter" type="date" class="form-control report-select">
                   </div>
                 </div>
               </div>
             </div>
-            <div id="customDateRangeFields" class="report-custom-date-fields" hidden>
-              <div>
-                <label class="block text-sm font-semibold text-emerald-100/80 mb-1.5" for="reportDateFromFilter">From</label>
-                <input id="reportDateFromFilter" type="date" class="form-control report-select">
-              </div>
-              <div>
-                <label class="block text-sm font-semibold text-emerald-100/80 mb-1.5" for="reportDateToFilter">To</label>
-                <input id="reportDateToFilter" type="date" class="form-control report-select">
-              </div>
-            </div>
-
-          </div>
+            <footer class="report-filters-actions">
+              <button id="resetReportFilters" type="button" class="report-filters-reset">
+                <i class="fas fa-rotate-left" aria-hidden="true"></i> Reset
+              </button>
+              <button id="doneReportFilters" type="button" class="report-filters-done">Done</button>
+            </footer>
+          </section>
         </div>
       </section>
 
@@ -4110,7 +4181,6 @@ const pageConfigs = {
               <span id="previewGeneratedAt"></span>
             </div>
           </div>
-          <div class="reports-export-notice rounded-3xl border border-emerald-700/60 bg-[#06100b] px-4 py-3 text-sm text-emerald-100/70">Preview and exports follow the selected filters.</div>
         </div>
 
         <div id="summaryCards" class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"></div>
@@ -4157,7 +4227,7 @@ const pageConfigs = {
 
       <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
       <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.0/jspdf.plugin.autotable.min.js"></script>
-      <script src="/js/reports-page.js?v=20261124-summary-colors"></script>
+      <script src="/js/reports-page.js?v=20261203-inventory-summary-tone"></script>
     `
   },
   "maintenance-queue": {
@@ -4514,7 +4584,7 @@ const serveHtmlPage = (req, res) => {
 
     if (user) {
       const normalizedRole = normalizeRoleName(user.role);
-      const adminPages = new Set(["admin-dashboard", "admin-profile", "admin-computer-labs", "admin-facilities", "admin-faculty-management", "admin-user-management", "admin-technician-accomplishments", "attendance", "maintenance-reports", "equipment-assignment"]);
+      const adminPages = new Set(["admin-dashboard", "admin-profile", "admin-computer-labs", "admin-facilities", "admin-faculty-management", "admin-users", "admin-user-management", "admin-technician-accomplishments", "attendance", "maintenance-reports", "equipment-assignment"]);
       if (page === "student-dashboard" && ["faculty", "instructor"].includes(normalizedRole)) {
         return res.redirect("/faculty-dashboard");
       }
@@ -4567,6 +4637,16 @@ const serveHtmlPage = (req, res) => {
       "__CURRENT_USER_JSON__",
       JSON.stringify(currentUser)
     );
+    if (page === "admin-facilities") {
+      const currentUserName = String(currentUser?.name || "User").replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]);
+      hydratedHtml = hydratedHtml.replaceAll("__CURRENT_USER_NAME__", currentUserName);
+    }
 
     // The student reports view is embedded as a tab inside Report Issue. Mark
     // that server-side so its shell is hidden even when scripts are delayed or
@@ -4617,8 +4697,15 @@ const renderFeaturePage = (config, currentUserName = "Administrator", pageName =
   const hideTopHeaderPages = ["user-management", "reports", "audit-logs"];
   const showTopHeader = !hideTopHeaderPages.includes(pageName);
   const pageContentStyle = hideTopHeaderPages.includes(pageName) ? ' style="padding-top: 0.35rem !important;"' : "";
-  const isFaculty = ["faculty", "instructor"].includes(normalizeRoleName(currentUserRole));
-  const portalClass = isFaculty ? " faculty-portal student-portal" : "";
+  const normalizedUserRole = normalizeRoleName(currentUserRole);
+  const isFaculty = ["faculty", "instructor"].includes(normalizedUserRole);
+  const normalizedTechnicianRole = normalizedUserRole.replace(/[\s_-]+/g, "");
+  const isTechnician = ["technician", "laboratorytechnician", "labtechnician"].includes(normalizedTechnicianRole);
+  const portalClass = isFaculty
+    ? " faculty-portal student-portal"
+    : isTechnician
+      ? " technician-portal technician-page"
+      : "";
   const laboratorySchedulesPageClass = pageName === "laboratory-schedules" ? " laboratory-schedules-page" : "";
   const dashboardHeaderPageClass = ["audit-logs", "reports"].includes(pageName) ? " system-layout-page" : "";
   const reportsPageClass = pageName === "reports" ? " reports-page" : "";
@@ -4627,7 +4714,7 @@ const renderFeaturePage = (config, currentUserName = "Administrator", pageName =
     ? '<link rel="stylesheet" href="/css/system-layout.css?v=9">'
     : "";
   const scheduleStylesheet = pageName === "laboratory-schedules"
-    ? '<link rel="stylesheet" href="/css/laboratory-schedules.css?v=7">'
+    ? '<link rel="stylesheet" href="/css/laboratory-schedules.css?v=15">'
     : "";
   const embeddedScheduleStyles = embeddedSchedule && pageName === "laboratory-schedules"
     ? `<style>
@@ -4637,16 +4724,19 @@ const renderFeaturePage = (config, currentUserName = "Administrator", pageName =
       </style>`
     : "";
   const reportsStylesheet = pageName === "reports"
-    ? '<link rel="stylesheet" href="/css/reports.css?v=39">'
+    ? '<link rel="stylesheet" href="/css/reports.css?v=48">'
     : "";
   const adminMobilePolishStyles = ["laboratory-schedules", "reports"].includes(pageName)
     ? '<link rel="stylesheet" href="/css/admin-mobile-polish.css?v=3">'
     : "";
   const auditLogsStylesheet = pageName === "audit-logs"
-    ? '<link rel="stylesheet" href="/css/audit-logs.css?v=19">'
+    ? '<link rel="stylesheet" href="/css/audit-logs.css?v=21">'
+    : "";
+  const technicianReadableStylesheet = isTechnician
+    ? '<link rel="stylesheet" href="/css/technician-readable.css?v=1">'
     : "";
   const auditLogsScript = pageName === "audit-logs"
-    ? '<script src="/js/audit-logs-page.js?v=20261104-fix1" defer></script>'
+    ? '<script src="/js/audit-logs-page.js?v=20261130-mobile-cards1" defer></script>'
     : "";
   const inlineJson = (value) => JSON.stringify(value).replaceAll("<", "\\u003c");
   const currentUserJson = inlineJson({
@@ -4654,12 +4744,18 @@ const renderFeaturePage = (config, currentUserName = "Administrator", pageName =
     role: currentUserRole,
     campus: currentUserCampus
   });
+  const scheduleCreateButton = pageName === "laboratory-schedules" && isAdminRole(currentUserRole)
+    ? '<button id="addScheduleButton" type="button" class="schedule-manager-button" onclick="window.openScheduleModal && window.openScheduleModal()"><i class="fas fa-plus" aria-hidden="true"></i> Add Schedule</button>'
+    : "";
+  const contentWithScheduleActions = pageName === "laboratory-schedules"
+    ? config.content.replace("<!-- schedule-create-action -->", scheduleCreateButton)
+    : config.content;
   const pageContent = pageName === "audit-logs" && embeddedAppShell
-    ? config.content.replace(
+    ? contentWithScheduleActions.replace(
       /<div class="audit-header-spacer" aria-hidden="true"><\/div>\s*<header class="system-dashboard-heading audit-fixed-header comlab-slim-page-header"[\s\S]*?<\/header>\s*/,
       ""
     )
-    : config.content;
+    : contentWithScheduleActions;
   const facultySidebarScripts = isFaculty
     ? '<script>window.__CURRENT_USER__ = {name: ' + inlineJson(currentUserName) + ', role: "faculty", campus: ' + inlineJson(currentUserCampus || "") + '};</script><script src="/js/student-sidebar-config.js?v=29" defer></script>'
     : "";
@@ -4689,7 +4785,7 @@ const renderFeaturePage = (config, currentUserName = "Administrator", pageName =
   ${scheduleCreationStyles}
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="/css/sidebar.css?v=96">
+  <link rel="stylesheet" href="/css/sidebar.css?v=102">
   ${scheduleStylesheet}
   ${adminMobilePolishStyles}
   <link rel="stylesheet" href="/css/table-readability.css?v=2">
@@ -4699,14 +4795,57 @@ const renderFeaturePage = (config, currentUserName = "Administrator", pageName =
     html body.laboratory-schedules-page.schedule-embedded { background: transparent !important; }
     html body.laboratory-schedules-page.schedule-embedded .main-container { box-sizing: border-box; display: flex; width: 100%; max-width: none; height: 100% !important; min-height: 0 !important; margin: 0; padding: 0; overflow: hidden !important; background: transparent !important; }
     html body.laboratory-schedules-page.schedule-embedded .page-content { box-sizing: border-box; display: flex; width: 100%; height: 100%; min-height: 0 !important; margin: 0; padding: 0 !important; overflow: hidden !important; border-radius: 0; background: transparent !important; box-shadow: none !important; }
+    html body.laboratory-schedules-page.schedule-embedded :is(.main-container, .page-content)::before,
+    html body.laboratory-schedules-page.schedule-embedded .main-container::after {
+      content: none !important;
+      display: none !important;
+    }
+
     html body.laboratory-schedules-page.schedule-embedded :is(#shared-sidebar, .sidebar, .sidebar-overlay, .top-header, .comlab-slim-page-header, .comlab-page-header-spacer) { display: none !important; }
     html body.laboratory-schedules-page.schedule-embedded .schedule-manager-card { width: 100%; min-width: 0; min-height: 0; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+    html.theme-light body.laboratory-schedules-page.schedule-embedded,
+    html.theme-light body.laboratory-schedules-page.schedule-embedded .main-container,
+    html.theme-light body.laboratory-schedules-page.schedule-embedded .page-content,
+    html.theme-light body.laboratory-schedules-page.schedule-embedded .schedule-manager-card {
+      background: #fff !important;
+      background-image: none !important;
+    }
+    html.theme-light body.laboratory-schedules-page.schedule-embedded .schedule-manager-card {
+      border: 0 !important;
+      box-shadow: none !important;
+    }
   </style>
+  <script>
+    (() => {
+      const themeRoot = window.top.document.documentElement;
+      const syncTheme = () => {
+        const isLight = themeRoot.classList.contains('theme-light');
+        const theme = isLight ? 'light' : 'dark';
+        document.documentElement.classList.toggle('theme-light', isLight);
+        document.documentElement.classList.toggle('theme-dark', !isLight);
+        document.documentElement.classList.toggle('dark', !isLight);
+        document.documentElement.setAttribute('data-theme', theme);
+        document.body?.classList.toggle('theme-light', isLight);
+        document.body?.classList.toggle('theme-dark', !isLight);
+        document.body?.setAttribute('data-theme', theme);
+        document.querySelectorAll('.main-container').forEach((container) => {
+          container.classList.toggle('theme-light', isLight);
+          container.classList.toggle('theme-dark', !isLight);
+        });
+      };
+      syncTheme();
+      document.addEventListener('DOMContentLoaded', syncTheme, { once: true });
+      new MutationObserver(syncTheme).observe(themeRoot, {
+        attributes: true,
+        attributeFilter: ['class']
+      });
+    })();
+  </script>
 </head>
 <body class="app-shell laboratory-schedules-page schedule-embedded">
   <script>window.__CURRENT_USER__ = ${currentUserJson};</script>
   <script>window.__CURRENT_USER_NAME__ = ${inlineJson(currentUserName)}; window.__CURRENT_USER_CAMPUS__ = ${inlineJson(currentUserCampus || "")}; window.__CURRENT_USER_ROLE__ = ${inlineJson(normalizeRoleName(currentUserRole))};</script>
-  <div class="main-container"><main class="page-content">${config.content}</main></div>
+  <div class="main-container"><main class="page-content">${pageContent}</main></div>
 </body>
 </html>`;
   }
@@ -4720,12 +4859,13 @@ const renderFeaturePage = (config, currentUserName = "Administrator", pageName =
   ${scheduleCreationStyles}
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="/css/sidebar.css?v=96">
+  <link rel="stylesheet" href="/css/sidebar.css?v=102">
   ${dashboardHeaderStylesheet}
   ${scheduleStylesheet}
   ${reportsStylesheet}
   ${adminMobilePolishStyles}
   <link rel="stylesheet" href="/css/table-readability.css?v=2">
+  ${technicianReadableStylesheet}
   ${auditLogsStylesheet}
   ${auditLogsScript}
   ${embeddedScheduleStyles}
@@ -4762,7 +4902,7 @@ const renderFeaturePage = (config, currentUserName = "Administrator", pageName =
     </main>
   </div>
   ${facultySidebarScripts}
-  ${embeddedSchedule ? "" : '<script src="/js/sidebar-component.js?v=127" defer></script>'}
+  ${embeddedSchedule ? "" : '<script src="/js/sidebar-component.js?v=138" defer></script>'}
 </body>
 </html>`;
 };
@@ -4911,7 +5051,7 @@ const ALLOWED_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'S
 const ALLOWED_SCHEDULE_YEAR_LEVELS = new Set(["1st Year", "2nd Year", "3rd Year", "4th Year"]);
 const ALLOWED_SCHEDULE_SECTIONS = new Set(["F1", "F2", "F3"]);
 
-const ALLOWED_SCHEDULE_MINUTES = Array.from({ length: 21 }, (_, index) => 7 * 60 + 30 + index * 30);
+const ALLOWED_SCHEDULE_MINUTES = Array.from({ length: 22 }, (_, index) => 7 * 60 + 30 + index * 30);
 
 // Parse supported schedule times into minutes after midnight.
 const parseScheduleClockTime = (value) => {
@@ -4965,11 +5105,25 @@ const normalizeScheduleClassSection = (yearLevel, section) => {
   }
   return { yearLevel: normalizedYearLevel, section: normalizedSection };
 };
+const STUDENT_YEAR_LEVELS_BY_ROMAN = new Map([
+  ["I", "1st Year"],
+  ["II", "2nd Year"],
+  ["III", "3rd Year"],
+  ["IV", "4th Year"]
+]);
+const getStudentScheduleCohort = (student) => {
+  const combined = String(student.year_section || "").match(/^(?:BSIT|BSCPE)\s+(I|II|III|IV)\s*-\s*(F[1-3])$/i);
+  const yearLevel = normalizeAttendanceYear(student.year) ||
+    STUDENT_YEAR_LEVELS_BY_ROMAN.get(String(combined?.[1] || "").toUpperCase());
+  const section = normalizeAttendanceSection(student.section || combined?.[2]);
+  if (!ALLOWED_SCHEDULE_YEAR_LEVELS.has(yearLevel) || !ALLOWED_SCHEDULE_SECTIONS.has(section)) return null;
+  return { yearLevel, section };
+};
 const getScheduleCourseSection = (yearLevel, section) =>
   [yearLevel, section ? `Section ${section}` : ""].filter(Boolean).join(" • ");
 
 // Find conflicting schedules
-const findConflictingSchedule = async ({ laboratoryRoom, instructor, instructorUserId = null, dayOfWeek, campus, startTime, endTime, excludeId = null } = {}) => {
+const findConflictingSchedule = async ({ laboratoryRoom, dayOfWeek, campus, startTime, endTime, excludeId = null } = {}) => {
   if (!laboratoryRoom || !dayOfWeek || !campus || !startTime || !endTime) return null;
 
   const checkStart = parseScheduleClockTime(startTime);
@@ -4977,15 +5131,19 @@ const findConflictingSchedule = async ({ laboratoryRoom, instructor, instructorU
   if (checkStart === null || checkEnd === null || checkStart >= checkEnd) return null;
 
   const requestedDay = String(dayOfWeek).trim().toLocaleLowerCase();
-  const schedules = await LaboratorySchedule.findAll({
-    where: sequelize.where(
+  const archivedScheduleIds = await getArchivedEntityIds("laboratory-schedule");
+  const scheduleConditions = [
+    sequelize.where(
       sequelize.fn("LOWER", sequelize.fn("TRIM", sequelize.col("dayOfWeek"))),
       requestedDay
-    )
+    ),
+    ...(archivedScheduleIds.length ? [{ id: { [Op.notIn]: archivedScheduleIds } }] : [])
+  ];
+  const schedules = await LaboratorySchedule.findAll({
+    where: { [Op.and]: scheduleConditions }
   });
   const requestedCampus = normalizeStoredCampus(campus);
   const requestedRoom = normalizeStoredRoom(laboratoryRoom);
-  const requestedInstructor = String(instructor || "").trim().toLocaleLowerCase();
 
   for (const schedule of schedules) {
     if (excludeId !== null && String(schedule.id) === String(excludeId)) continue;
@@ -4993,18 +5151,14 @@ const findConflictingSchedule = async ({ laboratoryRoom, instructor, instructorU
 
     const sameCampus = normalizeStoredCampus(schedule.campus) === requestedCampus;
     const roomConflict = sameCampus && normalizeStoredRoom(schedule.laboratoryRoom) === requestedRoom;
-    const instructorConflict = requestedInstructor && (
-      (instructorUserId && String(schedule.instructorUserId || "") === String(instructorUserId)) ||
-      (!schedule.instructorUserId && String(schedule.instructor || "").trim().toLocaleLowerCase() === requestedInstructor)
-    );
-    if (!roomConflict && !instructorConflict) continue;
+    if (!roomConflict) continue;
 
     const scheduleStart = parseScheduleClockTime(schedule.startTime);
     const scheduleEnd = parseScheduleClockTime(schedule.endTime);
     if (scheduleStart === null || scheduleEnd === null || scheduleStart >= scheduleEnd) continue;
 
     if (timeRangesOverlap(checkStart, checkEnd, scheduleStart, scheduleEnd)) {
-      return { schedule, type: roomConflict ? "laboratory" : "instructor" };
+      return { schedule };
     }
   }
   return null;
@@ -5229,10 +5383,10 @@ router.get("/faculty-management", (req, res) => {
   return serveHtmlPage(req, res);
 });
 router.get("/user-management", (req, res) => {
-  req.params.page = "admin-user-management";
+  req.params.page = "admin-users";
   return serveHtmlPage(req, res);
 });
-router.get("/admin-user-management", serveHtmlPage);
+router.get("/admin-user-management", (_req, res) => res.redirect("/user-management"));
 router.get("/technician-accomplishments", (req, res) => {
   req.params.page = "admin-technician-accomplishments";
   return serveHtmlPage(req, res);
@@ -5347,6 +5501,10 @@ router.post("/login", loginUser);
 router.get("/auth/google", startGoogleLogin);
 router.post("/auth/google/register", startGoogleRegistration);
 router.get("/auth/google/callback", googleOAuthCallback);
+router.get("/auth/facebook", startFacebookLogin);
+router.post("/auth/facebook/register", startFacebookRegistration);
+router.get("/auth/facebook/callback", facebookOAuthCallback);
+router.post("/auth/facebook/sdk-login", facebookSdkLogin);
 router.get("/api/pc-stations/qr/:token/status", enforceStudentPCStationSessionLimit, getPCStationScanAvailability);
 router.post("/api/pc-stations/qr/:token/action", enforceStudentPCStationSessionLimit, submitPCStationAction);
 router.get("/api/pc-stations/my-sessions", enforceStudentPCStationSessionLimit, getMyPCStationSessions);
@@ -5355,6 +5513,8 @@ router.get("/api/help/chats", listRoleHelpChats);
 router.post("/api/help/chats", createRoleHelpChat);
 router.get("/api/help/chats/:chatId/messages", getRoleHelpChatMessages);
 router.post("/api/help/chat", answerRoleHelp);
+router.post("/api/public-report-chat", answerPublicReportChat);
+router.post("/api/public-report-chat/continue", continuePublicReportAfterLogin);
 router.post("/pc-station/uid/:token/action", enforceStudentPCStationSessionLimit, submitPCStationAction);
 router.get("/scan/pc/:token", enforceStudentPCStationSessionLimit, scanPCStationQr);
 router.get("/pc-station/s/:token/status", enforceStudentPCStationSessionLimit, showPCStationScanResult);
@@ -5484,6 +5644,9 @@ router.get("/api/equipment/missing", getMissingEquipment);
 
 router.get("/api/equipment/:id/qr", getEquipmentQr);
 router.get("/api/equipment/qr/:token/resolve", resolveEquipmentQrToken);
+router.get("/api/equipment/serial-check", checkEquipmentSerialAvailability);
+router.post("/api/equipment/serial-recognition", recognizeEquipmentSerial);
+router.get("/api/equipment/next-serial", getNextEquipmentSerial);
 router.post("/api/equipment", createEquipment);
 router.put("/api/equipment/:id", updateEquipment);
 router.put("/api/equipment/:id/status", updateEquipmentStatus);
@@ -5960,6 +6123,7 @@ router.get("/api/borrow-records/qr-student/instructors", async (req, res) => {
   }
 });
 
+router.get("/api/borrow-summary", getBorrowActivitySummary);
 router.get("/api/borrow-records", listBorrowRecords);
 router.post("/api/borrow-records", createBorrowRecord);
 router.post("/api/borrow-records/qr-student", createStudentQrBorrowRecord);
@@ -5983,7 +6147,6 @@ router.get("/api/admin/notifications", listBorrowNotifications);
 router.get("/api/borrow-notifications", listBorrowNotifications);
 router.put("/api/borrow-notifications/:id/read", markBorrowNotificationRead);
 router.get("/api/notifications", listUserNotifications);
-router.put("/api/notifications/read-all", markAllUserNotificationsRead);
 router.put("/api/notifications/clear", clearUserNotifications);
 router.put("/api/notifications/:id/read", markUserNotificationRead);
 router.put("/api/notifications/:id/hide", hideUserNotification);
@@ -6421,7 +6584,9 @@ router.get("/api/laboratory-schedules", async (req, res) => {
   try {
     const userId = req.session?.userId || null;
     if (!userId) return res.status(401).json({ error: "Please log in to view schedules." });
-    const viewer = await User.findByPk(userId, { attributes: ["id", "role", "campus"] });
+    const viewer = await User.findByPk(userId, {
+      attributes: ["id", "role", "campus", "year", "section", "year_section"]
+    });
     if (!viewer) return res.status(401).json({ error: "Your account could not be verified." });
     const userRole = normalizeRoleName(viewer.role);
 
@@ -6430,14 +6595,27 @@ router.get("/api/laboratory-schedules", async (req, res) => {
     
     let where = {};
     const isFaculty = ["faculty", "instructor"].includes(userRole);
+    const isStudent = userRole === "student";
     if (isAdminRole(userRole)) {
       if (!userCampus) return res.status(403).json({ error: "User campus is not assigned." });
     } else if (isFaculty) {
       if (!userCampus) return res.status(403).json({ error: "Your campus must be assigned before viewing schedules." });
+    } else if (isStudent) {
+      if (!userCampus) {
+        return res.status(403).json({ error: "Your student profile must have a campus assigned before viewing schedules. Contact an administrator." });
+      }
+      const cohort = getStudentScheduleCohort(viewer);
+      if (!cohort) {
+        return res.status(403).json({ error: "Your student profile must have a valid year level and section before viewing schedules. Contact an administrator." });
+      }
+      where = {
+        ...cohort,
+        status: { [Op.in]: ["Confirmed", "confirmed", "Active", "active"] }
+      };
     } else if (userRole === 'technician') {
       where.createdBy = userId;
     } else {
-      // Students and others: no schedules returned
+      // Other roles: no schedules returned
       return res.json([]);
     }
 
@@ -6466,8 +6644,21 @@ router.get("/api/laboratory-schedules", async (req, res) => {
     where.id = { [Op.notIn]: await getArchivedEntityIds("laboratory-schedule") };
     const schedules = await LaboratorySchedule.findAll({
       where,
+      ...(isStudent ? {
+        attributes: [
+          "id", "subject", "instructor", "yearLevel", "section", "laboratoryRoom",
+          "campus", "dayOfWeek", "startTime", "endTime", "status"
+        ]
+      } : {}),
       order: [['dayOfWeek', 'ASC'], ['startTime', 'ASC']]
     });
+
+    if (isStudent) {
+      return res.json(schedules.map((schedule) => ({
+        ...schedule.toJSON(),
+        classStatus: getClassScheduleStatus(schedule)
+      })));
+    }
 
     const scheduleIds = schedules.map((schedule) => schedule.id).filter(Boolean);
     
@@ -6742,16 +6933,15 @@ router.post("/api/laboratory-schedules", requireScheduleCreatorRole, handleSched
     const parsedEndTime = parseScheduleClockTime(endTime);
     if (!isAllowedScheduleClockTime(startTime) || !isAllowedScheduleClockTime(endTime) ||
         parsedStartTime === null || parsedEndTime === null || parsedEndTime <= parsedStartTime) {
-      return res.status(400).json({ error: "Choose a time between 7:30 AM and 5:30 PM in 30-minute intervals, and make sure End Time is later than Start Time." });
+      return res.status(400).json({ error: "Choose a time between 7:30 AM and 6:00 PM in 30-minute intervals, and make sure End Time is later than Start Time." });
     }
 
     // Check for schedule conflicts before creating (authoritative server-side check)
-    const conflictResult = await findConflictingSchedule({ laboratoryRoom: canonicalRoom, instructor, instructorUserId, dayOfWeek, campus: canonicalCampus, startTime, endTime });
+    const conflictResult = await findConflictingSchedule({ laboratoryRoom: canonicalRoom, dayOfWeek, campus: canonicalCampus, startTime, endTime });
     if (conflictResult) {
       const conflict = conflictResult.schedule;
-      const conflictMessage = conflictResult.type === "laboratory"
-        ? `Schedule conflict: ${canonicalRoom.startsWith("Laboratory 2") ? "COMLAB 2" : "COMLAB 1"} is already occupied during this time.`
-        : "Schedule conflict: This instructor already has a schedule during this time.";
+      const conflictDayAndTime = `${conflict.dayOfWeek}, ${conflict.startTime}–${conflict.endTime}`;
+      const conflictMessage = `Schedule conflict: ${canonicalRoom.startsWith("Laboratory 2") ? "COMLAB 2" : "COMLAB 1"} is already occupied on ${conflictDayAndTime}.`;
       return res.status(409).json({
         error: "Schedule Conflict",
         message: conflictMessage,
@@ -7004,7 +7194,7 @@ router.put("/api/laboratory-schedules/:id", requireScheduleUpdateAccess, upload.
     const parsedEndTime = parseScheduleClockTime(endTime);
     if (!isAllowedScheduleClockTime(startTime) || !isAllowedScheduleClockTime(endTime) ||
         parsedStartTime === null || parsedEndTime === null || parsedEndTime <= parsedStartTime) {
-      return res.status(400).json({ error: "Choose a time between 7:30 AM and 5:30 PM in 30-minute intervals, and make sure End Time is later than Start Time." });
+      return res.status(400).json({ error: "Choose a time between 7:30 AM and 6:00 PM in 30-minute intervals, and make sure End Time is later than Start Time." });
     }
 
     const transaction = await sequelize.transaction();
@@ -7033,13 +7223,12 @@ router.put("/api/laboratory-schedules/:id", requireScheduleUpdateAccess, upload.
       });
 
       // Run conflict detection for edits (exclude current schedule id)
-      const editConflictResult = await findConflictingSchedule({ laboratoryRoom: canonicalRoom, instructor, instructorUserId, dayOfWeek, campus: canonicalCampus, startTime, endTime, excludeId: schedule.id });
+      const editConflictResult = await findConflictingSchedule({ laboratoryRoom: canonicalRoom, dayOfWeek, campus: canonicalCampus, startTime, endTime, excludeId: schedule.id });
       if (editConflictResult) {
         await transaction.rollback();
         const editConflict = editConflictResult.schedule;
-        const conflictMessage = editConflictResult.type === "laboratory"
-          ? `Schedule conflict: ${canonicalRoom.startsWith("Laboratory 2") ? "COMLAB 2" : "COMLAB 1"} is already occupied during this time.`
-          : "Schedule conflict: This instructor already has a schedule during this time.";
+        const conflictDayAndTime = `${editConflict.dayOfWeek}, ${editConflict.startTime}–${editConflict.endTime}`;
+        const conflictMessage = `Schedule conflict: ${canonicalRoom.startsWith("Laboratory 2") ? "COMLAB 2" : "COMLAB 1"} is already occupied on ${conflictDayAndTime}.`;
         return res.status(409).json({
           error: "Schedule Conflict",
           message: conflictMessage,
@@ -7551,7 +7740,6 @@ const CENTRAL_ADMIN_ROLES = new Set(["superadmin", "centraladmin", "systemadmin"
 const isCentralAccountAdmin = (role) => CENTRAL_ADMIN_ROLES.has(
   normalizeRoleName(role).replace(/[\s_-]+/g, "")
 );
-const STAFF_ACCOUNT_CAMPUSES = new Set(["Bongabong", "Victoria", "Calapan"]);
 
 router.post("/api/staff-accounts", async (req, res) => {
   try {
@@ -7563,13 +7751,13 @@ router.post("/api/staff-accounts", async (req, res) => {
       attributes: ["id", "name", "email", "role", "campus"]
     });
     if (!admin || !isAdminRole(admin.role)) {
-      return res.status(403).json({ error: "Only administrators can create staff accounts." });
+      return res.status(403).json({ error: "Only administrators can create accounts." });
     }
 
     const isCentralAdmin = isCentralAccountAdmin(admin.role);
     const role = normalizeRoleName(req.body?.role);
-    if (!["technician", "admin"].includes(role)) {
-      return res.status(400).json({ error: "Select Technician or Administrator." });
+    if (!["student", "faculty", "technician", "admin"].includes(role)) {
+      return res.status(400).json({ error: "Select Student, Faculty, Technician, or Administrator." });
     }
     if (role === "admin" && !isCentralAdmin) {
       return res.status(403).json({ error: "Only a central administrator can create Administrator accounts." });
@@ -7588,17 +7776,46 @@ router.post("/api/staff-accounts", async (req, res) => {
       return res.status(400).json({ error: "Set a temporary password with 8 to 128 characters." });
     }
 
-    let campus;
-    if (isCentralAdmin) {
-      campus = normalizeCampus(req.body?.campus);
-      if (!campus || !STAFF_ACCOUNT_CAMPUSES.has(campus)) {
-        return res.status(400).json({ error: "Select a valid campus for this account." });
+    const studentNumber = String(req.body?.student_number || "").trim();
+    const program = String(req.body?.program || "").trim().toUpperCase();
+    const year = String(req.body?.year || "").trim();
+    const section = String(req.body?.section || "").trim().toUpperCase();
+    const college = String(req.body?.college || "").trim().toUpperCase();
+    const adminCampus = normalizeCampus(String(admin.campus || "").replace(/\s*Campus\s*$/i, ""));
+    const requestedCampus = normalizeCampus(String(req.body?.campus || "").replace(/\s*Campus\s*$/i, ""));
+    let campus = null;
+
+    if (role === "student") {
+      if (!studentNumber || studentNumber.length > 255) {
+        return res.status(400).json({ error: "Enter the Student ID (up to 255 characters)." });
       }
-    } else {
-      campus = normalizeCampus(admin.campus) ||
-        normalizeCampus(String(admin.campus || "").replace(/\s*Campus\s*$/i, ""));
-      if (!campus || !STAFF_ACCOUNT_CAMPUSES.has(campus)) {
-        return res.status(403).json({ error: "Your administrator account must have a valid assigned campus." });
+      if (!new Set(["BSIT", "BSCPE"]).has(program)) {
+        return res.status(400).json({ error: "Select BSIT or BSCPE as the Student program." });
+      }
+      if (!ALLOWED_SCHEDULE_YEAR_LEVELS.has(year) || !ALLOWED_SCHEDULE_SECTIONS.has(section)) {
+        return res.status(400).json({ error: "Select a valid year level and section from F1 to F3." });
+      }
+      const duplicateStudentNumber = await User.findOne({
+        where: { student_number: studentNumber },
+        attributes: ["id"]
+      });
+      if (duplicateStudentNumber) {
+        return res.status(409).json({ error: "That Student ID is already registered." });
+      }
+    }
+
+    if (role === "faculty" && !FACULTY_COLLEGES.has(college)) {
+      return res.status(400).json({ error: "Select a valid college or institute." });
+    }
+
+    if (role === "student" || role === "faculty") {
+      campus = isCentralAdmin ? requestedCampus : adminCampus;
+      if (!campus) {
+        return res.status(isCentralAdmin ? 400 : 403).json({
+          error: isCentralAdmin
+            ? "Select a valid campus for this account."
+            : "Your administrator account must have an assigned campus to create Student or Faculty accounts."
+        });
       }
     }
 
@@ -7612,25 +7829,42 @@ router.post("/api/staff-accounts", async (req, res) => {
       email,
       password: await bcryptjs.hash(password, 10),
       role,
+      student_number: role === "student" ? studentNumber : null,
+      college: role === "faculty" ? college : null,
+      program: role === "student" ? program : null,
+      year: role === "student" ? year : null,
+      section: role === "student" ? section : null,
       campus,
       email_verified: true,
       last_login_at: null
     });
+    const roleLabel = role === "admin" ? "Administrator" : role.charAt(0).toUpperCase() + role.slice(1);
     await logAuditEntry(req, {
-      action: "Staff Account Created",
+      action: `${roleLabel} Account Created`,
       module: "User Management",
       resourceId: account.id,
-      description: `Created a ${role === "admin" ? "Administrator" : "Technician"} account for ${account.name} at ${campus}.`
+      description: `Created a ${roleLabel} account for ${account.name}${campus ? ` at ${campus} Campus` : "; campus assignment is pending"}.`
     });
 
     return res.status(201).json({
       success: true,
-      message: `${role === "admin" ? "Administrator" : "Technician"} account created successfully.`,
-      account: { id: account.id, name: account.name, email: account.email, role: account.role, campus: account.campus }
+      message: `${roleLabel} account created successfully.`,
+      account: {
+        id: account.id,
+        name: account.name,
+        email: account.email,
+        role: account.role,
+        student_number: account.student_number,
+        college: account.college,
+        program: account.program,
+        year: account.year,
+        section: account.section,
+        campus: account.campus
+      }
     });
   } catch (error) {
-    console.error("Failed to create staff account.", error);
-    return res.status(500).json({ error: "Failed to create the staff account." });
+    console.error("Failed to create user account.", error);
+    return res.status(500).json({ error: "Failed to create the account." });
   }
 });
 
@@ -7777,14 +8011,286 @@ router.get("/api/users", async (req, res) => {
 
     const users = await User.findAll({
       where,
-      attributes: ["id", "name", "email", "role", "student_number", "campus", "createdAt", "updatedAt", "last_login_at"],
+      attributes: [
+        "id", "name", "email", "role", "student_number", "card_no", "year_section",
+        "college", "program", "year", "section", "campus", "photo", "email_verified",
+        "createdAt", "updatedAt", "last_login_at"
+      ],
       order: [["name", "ASC"]]
     });
+    const rosterMemberships = users.length
+      ? await StudentRosterMembership.findAll({
+        where: { userId: { [Op.in]: users.map((user) => user.id) } },
+        attributes: ["userId", "rosterKey", "rosterLabel"],
+        raw: true
+      })
+      : [];
+    const rostersByUserId = new Map();
+    rosterMemberships.forEach((membership) => {
+      const userId = Number(membership.userId);
+      const memberships = rostersByUserId.get(userId) || [];
+      memberships.push({
+        rosterKey: membership.rosterKey,
+        rosterLabel: membership.rosterLabel
+      });
+      rostersByUserId.set(userId, memberships);
+    });
     console.log('[API Users] Returning', users.length, 'users');
-    res.json(users);
+    res.json(users.map((user) => ({
+      ...user.toJSON(),
+      rosterMemberships: rostersByUserId.get(Number(user.id)) || []
+    })));
   } catch (err) {
     console.error('[API Users] Error:', err.message);
     res.status(500).json({ error: "Failed to load users." });
+  }
+});
+
+const USER_EXPORT_FIELDS = {
+  name: "Full name",
+  email: "Email",
+  role: "Role",
+  student_number: "Student ID",
+  year_section: "Student year / section",
+  college: "College",
+  program: "Program",
+  email_verified: "Email status",
+  createdAt: "Created date",
+  last_login_at: "Last login"
+};
+const USER_EDITABLE_FIELD_LABELS = {
+  student_number: "Student ID",
+  card_no: "Card number",
+  year_section: "Student year / section",
+  college: "College",
+  program: "Program",
+  year: "Year level",
+  section: "Section"
+};
+const USER_EDITABLE_FIELDS = [
+  "student_number", "card_no", "year_section", "college", "program", "year", "section"
+];
+
+router.put("/api/users/:id", async (req, res) => {
+  try {
+    if (!req.session?.userId) {
+      return res.status(401).json({ error: "Please log in to edit user accounts." });
+    }
+
+    const authContext = await getUserAuthContext(req);
+    if (!isAdminRole(authContext.role)) {
+      return res.status(403).json({ error: "Only administrators can edit user accounts." });
+    }
+
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id < 1) {
+      return res.status(400).json({ error: "Select a valid user account." });
+    }
+
+    const admin = await User.findByPk(req.session.userId, {
+      attributes: ["id", "role"]
+    });
+    if (!admin || !isAdminRole(admin.role)) {
+      return res.status(403).json({ error: "Only administrators can edit user accounts." });
+    }
+    const user = await User.findByPk(id);
+    if (!user) return res.status(404).json({ error: "User account not found." });
+
+    const isCentralAdmin = isCentralAccountAdmin(admin?.role);
+    const userIsAdmin = isAdminRole(user.role);
+    if (userIsAdmin && !isCentralAdmin && Number(user.id) !== Number(admin?.id)) {
+      return res.status(403).json({ error: "Only a Central Admin can edit another administrator account." });
+    }
+
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const allowedFields = new Set(["name", "email", "role", ...USER_EDITABLE_FIELDS, "campus"]);
+    if (Object.keys(body).some((field) => !allowedFields.has(field))) {
+      return res.status(400).json({ error: "The update contains unsupported account fields." });
+    }
+    if (Object.hasOwn(body, "role") && !isCentralAdmin) {
+      return res.status(403).json({ error: "Only a Central Admin can change account roles." });
+    }
+    if (Object.hasOwn(body, "campus") && !isCentralAdmin) {
+      return res.status(403).json({ error: "Only a Central Admin can change an account's campus." });
+    }
+
+    const name = String(body.name ?? "").trim().replace(/\s+/g, " ");
+    const email = String(body.email ?? "").trim().toLowerCase();
+    if (!name || name.length > 120) {
+      return res.status(400).json({ error: "Enter a full name of up to 120 characters." });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 190) {
+      return res.status(400).json({ error: "Enter a valid email address." });
+    }
+
+    const duplicateEmail = await User.findOne({
+      where: { email, id: { [Op.ne]: id } },
+      attributes: ["id"]
+    });
+    if (duplicateEmail) {
+      return res.status(409).json({ error: "Another account already uses this email address." });
+    }
+
+    const changes = { name, email };
+    if (Object.hasOwn(body, "role")) {
+      const requestedRole = normalizeRoleName(body.role).replace(/[\s_-]+/g, "");
+      const allowedRoles = new Set(["student", "faculty", "instructor", "technician", "admin", "administrator"]);
+      if (!allowedRoles.has(requestedRole)) {
+        return res.status(400).json({ error: "Select a supported account role." });
+      }
+      const currentRole = normalizeRoleName(user.role).replace(/[\s_-]+/g, "");
+      if (Number(user.id) === Number(admin.id) && requestedRole !== currentRole) {
+        return res.status(400).json({ error: "You cannot change your own account role." });
+      }
+      changes.role = requestedRole === "administrator" ? "admin" : requestedRole;
+    }
+    for (const field of USER_EDITABLE_FIELDS) {
+      if (!Object.hasOwn(body, field)) continue;
+      const value = body[field] == null ? "" : String(body[field]).trim();
+      if (value.length > 255) {
+        return res.status(400).json({ error: `${USER_EDITABLE_FIELD_LABELS[field]} must be 255 characters or fewer.` });
+      }
+      changes[field] = value || null;
+    }
+    if (isCentralAdmin && Object.hasOwn(body, "campus")) {
+      const campus = String(body.campus ?? "").trim();
+      if (campus.length > 255) return res.status(400).json({ error: "Campus must be 255 characters or fewer." });
+      changes.campus = campus || null;
+    }
+
+    const previousName = user.name;
+    const changedEmail = email.toLowerCase() !== String(user.email || "").toLowerCase();
+    const verificationToken = changedEmail ? randomBytes(32).toString("hex") : null;
+    if (changedEmail) {
+      changes.email_verified = false;
+      changes.verification_token = verificationToken;
+      changes.verification_expires_at = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      changes.otp_code = null;
+      changes.otp_expires_at = null;
+      changes.otp_purpose = null;
+    }
+    await user.update(changes);
+    await logAuditEntry(req, {
+      action: "User Account Updated",
+      module: "User Management",
+      resourceId: user.id,
+      description: `Updated account details for ${previousName}.`,
+      details: { fields: Object.keys(changes), emailChanged: changedEmail }
+    });
+    return res.json({
+      success: true,
+      message: "User account updated successfully.",
+      verificationPath: verificationToken ? `/verify-email/${verificationToken}` : null,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        student_number: user.student_number,
+        card_no: user.card_no,
+        year_section: user.year_section,
+        college: user.college,
+        program: user.program,
+        year: user.year,
+        section: user.section,
+        campus: user.campus,
+        email_verified: user.email_verified,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+        last_login_at: user.last_login_at
+      }
+    });
+  } catch (error) {
+    if (error?.name === "SequelizeUniqueConstraintError") {
+      return res.status(409).json({ error: "The email, Student ID, or card number is already in use." });
+    }
+    console.error("Failed to update user account.", error);
+    return res.status(500).json({ error: "Failed to update the user account." });
+  }
+});
+
+router.post("/api/users/export", async (req, res) => {
+  try {
+    if (!req.session?.userId) {
+      return res.status(401).json({ error: "Please log in to export user accounts." });
+    }
+
+    const authContext = await getUserAuthContext(req);
+    if (!isAdminRole(authContext.role)) {
+      return res.status(403).json({ error: "Only administrators can export user accounts." });
+    }
+
+    const format = String(req.body?.format || "").trim().toLowerCase();
+    if (!["xlsx", "docx"].includes(format)) {
+      return res.status(400).json({ error: "Select Excel or Word for this export request." });
+    }
+    const userIds = Array.isArray(req.body?.userIds)
+      ? [...new Set(req.body.userIds.map(Number))]
+      : [];
+    if (!userIds.length || userIds.length > 5000 ||
+        userIds.some((id) => !Number.isSafeInteger(id) || id < 1)) {
+      return res.status(400).json({ error: "Select between 1 and 5,000 valid user accounts." });
+    }
+    const fields = Array.isArray(req.body?.fields)
+      ? [...new Set(req.body.fields.map((field) => String(field)))]
+      : [];
+    if (!fields.length || fields.some((field) => !Object.hasOwn(USER_EXPORT_FIELDS, field))) {
+      return res.status(400).json({ error: "Select one or more valid user information fields." });
+    }
+
+    const queryFields = [...new Set([...fields, "year_section", "year", "section"])];
+    const users = await User.findAll({
+      where: { id: { [Op.in]: userIds } },
+      attributes: ["id", ...queryFields],
+      order: [["name", "ASC"]],
+      raw: true
+    });
+    if (!users.length) return res.status(404).json({ error: "No selected user accounts were found." });
+
+    const sortedUsers = sortUsersByYearSection(users);
+    const generatedAt = new Date();
+    const dateStamp = generatedAt.toISOString().slice(0, 10);
+    const labels = fields.map((field) => USER_EXPORT_FIELDS[field]);
+
+    if (format === "xlsx") {
+      const workbook = XLSX.utils.book_new();
+      const usedSheetNames = new Set();
+      const exportGroups = groupUsersByYearSection(sortedUsers);
+      exportGroups.forEach((group) => {
+        const baseName = group.label
+          .replace(/[\\/?*[\]:]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 31) || "No Year or Section";
+        let sheetName = baseName;
+        let suffix = 2;
+        while (usedSheetNames.has(sheetName)) {
+          sheetName = `${baseName.slice(0, 27)} (${suffix++})`;
+        }
+        usedSheetNames.add(sheetName);
+        const groupValues = group.accounts.map((user) => fields.map((field) => formatUserDirectoryValue(user, field)));
+        const worksheet = XLSX.utils.aoa_to_sheet([labels, ...groupValues]);
+        worksheet["!cols"] = labels.map((label) => ({ wch: Math.min(Math.max(label.length + 4, 16), 32) }));
+        XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
+      });
+      const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
+      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      res.setHeader("Content-Disposition", `attachment; filename="comlab-users-${dateStamp}.xlsx"`);
+      return res.send(buffer);
+    }
+
+    const buffer = await createUserDirectoryDocx({
+      users: sortedUsers,
+      fields,
+      labels,
+      generatedAt
+    });
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+    res.setHeader("Content-Disposition", `attachment; filename="comlab-users-${dateStamp}.docx"`);
+    return res.send(buffer);
+  } catch (error) {
+    console.error("Failed to export user accounts.", error);
+    return res.status(500).json({ error: "Failed to create the requested user export." });
   }
 });
 
@@ -7969,7 +8475,7 @@ const getEquipmentInventoryReportRows = async ({ campus = "", laboratory = "", s
   }
 
   if (normalizedSearch) {
-    whereClauses.push("(equipmentId LIKE :search OR name LIKE :search OR laboratoryRoom LIKE :search OR campus LIKE :search OR category LIKE :search)");
+    whereClauses.push("(equipmentId LIKE :search OR assetNumber LIKE :search OR serialNumber LIKE :search OR name LIKE :search OR manufacturer LIKE :search OR model LIKE :search OR laboratoryRoom LIKE :search OR location LIKE :search OR campus LIKE :search OR category LIKE :search)");
     replacements.search = `%${normalizedSearch}%`;
   }
 
@@ -7978,7 +8484,8 @@ const getEquipmentInventoryReportRows = async ({ campus = "", laboratory = "", s
 
   const whereSql = whereClauses.length ? `WHERE ${whereClauses.join(" AND ")}` : "";
   const query = `
-    SELECT id, equipmentId, assetNumber, name, category, campus, laboratoryRoom, status, quantity, dateAdded, qrCode, qrImage, qrGeneratedAt
+    SELECT id, equipmentId, assetNumber, name, category, campus, laboratoryRoom, status, quantity, dateAdded,
+           serialNumber, manufacturer, model, \`condition\`, location
     FROM equipment
     ${whereSql}
     ORDER BY dateAdded DESC, id DESC
@@ -8023,8 +8530,13 @@ const getEquipmentInventoryReportRows = async ({ campus = "", laboratory = "", s
     if (normalizedSearch) {
       where[Op.and] = [...(where[Op.and] || []), { [Op.or]: [
         { equipmentId: { [Op.like]: `%${normalizedSearch}%` } },
+        { assetNumber: { [Op.like]: `%${normalizedSearch}%` } },
+        { serialNumber: { [Op.like]: `%${normalizedSearch}%` } },
         { name: { [Op.like]: `%${normalizedSearch}%` } },
+        { manufacturer: { [Op.like]: `%${normalizedSearch}%` } },
+        { model: { [Op.like]: `%${normalizedSearch}%` } },
         { laboratoryRoom: { [Op.like]: `%${normalizedSearch}%` } },
+        { location: { [Op.like]: `%${normalizedSearch}%` } },
         { campus: { [Op.like]: `%${normalizedSearch}%` } },
         { category: { [Op.like]: `%${normalizedSearch}%` } }
       ] }];
@@ -8361,7 +8873,7 @@ router.get("/api/reports-summary", async (req, res) => {
     const campusFilter = selectedCampus ? { campus: { [Op.in]: campusVariants } } : {};
 
     const equipmentRows = await Equipment.findAll({
-      attributes: ["status"],
+      attributes: ["status", "category"],
       where: campusFilter,
       raw: true
     });
@@ -8372,6 +8884,11 @@ router.get("/api/reports-summary", async (req, res) => {
       if (status === "lost") counts.lost += 1;
       return counts;
     }, { serviceable: 0, unserviceable: 0, lost: 0 });
+    const categoryCounts = equipmentRows.reduce((counts, row) => {
+      const category = String(row.category || "").trim() || "Uncategorized";
+      counts[category] = (counts[category] || 0) + 1;
+      return counts;
+    }, {});
 
     const equipmentTotal = equipmentRows.length;
     const serviceableCount = statusCounts.serviceable;
@@ -8387,6 +8904,7 @@ router.get("/api/reports-summary", async (req, res) => {
       serviceableCount,
       unserviceableCount,
       lostCount,
+      categoryCounts,
       totalUsers,
       equipmentSummary: `${serviceableCount} serviceable / ${unserviceableCount} unserviceable / ${lostCount} lost`,
       userSummary: `${totalUsers} registered users`,

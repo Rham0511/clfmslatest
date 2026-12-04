@@ -10,15 +10,19 @@ import { Op } from "sequelize";
 import { User } from "../models/userModel.js";
 import { isEntityArchived } from "../models/archiveRecords.js";
 
-export const normalizeRoleName = (role) => String(role || "").trim().toLowerCase();
+export const normalizeRoleName = (role) => String(role || "")
+  .trim()
+  .toLowerCase()
+  .replace(/[\s_-]+/g, "");
 
 export const isAdminRole = (role) => {
   const normalizedRole = normalizeRoleName(role);
-  return normalizedRole === "admin" || normalizedRole === "administrator";
+  return ["admin", "administrator", "superadmin", "centraladmin", "systemadmin"].includes(normalizedRole);
 };
 
 export const isTechnicianRole = (role) => {
-  return normalizeRoleName(role) === "technician";
+  const normalizedRole = normalizeRoleName(role);
+  return ["technician", "laboratorytechnician", "labtechnician"].includes(normalizedRole);
 };
 
 /**

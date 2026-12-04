@@ -6,7 +6,7 @@
   <title>Faculty Equipment Borrowed | ComLab</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <link rel="stylesheet" href="/css/sidebar.css?v=91" />
+  <link rel="stylesheet" href="/css/sidebar.css?v=102" />
   <style>
     :root {
       color-scheme: dark;
@@ -87,7 +87,7 @@
 
     .panel-card {
       position: relative;
-      border: 1px solid rgba(74, 222, 128, 0.18);
+      border: 1px solid rgba(74, 222, 128, 0.12);
       background:
         radial-gradient(420px 220px at 100% 0%, rgba(34, 197, 94, 0.07), transparent 72%),
         linear-gradient(155deg, rgba(15, 36, 27, 0.98), rgba(10, 29, 21, 0.98));
@@ -440,12 +440,13 @@
     .borrow-tab-switcher {
       display: flex;
       width: 100%;
-      gap: .5rem;
-      margin: 1rem 0;
-      padding: .35rem;
-      border: 1px solid rgba(74, 222, 128, .16);
-      border-radius: 1rem;
-      background: rgba(3, 18, 12, .72);
+      gap: .65rem;
+      margin: .75rem 0 1rem;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      scroll-margin-top: 5rem;
     }
 
     .borrow-tab-button {
@@ -489,41 +490,55 @@
       padding: .9rem 1rem;
     }
 
-    .borrow-request-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: .4rem;
+    .borrow-request-filter {
+      display: grid;
+      grid-template-columns: auto minmax(0, 22rem);
+      align-items: center;
+      gap: .65rem;
       margin: .65rem 0;
     }
 
-    .borrow-request-tabs[hidden] {
+    .borrow-request-filter[hidden] {
       display: none;
     }
 
-    .borrow-request-tab {
-      min-height: 2rem;
-      padding: .35rem .65rem;
-      border: 1px solid rgba(74, 222, 128, .16);
-      border-radius: 999px;
-      background: rgba(2, 13, 9, .58);
+    .borrow-request-filter-label {
       color: #9fbbaa;
       font-size: .75rem;
+      font-weight: 700;
+    }
+
+    .borrow-request-select {
+      width: 100%;
+      min-height: 2.5rem;
+      padding: .45rem .75rem;
+      border: 1px solid rgba(74, 222, 128, .24);
+      border-radius: .7rem;
+      background: #071711;
+      color: #d1fae5;
+      font-size: .82rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .borrow-request-tab[aria-selected="true"] {
-      border-color: rgba(52, 211, 153, .4);
-      background: rgba(16, 185, 129, .14);
-      color: #d1fae5;
+    .borrow-request-select:focus-visible {
+      outline: 2px solid #34d399;
+      outline-offset: 2px;
+    }
+
+    .borrow-request-select option {
+      background: #071711;
+      color: #ecfdf5;
     }
 
     .borrow-request-scroll {
-      width: 100%;
+      box-sizing: border-box;
+      width: calc(100% - .5rem);
       min-width: 0;
-      overflow-x: hidden;
-      border: 1px solid rgba(74, 222, 128, .12);
-      border-radius: .8rem;
+      max-height: min(65vh, 720px);
+      margin-inline: .25rem;
+      overflow: auto;
+      overscroll-behavior: contain;
     }
 
     .borrow-request-table {
@@ -531,16 +546,15 @@
       min-width: 0;
       table-layout: fixed;
       border-collapse: separate;
-      border-spacing: 0;
+      border-spacing: 0 .35rem;
       text-align: left;
     }
 
     .borrow-request-table th {
       position: sticky;
       top: 0;
-      z-index: 1;
-      padding: .7rem .75rem;
-      border-bottom: 1px solid rgba(74, 222, 128, .16);
+      z-index: 2;
+      padding: .8rem .75rem;
       background: #0b261b;
       color: #fff;
       font-size: .875rem;
@@ -552,8 +566,7 @@
     }
 
     .borrow-request-table td {
-      padding: .7rem .75rem;
-      border-bottom: 1px solid rgba(74, 222, 128, .08);
+      padding: .8rem .75rem;
       color: #f0fdf4;
       font-size: .875rem;
       font-weight: 500;
@@ -562,37 +575,104 @@
       overflow-wrap: anywhere;
     }
 
+    .borrow-request-table tbody tr td {
+      background: rgba(7, 21, 15, .55);
+      transition: background-color .16s ease;
+    }
+
+    .borrow-request-table tbody tr:nth-child(even) td {
+      background: rgba(15, 36, 27, .7);
+    }
+
+    .borrow-request-table tbody tr:hover td {
+      background: rgba(52, 211, 153, .08);
+    }
+
     .borrow-request-table.my-request-table th:nth-child(1),
     .borrow-request-table.my-request-table td:nth-child(1) { width: 20%; }
     .borrow-request-table.my-request-table th:nth-child(2),
-    .borrow-request-table.my-request-table td:nth-child(2) { width: 13%; }
+    .borrow-request-table.my-request-table td:nth-child(2) { width: 16%; }
     .borrow-request-table.my-request-table th:nth-child(3),
-    .borrow-request-table.my-request-table td:nth-child(3) { width: 13%; }
+    .borrow-request-table.my-request-table td:nth-child(3) { width: 16%; }
     .borrow-request-table.my-request-table th:nth-child(4),
-    .borrow-request-table.my-request-table td:nth-child(4) { width: 13%; }
+    .borrow-request-table.my-request-table td:nth-child(4) { width: 16%; }
     .borrow-request-table.my-request-table th:nth-child(5),
-    .borrow-request-table.my-request-table td:nth-child(5) { width: 15%; }
+    .borrow-request-table.my-request-table td:nth-child(5) { width: 16%; }
     .borrow-request-table.my-request-table th:nth-child(6),
-    .borrow-request-table.my-request-table td:nth-child(6) { width: 14%; }
-    .borrow-request-table.my-request-table th:nth-child(7),
-    .borrow-request-table.my-request-table td:nth-child(7) { width: 12%; }
+    .borrow-request-table.my-request-table td:nth-child(6) { width: 16%; }
     .borrow-request-table.student-request-table th:nth-child(1),
-    .borrow-request-table.student-request-table td:nth-child(1) { width: 16%; }
+    .borrow-request-table.student-request-table td:nth-child(1) { width: 18%; }
     .borrow-request-table.student-request-table th:nth-child(2),
-    .borrow-request-table.student-request-table td:nth-child(2) { width: 20%; }
+    .borrow-request-table.student-request-table td:nth-child(2) { width: 18%; }
     .borrow-request-table.student-request-table th:nth-child(3),
-    .borrow-request-table.student-request-table td:nth-child(3) { width: 14%; }
+    .borrow-request-table.student-request-table td:nth-child(3) { width: 16%; }
     .borrow-request-table.student-request-table th:nth-child(4),
-    .borrow-request-table.student-request-table td:nth-child(4) { width: 14%; }
+    .borrow-request-table.student-request-table td:nth-child(4) { width: 16%; }
     .borrow-request-table.student-request-table th:nth-child(5),
     .borrow-request-table.student-request-table td:nth-child(5) { width: 16%; }
     .borrow-request-table.student-request-table th:nth-child(6),
-    .borrow-request-table.student-request-table td:nth-child(6) { width: 10%; }
-    .borrow-request-table.student-request-table th:nth-child(7),
-    .borrow-request-table.student-request-table td:nth-child(7) { width: 10%; }
+    .borrow-request-table.student-request-table td:nth-child(6) { width: 16%; }
 
-    .borrow-request-table tbody tr:hover {
-      background: rgba(52, 211, 153, .045);
+    .borrow-request-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      margin: .35rem .25rem 0;
+      padding: .65rem .25rem 0;
+    }
+
+    .borrow-request-count {
+      margin: 0;
+      color: #9fbbaa;
+      font-size: .75rem;
+    }
+
+    .borrow-request-pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: .3rem;
+    }
+
+    .borrow-request-page-button {
+      min-width: 2.2rem;
+      min-height: 2.2rem;
+      padding: .4rem .6rem;
+      border: 1px solid rgba(74, 222, 128, .18);
+      border-radius: .6rem;
+      background: rgba(7, 21, 15, .55);
+      color: #d7eee0;
+      font-size: .78rem;
+      font-weight: 700;
+      transition: background .16s ease, border-color .16s ease, color .16s ease;
+    }
+
+    .borrow-request-page-button:not(:disabled):hover,
+    .borrow-request-page-button[aria-current="page"] {
+      border-color: #34d399;
+      background: #176b3e;
+      color: #fff;
+    }
+
+    .borrow-request-page-button:disabled {
+      cursor: not-allowed;
+      opacity: .42;
+    }
+
+    .borrow-request-page-button[aria-current="page"] {
+      opacity: 1;
+    }
+
+    .borrow-request-page-ellipsis {
+      padding-inline: .15rem;
+      color: #9fbbaa;
+      font-size: .8rem;
+    }
+
+    html body.app-shell.faculty-borrow-equipment-page.system-layout-page .faculty-borrow-requests .borrow-request-table :is(th, td) {
+      border: 0 !important;
     }
 
     .borrow-request-name {
@@ -642,6 +722,19 @@
       color: #fecaca;
     }
 
+    .borrow-request-actions .borrow-request-view-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .35rem;
+      min-height: 2rem;
+      padding: .35rem .55rem;
+      border-color: rgba(74, 222, 128, .35);
+      background: rgba(16, 185, 129, .12);
+      color: #b7f7d0;
+      white-space: nowrap;
+    }
+
     .borrow-request-action-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -689,6 +782,133 @@
     #rejectBorrowRequestDialog::backdrop {
       background: rgba(0, 0, 0, .72);
       backdrop-filter: blur(4px);
+    }
+
+    .borrow-request-details-dialog {
+      width: min(52rem, calc(100% - 2rem));
+      max-width: 52rem;
+      max-height: min(86vh, 52rem);
+      padding: 0;
+      overflow: auto;
+      border: 1px solid rgba(74, 222, 128, .22);
+      border-radius: 1rem;
+      background: #071711;
+      color: #ecfdf5;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .5);
+    }
+
+    .borrow-request-details-dialog::backdrop {
+      background: rgba(0, 0, 0, .72);
+      backdrop-filter: blur(4px);
+    }
+
+    .borrow-request-details-header,
+    .borrow-request-details-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+    }
+
+    .borrow-request-details-header {
+      border-bottom: 1px solid rgba(74, 222, 128, .14);
+    }
+
+    .borrow-request-details-header h2 {
+      margin: 0;
+      color: #f0fdf4;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .borrow-request-details-header p {
+      margin: .25rem 0 0;
+      color: #9fbbaa;
+      font-size: .82rem;
+    }
+
+    .borrow-request-details-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.4rem;
+      min-height: 2.4rem;
+      border: 1px solid rgba(74, 222, 128, .2);
+      border-radius: .65rem;
+      background: rgba(16, 185, 129, .1);
+      color: #d1fae5;
+      cursor: pointer;
+    }
+
+    .borrow-request-details-content {
+      padding: 1rem 1.25rem;
+    }
+
+    .borrow-request-details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .7rem;
+      margin: 0;
+    }
+
+    .borrow-request-detail {
+      min-width: 0;
+      padding: .8rem;
+      border: 1px solid rgba(74, 222, 128, .12);
+      border-radius: .75rem;
+      background: rgba(15, 36, 27, .7);
+    }
+
+    .borrow-request-detail-wide {
+      grid-column: 1 / -1;
+    }
+
+    .borrow-request-detail dt {
+      margin-bottom: .25rem;
+      color: #9fbbaa;
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .borrow-request-detail dd {
+      margin: 0;
+      color: #ecfdf5;
+      font-size: .88rem;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .borrow-request-details-footer {
+      justify-content: flex-end;
+      border-top: 1px solid rgba(74, 222, 128, .14);
+    }
+
+    .borrow-request-details-footer .borrow-request-details-close {
+      min-width: 5rem;
+      padding-inline: .8rem;
+      font-size: .82rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .borrow-request-details-dialog {
+        width: calc(100% - 1rem);
+        max-height: 90vh;
+      }
+
+      .borrow-request-details-header,
+      .borrow-request-details-content,
+      .borrow-request-details-footer {
+        padding-inline: .85rem;
+      }
+
+      .borrow-request-details-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
 
     #rejectBorrowReason {
@@ -1024,9 +1244,10 @@
 
     .borrow-qr-selection-card {
       padding: 1rem;
-      border: 1px solid rgba(74, 222, 128, .22);
-      border-radius: 1rem;
+      border: 0;
+      border-radius: 1.15rem;
       background: linear-gradient(135deg, rgba(4, 106, 56, .12), rgba(7, 21, 15, .82));
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .1);
     }
 
     .borrow-qr-selection-heading {
@@ -1049,6 +1270,7 @@
 
     .borrow-scan-feedback { min-height: 1.3rem; margin: .6rem 0 0; color: #bbf7d0; font-size: .82rem; }
     .borrow-scan-feedback[data-state="error"] { color: #fecaca; }
+    .borrow-scan-feedback:empty { display: none; }
 
     .borrow-scanned-equipment-list { display: grid; gap: .65rem; }
     .borrow-scanned-equipment-item {
@@ -1057,7 +1279,7 @@
       justify-content: space-between;
       gap: .8rem;
       padding: .8rem;
-      border: 1px solid rgba(74, 222, 128, .2);
+      border: 1px solid rgba(74, 222, 128, .12);
       border-radius: .85rem;
       background: rgba(6, 20, 13, .72);
     }
@@ -1302,51 +1524,62 @@
       .borrow-tab-switcher { gap: .3rem; }
       .borrow-tab-button { min-height: 2.6rem; padding: .55rem .45rem; font-size: .78rem; }
       .borrow-tab-button i { display: none; }
-      .borrow-request-table,
-      .borrow-request-table tbody { display: block; width: 100%; }
-      .borrow-request-table thead { display: none; }
-      .borrow-request-table tbody tr {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: .65rem .8rem;
-        padding: .85rem;
-        border-bottom: 1px solid rgba(74, 222, 128, .14);
+      .borrow-request-footer {
+        align-items: flex-start;
+        flex-direction: column;
       }
-      .borrow-request-table tbody tr:last-child { border-bottom: 0; }
-      .borrow-request-table tbody td {
-        display: block;
-        min-width: 0;
-        padding: 0;
-        border: 0;
-        overflow-wrap: anywhere;
-        font-size: .82rem;
+
+      .borrow-request-pagination {
+        justify-content: center;
+        width: 100%;
       }
-      .borrow-request-table tbody td::before {
-        display: block;
-        margin-bottom: .15rem;
-        color: #86c9a5;
-        content: attr(data-label);
-        font-size: .65rem;
-        font-weight: 800;
-        letter-spacing: .06em;
-        text-transform: uppercase;
+
+      .borrow-request-filter {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .3rem;
       }
-      .borrow-request-table tbody td:first-child,
-      .borrow-request-table tbody td:nth-child(2),
-      .borrow-request-table tbody td:nth-child(5),
-      .borrow-request-table tbody td:nth-child(6),
-      .borrow-request-table tbody td:last-child { grid-column: 1 / -1; }
-      .borrow-request-table tbody td:nth-child(3),
-      .borrow-request-table tbody td:nth-child(4) { grid-column: span 1; }
-      .borrow-request-table tbody td::before {
-        display: block;
-        margin-bottom: .15rem;
-        color: #86c9a5;
-        content: attr(data-label);
-        font-size: .65rem;
-        font-weight: 800;
-        letter-spacing: .06em;
-        text-transform: uppercase;
+
+    }
+
+    @media (max-width: 768px) {
+      body.faculty-borrow-equipment-page .borrow-request-scroll {
+        width: calc(100% - .5rem);
+        max-width: 100%;
+        margin-inline: .25rem;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      body.faculty-borrow-equipment-page .borrow-request-table {
+        display: table !important;
+        width: 100% !important;
+        min-width: 900px !important;
+        table-layout: auto !important;
+      }
+
+      body.faculty-borrow-equipment-page .borrow-request-table thead {
+        display: table-header-group !important;
+      }
+
+      body.faculty-borrow-equipment-page .borrow-request-table tbody {
+        display: table-row-group !important;
+      }
+
+      body.faculty-borrow-equipment-page .borrow-request-table tbody tr {
+        display: table-row !important;
+      }
+
+      body.faculty-borrow-equipment-page .borrow-request-table :is(th, td) {
+        display: table-cell !important;
+        min-width: 120px;
+        padding: .65rem .75rem !important;
+        overflow-wrap: normal !important;
+        word-break: normal !important;
+        white-space: normal;
+      }
+
+      body.faculty-borrow-equipment-page .borrow-request-table tbody td::before {
+        display: none !important;
       }
     }
 
@@ -1419,14 +1652,6 @@
       font-weight: 500;
     }
 
-    body.faculty-borrower-page .borrow-request-tab {
-      min-height: 2.5rem;
-      padding: 0.5rem 0.875rem;
-      color: #d1fae5;
-      font-size: 0.875rem;
-      font-weight: 600;
-    }
-
     body.faculty-borrower-page .borrow-request-table th {
       padding: 0.65rem 0.75rem;
       color: #f0fdf4;
@@ -1489,31 +1714,14 @@
         line-height: 1.5 !important;
       }
 
-      body.faculty-borrower-page .borrow-request-tabs {
-        gap: .5rem;
-      }
-
-      body.faculty-borrower-page .borrow-request-tab {
-        min-height: 2.65rem;
-        padding: .55rem .75rem;
-        color: #d7eee0 !important;
-        font-size: .9rem !important;
-      }
-
-      body.faculty-borrower-page .borrow-request-tab[aria-selected="true"] {
-        border-color: #34d399;
-        background: #145c3b;
-        color: #ffffff !important;
-      }
-
       body.faculty-borrower-page .borrow-request-scroll {
         width: 100%;
         max-width: 100%;
-        overflow-x: auto !important;
-        overflow-y: hidden;
+        margin-inline: 0;
+        overflow: auto !important;
         -webkit-overflow-scrolling: touch;
-        border-color: rgba(110, 231, 183, .28);
-        background: #081810;
+        border: 0;
+        background: transparent;
       }
 
       body.faculty-borrower-page .borrow-request-table {
@@ -1580,6 +1788,156 @@
 
       body.faculty-borrower-page .borrow-request-empty { color: #c3ded0 !important; }
     }
+
+    html body.faculty-borrow-equipment-page > .page-shell.theme-light .borrow-tab-switcher {
+      gap: .65rem;
+      margin-block: .75rem 1rem;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+
+    html body.faculty-borrow-equipment-page > .page-shell.theme-light .borrow-tab-button {
+      min-height: 3rem;
+      border: 1px solid #dce8df !important;
+      border-radius: .9rem;
+      background: #ffffff !important;
+      color: #385344 !important;
+      box-shadow: 0 3px 12px rgba(31, 75, 48, .08) !important;
+    }
+
+    html body.faculty-borrow-equipment-page > .page-shell.theme-light .borrow-tab-button[aria-selected="true"] {
+      border-color: #176b3e !important;
+      background: #176b3e !important;
+      color: #ffffff !important;
+      box-shadow: 0 6px 16px rgba(23, 107, 62, .2) !important;
+    }
+
+    html body.faculty-borrow-equipment-page > .page-shell.theme-light .borrow-qr-selection-card {
+      border: 0;
+      background: linear-gradient(135deg, #f8fcf9, #eff7f1);
+      box-shadow: 0 8px 24px rgba(31, 75, 48, .08);
+    }
+
+    html body.faculty-borrow-equipment-page > .page-shell.theme-light .borrow-qr-selection-heading {
+      color: #214a32;
+    }
+
+    html body.faculty-borrow-equipment-page > .page-shell.theme-light .borrow-qr-selection-heading i {
+      color: #24834e;
+    }
+
+    html body.faculty-borrow-equipment-page > .page-shell.theme-light .borrow-qr-selection-copy {
+      color: #66756a;
+    }
+
+    html body.faculty-borrow-equipment-page > .page-shell.theme-light .borrow-scanned-equipment-item {
+      border-color: #e2ece4;
+      background: #fbfdfb;
+      box-shadow: 0 3px 12px rgba(31, 75, 48, .05);
+    }
+
+    html body.faculty-borrow-equipment-page > .page-shell.theme-light .borrow-scanned-equipment-copy,
+    html body.faculty-borrow-equipment-page > .page-shell.theme-light .borrow-scanned-equipment-empty {
+      color: #66756a;
+    }
+
+    html body.faculty-borrow-equipment-page > .page-shell.theme-light .borrow-scanned-equipment-copy strong {
+      color: #26352b;
+    }
+
+    html.theme-light body.app-shell.faculty-borrow-equipment-page.system-layout-page .borrow-request-filter-label {
+      color: #66756a;
+    }
+
+    html.theme-light body.app-shell.faculty-borrow-equipment-page.system-layout-page .borrow-request-select {
+      border-color: #d6e4da;
+      background: #ffffff !important;
+      color: #26352b !important;
+    }
+
+    html.theme-light body.app-shell.faculty-borrow-equipment-page.system-layout-page .borrow-request-select option {
+      background: #ffffff;
+      color: #26352b;
+    }
+
+    html.theme-light body.app-shell.faculty-borrow-equipment-page.system-layout-page .faculty-borrow-requests .borrow-request-table th {
+      background: #edf5ef !important;
+      color: #244b33 !important;
+    }
+
+    html.theme-light body.app-shell.faculty-borrow-equipment-page.system-layout-page .faculty-borrow-requests .borrow-request-table tbody td {
+      background: #ffffff !important;
+      color: #26352b !important;
+    }
+
+    html.theme-light body.app-shell.faculty-borrow-equipment-page.system-layout-page .faculty-borrow-requests .borrow-request-table tbody tr:nth-child(even) td {
+      background: #f5faf6 !important;
+    }
+
+    html.theme-light body.app-shell.faculty-borrow-equipment-page.system-layout-page .faculty-borrow-requests .borrow-request-table tbody tr:hover td {
+      background: #eaf5ed !important;
+    }
+
+    html.theme-light body.app-shell.faculty-borrow-equipment-page.system-layout-page .borrow-request-count {
+      color: #66756a;
+    }
+
+    html.theme-light body.app-shell.faculty-borrow-equipment-page.system-layout-page .borrow-request-page-button {
+      border-color: #d6e4da;
+      background: #ffffff;
+      color: #365341;
+    }
+
+    html.theme-light body.app-shell.faculty-borrow-equipment-page.system-layout-page .borrow-request-page-button[aria-current="page"] {
+      border-color: #176b3e !important;
+      background: #176b3e !important;
+      color: #ffffff !important;
+    }
+
+    html.theme-light body.app-shell.faculty-borrow-equipment-page.system-layout-page .borrow-request-view-button {
+      border-color: #bfd5c5;
+      background: #edf6ef;
+      color: #176b3e;
+    }
+
+    html.theme-light .borrow-request-details-dialog {
+      border-color: #d3e4d7;
+      background: #ffffff;
+      color: #26352b;
+    }
+
+    html.theme-light .borrow-request-details-header {
+      border-color: #e2ece4;
+    }
+
+    html.theme-light .borrow-request-details-header h2 {
+      color: #203629;
+    }
+
+    html.theme-light .borrow-request-details-header p,
+    html.theme-light .borrow-request-detail dt {
+      color: #66756a;
+    }
+
+    html.theme-light .borrow-request-details-close {
+      border-color: #d3e4d7;
+      background: #edf6ef;
+      color: #176b3e;
+    }
+
+    html.theme-light .borrow-request-detail {
+      border-color: #e2ece4;
+      background: #f5faf6;
+    }
+
+    html.theme-light .borrow-request-detail dd {
+      color: #26352b;
+    }
+
+    html.theme-light .borrow-request-details-footer {
+      border-color: #e2ece4;
+    }
   </style>
   <link rel="stylesheet" href="/css/faculty-portal.css?v=7" />
 <link rel="stylesheet" href="/css/system-layout.css?v=8">
@@ -1591,7 +1949,9 @@
     const resetBorrowPageStart = () => {
       if (window.location.hash === '#borrow-requests') {
         document.getElementById('borrowRequestsTab')?.click();
-        document.getElementById('borrow-requests')?.scrollIntoView();
+        requestAnimationFrame(() => {
+          document.querySelector('.borrow-tab-switcher')?.scrollIntoView({ block: 'start' });
+        });
         return;
       }
       if (window.location.hash) {
@@ -1652,18 +2012,12 @@
             </section>
 
             <section class="borrow-form-field full" aria-labelledby="scannedEquipmentHeading">
-              <h2 id="scannedEquipmentHeading" class="borrow-qr-selection-heading">Scanned Equipment</h2>
+              <h2 id="scannedEquipmentHeading" class="borrow-qr-selection-heading"><i class="fas fa-boxes-stacked" aria-hidden="true"></i> Scanned Equipment</h2>
               <p id="scannedEquipmentCount" class="text-xs text-emerald-100/70" aria-live="polite">No equipment scanned yet.</p>
               <div id="scannedEquipmentList" class="borrow-scanned-equipment-list" role="list" aria-label="Scanned equipment">
                 <p class="borrow-scanned-equipment-empty" role="status">Scan an equipment QR code to add it to your request.</p>
               </div>
             </section>
-
-            <div class="borrow-form-field full">
-              <p class="rounded-xl border border-emerald-400/15 bg-emerald-400/5 p-3 text-sm text-emerald-100/80">
-                Borrow date and time are recorded automatically when you submit. Mark each item as returned when you bring it back.
-              </p>
-            </div>
 
             <div class="borrow-form-field full">
               <label for="borrowPurpose">Purpose / Reason</label>
@@ -1684,15 +2038,14 @@
         <div class="panel-body">
         <div class="section-title" id="borrowRequestsHeading"><i class="fas fa-list-check" aria-hidden="true"></i> Borrow Requests</div>
         <p class="mt-1 text-xs text-emerald-100/60">Track your requests and review student requests for equipment assigned to you.</p>
-        <div id="facultyBorrowRequestTabs" class="borrow-request-tabs" hidden role="tablist" aria-label="Borrow request lists">
-          <button type="button" class="borrow-request-tab" data-borrow-tab="mine" role="tab" aria-selected="true">
-            My Requests <span data-borrow-tab-count="mine">0</span>
-          </button>
-          <button type="button" class="borrow-request-tab" data-borrow-tab="students" role="tab" aria-selected="false">
-            Student Requests <span data-borrow-tab-count="students">0</span>
-          </button>
+        <div id="facultyBorrowRequestFilter" class="borrow-request-filter" hidden>
+          <label class="borrow-request-filter-label" for="facultyBorrowRequestSelect">Request list</label>
+          <select id="facultyBorrowRequestSelect" class="borrow-request-select" aria-label="Select borrow request list">
+            <option value="mine" data-borrow-request-count="mine">My Requests (0)</option>
+            <option value="students" data-borrow-request-count="students">Student Requests (0)</option>
+          </select>
         </div>
-        <div id="borrowRequestsState" class="borrow-request-scroll" aria-live="polite">
+        <div id="borrowRequestsState" class="borrow-request-state" aria-live="polite">
           <div class="borrow-request-empty" role="status">Loading borrow requests...</div>
         </div>
         </div>
@@ -1715,6 +2068,24 @@
         <button type="submit" class="rounded-lg border border-rose-400/30 bg-rose-400/10 px-4 py-2 text-sm font-bold text-rose-200 hover:bg-rose-400/20">Reject request</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog id="borrowRequestDetailsDialog" class="borrow-request-details-dialog" aria-labelledby="borrowRequestDetailsTitle">
+    <div class="borrow-request-details-shell">
+      <header class="borrow-request-details-header">
+        <div>
+          <h2 id="borrowRequestDetailsTitle">Borrow Request Details</h2>
+          <p id="borrowRequestDetailsSubtitle">Complete request and accountability details</p>
+        </div>
+        <button type="button" class="borrow-request-details-close" id="closeBorrowRequestDetails" aria-label="Close borrow request details">
+          <i class="fas fa-xmark" aria-hidden="true"></i>
+        </button>
+      </header>
+      <div id="borrowRequestDetailsContent" class="borrow-request-details-content"></div>
+      <footer class="borrow-request-details-footer">
+        <button type="button" class="borrow-request-details-close" id="closeBorrowRequestDetailsFooter">Close</button>
+      </footer>
+    </div>
   </dialog>
 
   <main id="qrBorrowFocused" hidden>
@@ -1826,21 +2197,27 @@
       badge.append(icon, label);
     }
 
+    function hasCurrentAccountability(item) {
+      return Boolean(item.accountableFacultyUserId || item.accountableFacultyName);
+    }
+
     function isEquipmentSelectable(item) {
       const status = String(item.status || 'Serviceable').toLowerCase();
       const isChair = /\bchairs?\b/i.test(`${item.category || ''} ${item.name || ''}`);
+      const facultyCanBorrow = !isFacultyBorrower ||
+        !hasCurrentAccountability(item) ||
+        item.isAssignedToCurrentFaculty === true;
       if (isChair) {
         return item.nonBorrowable !== true &&
           status === 'serviceable' &&
           Number(item.chairPoolAvailableCount || 0) > 0 &&
-          Boolean(item.accountableFacultyUserId || item.accountableFacultyName) &&
-          (!isFacultyBorrower || item.isAssignedToCurrentFaculty === true);
+          facultyCanBorrow;
       }
       return item.nonBorrowable !== true &&
         !['lost', 'missing', 'unserviceable', 'borrowed', 'in use', 'maintenance', 'under maintenance', 'for repair', 'for disposal'].includes(status) &&
         !item.hasActiveBorrowRecord &&
         Number(item.quantity ?? item.availableQuantity ?? 0) > 0 &&
-        Boolean(item.accountableFacultyUserId || item.accountableFacultyName);
+        facultyCanBorrow;
     }
 
     function activateQrBorrowFocus() {
@@ -1883,6 +2260,7 @@
                 <span>Asset code: ${escapeBorrowText(id)}</span>
                 ${item.serialNumber ? `<span>Serial: ${escapeBorrowText(item.serialNumber)}</span>` : ''}
                 <span>Room/Lab: ${escapeBorrowText(item.laboratoryRoom || item.campus || 'Location not specified')}</span>
+                ${!hasCurrentAccountability(item) && !isQrBorrowFlow ? '<span class="text-amber-200">No active Faculty assignment · administrator approval required.</span>' : ''}
                 ${isChair ? `<label class="mt-2 block text-xs font-semibold text-emerald-100/80">Available: ${availableChairs} serviceable chairs
                   <input class="mt-1 w-24 rounded-lg border border-emerald-700/60 bg-slate-950/60 px-2 py-1.5 text-sm text-white" type="number" min="1" max="${availableChairs}" step="1" value="${Number(state.selectedQuantities.has(id) ? state.selectedQuantities.get(id) : 1)}" required data-chair-quantity="${escapeBorrowText(id)}" aria-label="Chair quantity">
                 </label>` : ''}
@@ -1910,11 +2288,10 @@
           Number(item.chairPoolAvailableCount || 0) < 1) {
         return 'No serviceable chairs are currently available in this lab/set.';
       }
-      if (!item.accountableFacultyUserId && !item.accountableFacultyName) {
-        return 'This equipment has no accountable faculty assignment and cannot be requested.';
-      }
       if (isFacultyBorrower && item.isAssignedToCurrentFaculty !== true) {
-        return 'This equipment is not currently assigned to your Faculty account.';
+        if (hasCurrentAccountability(item)) {
+          return 'This equipment is currently assigned to another Faculty account.';
+        }
       }
       if (item.hasActiveBorrowRecord) {
         return item.activeBorrowStatus
@@ -1965,7 +2342,7 @@
         )) {
           throw new Error('You have already scanned a chair from this lab/set. Adjust its quantity in the scanned equipment list.');
         }
-        if (!isEquipmentSelectable(item) || (isFacultyBorrower && item.isAssignedToCurrentFaculty !== true)) {
+        if (!isEquipmentSelectable(item)) {
           throw new Error(getUnavailableScanMessage(item));
         }
         state.selectedEquipmentIds.add(id);
@@ -2168,12 +2545,10 @@
           ? (isQrBorrowFlow ? 'Available to borrow' : 'Available to request')
           : item.nonBorrowable
             ? 'Cannot borrow — this equipment type is restricted'
-          : !item.accountableFacultyUserId && !item.accountableFacultyName
-            ? 'Cannot borrow — no accountable faculty assigned'
           : item.hasActiveBorrowRecord
             ? 'Currently reserved or borrowed'
-          : isFacultyBorrower && !item.accountableFacultyName
-            ? 'No accountable Faculty assigned'
+            : isFacultyBorrower && hasCurrentAccountability(item) && item.isAssignedToCurrentFaculty !== true
+              ? 'Assigned to another Faculty account'
             : String(item.status || 'Unavailable');
         const lastBorrower = item.lastBorrower;
         const qrItemInformation = `
@@ -2360,11 +2735,11 @@
       }
     });
   </script>
-  <script src="/js/faculty-borrow-requests.js?v=1" defer></script>
+  <script src="/js/faculty-borrow-requests.js?v=5" defer></script>
 
   <script src="/js/qr-equipment-report.js?v=1" defer></script>
   <script src="/js/student-sidebar-config.js?v=30" defer></script>
-  <script src="/js/sidebar-component.js?v=127" defer></script>
+  <script src="/js/sidebar-component.js?v=138" defer></script>
   <script src="/js/borrow-turnover.js?v=1" defer></script>
   <script src="/js/borrow-equipment-qr.js?v=6" defer></script>
 </body>

@@ -25,7 +25,8 @@ async function requireAdminPage(req, res, next) {
     const user = await User.findByPk(req.session.userId, {
       attributes: ["name", "email", "role", "campus", "photo"]
     });
-    if (!user || !adminRoles.has(String(user.role || "").trim().toLowerCase().replace(/[_-]+/g, ""))) {
+    const role = String(user?.role || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
+    if (!user || !adminRoles.has(role)) {
       return res.status(403).send("Forbidden: administrator access required.");
     }
     req.archivePageUser = user;
@@ -67,7 +68,7 @@ router.post("/api/archived-records/:archiveId/restore", restoreArchivedRecord);
 router.post("/api/archive/:archiveId/restore", restoreArchivedRecord);
 router.post("/api/archive/computer-lab/:id", archiveRecord);
 router.post(
-  "/api/archive/:entityType(equipment|equipment-category|pc-set|laboratory-schedule|computer-lab|maintenance-report|technician-report|borrow-record|borrow-request|faculty-account)/:entityId",
+  "/api/archive/:entityType(equipment|equipment-category|pc-set|laboratory-schedule|computer-lab|maintenance-report|technician-report|borrow-record|borrow-request|faculty-account|equipment-audit-log)/:entityId",
   archiveRecord
 );
 

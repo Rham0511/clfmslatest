@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Technician Accomplishments | ComLab</title>
-  <link rel="stylesheet" href="/css/sidebar.css?v=91"><link rel="stylesheet" href="/css/system-layout.css?v=9">
+  <link rel="stylesheet" href="/css/sidebar.css?v=102"><link rel="stylesheet" href="/css/system-layout.css?v=9">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     body.app-shell {
@@ -69,9 +69,10 @@
     .panel input:focus, .panel select:focus, .panel textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 1px; }
     .panel select option { background: var(--panel); color: var(--text); }
     .count { margin-top: .2rem; color: var(--muted); font-size: .75rem; font-weight: 600; }
-    .reports { display: grid; gap: .625rem; }
-    .report { min-width: 0; padding: .75rem 1rem !important; border: 1px solid var(--line); border-radius: .75rem; background: color-mix(in srgb, var(--surface) 90%, var(--panel)); transition: border-color .16s, box-shadow .16s; }
+    .reports { display: grid; gap: .5rem; }
+    .report { min-width: 0; padding: .65rem .9rem !important; border: 1px solid var(--line); border-radius: .75rem; background: color-mix(in srgb, var(--surface) 90%, var(--panel)); transition: border-color .16s, box-shadow .16s, background .16s; }
     .report:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: 0 6px 16px rgba(0, 0, 0, .08); }
+    .report:has(.details[open]) { border-color: color-mix(in srgb, var(--accent) 48%, var(--line)); box-shadow: 0 5px 16px rgba(0, 0, 0, .12); }
     .report-row { display: grid; grid-template-columns: minmax(170px, .78fr) minmax(220px, 1.35fr) auto; align-items: center; gap: .4rem 1rem; }
     .name { overflow: hidden; color: var(--text); font-size: 1rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
     .sub { margin-top: .16rem; color: var(--muted); font-size: .75rem; font-weight: 500; line-height: 1.45; }
@@ -85,18 +86,19 @@
     .badge.draft { border-color: var(--line); background: var(--surface); color: var(--muted); }
     .badge.report-type { border-color: var(--line); background: var(--surface); color: var(--muted); text-transform: none; }
     html:not(.theme-light) .badge.reviewed { color: #fcd34d; }
-    .details { margin-top: .5rem; padding-top: .4rem; border-top: 1px solid var(--line); }
-    .details summary { display: flex; width: max-content; max-width: 100%; align-items: center; gap: .42rem; cursor: pointer; color: var(--accent); font-size: .75rem; font-weight: 600; list-style: none; }
+    .details { margin-top: .4rem; padding-top: .35rem; border-top: 1px solid var(--line); }
+    .details summary { display: flex; width: max-content; max-width: 100%; min-height: 1.8rem; align-items: center; gap: .42rem; padding: .25rem .5rem; border-radius: .45rem; background: color-mix(in srgb, var(--accent) 8%, transparent); cursor: pointer; color: var(--accent); font-size: .74rem; font-weight: 700; list-style: none; transition: background .15s, color .15s; }
+    .details summary:hover { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--text); }
     .details summary::-webkit-details-marker { display: none; }
     .details summary i { font-size: .65rem; transition: transform .16s; }
     .details[open] summary i { transform: rotate(90deg); }
     .details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
-    .detail-body { padding: .75rem; }
-    .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .625rem; }
-    .detail-field { min-width: 0; padding: .75rem; border: 1px solid var(--line); border-radius: .62rem; background: color-mix(in srgb, var(--surface) 74%, var(--panel)); }
+    .detail-body { padding: .65rem .2rem .15rem; }
+    .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+    .detail-field { min-width: 0; padding: .62rem .7rem; border: 1px solid var(--line); border-radius: .58rem; background: color-mix(in srgb, var(--surface) 74%, var(--panel)); }
     .detail-field.full-width { grid-column: 1 / -1; }
-    .detail-label { display: block; margin: 0 0 .22rem; color: var(--muted); font-size: .75rem; font-weight: 600; letter-spacing: .08em; line-height: 1.35; text-transform: uppercase; }
-    .detail-value { margin: 0; color: var(--text); font-size: .875rem; font-weight: 500; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .detail-label { display: block; margin: 0 0 .2rem; color: var(--muted); font-size: .68rem; font-weight: 750; letter-spacing: .075em; line-height: 1.35; text-transform: uppercase; }
+    .detail-value { margin: 0; color: var(--text); font-size: .82rem; font-weight: 550; line-height: 1.42; white-space: pre-wrap; overflow-wrap: anywhere; }
     .recommendation { margin: .5rem 0 0; }
     .detail-stats { margin-top: .45rem; font-size: .75rem; }
     .empty[hidden] { display: none; }
@@ -143,13 +145,13 @@
       .count, .filter-field { font-size: .875rem; }
       .panel input, .panel select, .panel textarea { font-size: .9375rem; }
       .sub, .preview, .details summary, .badge, .time-details span { font-size: .875rem; }
-      .report { padding: .875rem 1.25rem !important; }
+      .report { padding: .75rem 1rem !important; }
       .name { font-size: 1.125rem; }
-      .detail-value { font-size: .9375rem; }
-      .detail-body { padding: 1rem; }
-      .detail-grid { gap: .75rem; }
-      .detail-field { padding: 1rem; }
-      .detail-stats { font-size: .875rem; }
+      .detail-value { font-size: .875rem; }
+      .detail-body { padding: .7rem .2rem .15rem; }
+      .detail-grid { gap: .55rem; }
+      .detail-field { padding: .7rem .75rem; }
+      .detail-stats { font-size: .8rem; }
     }
     @media (max-width: 520px) { .page-controls { justify-content: flex-start; } .toolbar { align-items: flex-start; } .page-controls .btn { font-size: .68rem; } .report-row { grid-template-columns: minmax(0, 1fr); } .preview, .report-badges { grid-column: 1; } .preview { grid-row: 2; } .report-badges { grid-row: 3; justify-content: flex-start; } .detail-grid { grid-template-columns: minmax(0, 1fr); } .detail-field.full-width { grid-column: auto; } }
     @media (max-width: 1023px) {
@@ -198,7 +200,7 @@
     }
     @media (prefers-reduced-motion: reduce) { .report, .btn { transition-duration: .01ms; } }
   </style>
-  <link rel="stylesheet" href="/css/admin-mobile-polish.css?v=5">
+  <link rel="stylesheet" href="/css/admin-mobile-polish.css?v=6">
 </head>
 <body class="app-shell admin-shell system-layout-page technician-accomplishments-page">
   <script>window.__CURRENT_USER__ = __CURRENT_USER_JSON__;</script>
@@ -345,7 +347,7 @@
             : esc(preview);
           const detailMarkup = detailFields.map(([key, label]) => {
             if (!hasValue(details[key])) return '';
-            const spanClass = key === 'workPerformed' ? ' full-width' : '';
+            const spanClass = ['workPerformed', 'outcomeVerification'].includes(key) ? ' full-width' : '';
             return `<div class="detail-field${spanClass}"><span class="detail-label">${esc(label)}</span><p class="detail-value">${esc(details[key])}</p></div>`;
           }).join('');
           const timeMarkup = timeFields.filter(([key]) => hasValue(details[key])).map(([key, label]) => `<span><strong>${esc(label)}:</strong> ${esc(formatTime(details[key]))}</span>`).join('');
@@ -403,6 +405,6 @@
       load();
     })();
   </script>
-  <script src="/js/sidebar-component.js?v=127" defer></script>
+  <script src="/js/sidebar-component.js?v=138" defer></script>
 </body>
 </html>

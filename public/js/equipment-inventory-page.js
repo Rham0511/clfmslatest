@@ -1,31 +1,78 @@
 
+        const equipmentDropdownOrigins = new WeakMap();
+
+        function closeEquipmentDropdown(dropdown) {
+            dropdown.classList.remove('show');
+            const origin = equipmentDropdownOrigins.get(dropdown);
+            if (origin?.parent?.isConnected) {
+                const nextSibling = origin.nextSibling?.parentNode === origin.parent ? origin.nextSibling : null;
+                origin.parent.insertBefore(dropdown, nextSibling);
+                equipmentDropdownOrigins.delete(dropdown);
+            }
+            dropdown.removeAttribute('style');
+        }
+
         // Dropdown toggle function
         function toggleDropdown(event, equipmentId) {
             event.stopPropagation();
             const button = event.currentTarget;
             const dropdown = document.getElementById(`dropdown-${equipmentId}`);
-            const allDropdowns = document.querySelectorAll('.dropdown-menu');
-            
+            const allDropdowns = document.querySelectorAll('.equipment-action-menu');
+
             // Close all other dropdowns
             allDropdowns.forEach(dd => {
                 if (dd.id !== `dropdown-${equipmentId}`) {
-                    dd.classList.remove('show');
+                    closeEquipmentDropdown(dd);
                 }
             });
-            
-            // Toggle current dropdown
-            dropdown.classList.toggle('show');
+
+            if (!dropdown) return;
+            if (dropdown.classList.contains('show')) {
+                closeEquipmentDropdown(dropdown);
+                return;
+            }
+
+            equipmentDropdownOrigins.set(dropdown, {
+                parent: dropdown.parentNode,
+                nextSibling: dropdown.nextSibling
+            });
+            document.body.appendChild(dropdown);
+            dropdown.classList.add('show');
+            dropdown.style.position = 'fixed';
+            dropdown.style.left = '0px';
+            dropdown.style.top = '0px';
+            dropdown.style.right = 'auto';
+            dropdown.style.bottom = 'auto';
+
+            const buttonRect = button.getBoundingClientRect();
+            const menuRect = dropdown.getBoundingClientRect();
+            const edge = 8;
+            const gap = 8;
+            const canOpenAbove = buttonRect.top - menuRect.height - gap >= edge;
+            const shouldOpenAbove = !canOpenAbove && buttonRect.bottom + menuRect.height + gap > window.innerHeight - edge;
+            const top = shouldOpenAbove
+                ? Math.max(edge, buttonRect.top - menuRect.height - gap)
+                : Math.min(buttonRect.bottom + gap, window.innerHeight - menuRect.height - edge);
+            const left = Math.max(edge, Math.min(buttonRect.right - menuRect.width, window.innerWidth - menuRect.width - edge));
+            dropdown.style.top = `${top}px`;
+            dropdown.style.left = `${left}px`;
         }
 
         // Close dropdown when clicking outside
         document.addEventListener('click', function(event) {
-            if (!event.target.closest('.action-dropdown')) {
-                const allDropdowns = document.querySelectorAll('.dropdown-menu');
+            if (!event.target.closest('.action-dropdown, .equipment-action-menu')) {
+                const allDropdowns = document.querySelectorAll('.equipment-action-menu.show');
                 allDropdowns.forEach(dd => {
-                    dd.classList.remove('show');
+                    closeEquipmentDropdown(dd);
                 });
             }
         });
+
+        window.addEventListener('scroll', () => {
+            document.querySelectorAll('.equipment-action-menu.show').forEach((dropdown) => {
+                closeEquipmentDropdown(dropdown);
+            });
+        }, true);
 
         let equipmentToDelete = null;
         let equipmentData = [];
@@ -33,6 +80,11 @@
         let equipmentCategories = [];
         let equipmentInventoryCategoryNames = [];
         let addInventorySets = [];
+        let addInventoryFacultyLoaded = false;
+        let addSerialSuggestionRequest = 0;
+        let serialLabelScanRequestId = 0;
+        let activeSerialCameraScan = null;
+        let isSubmittingAddInventory = false;
         let equipmentCampusSummary = {};
         let equipmentFilterSummary = null;
         let inventoryAssignmentFilter = '';
@@ -638,7 +690,7 @@
             const datalist = document.getElementById('equipmentTypeList');
             if (datalist) datalist.innerHTML = '';
             const componentSelect = document.getElementById('addEquipmentName');
-            if (componentSelect) componentSelect.replaceChildren(new Option('Select component type', ''));
+            if (componentSelect) componentSelect.replaceChildren(new Option('Select equipment type', ''));
             const categoryFilter = document.getElementById('equipmentCategoryFilter');
             const selectedCategory = categoryFilter?.value || '';
             if (categoryFilter) {
@@ -674,22 +726,12 @@
                 : categoryName;
         }
 
-        async function fetchEquipmentCategoryNames() {
-            const response = await fetch('/api/equipment', { cache: 'no-store' });
-            const payload = await response.json().catch(() => null);
-            if (!response.ok) throw new Error(payload?.error || 'Failed to load equipment categories.');
-            if (!Array.isArray(payload)) throw new Error('Equipment category response was invalid.');
-            return [...new Set(payload
-                .map((item) => String(item.category || '').trim())
-                .filter(Boolean))]
-                .sort((left, right) => left.localeCompare(right, undefined, { sensitivity: 'base' }));
-        }
-
         async function loadCategories() {
-            [equipmentCategories, equipmentInventoryCategoryNames] = await Promise.all([
-                fetchCategories(),
-                fetchEquipmentCategoryNames()
-            ]);
+            equipmentCategories = await fetchCategories();
+            equipmentInventoryCategoryNames = equipmentCategories
+                .map((category) => String(category.name || '').trim())
+                .filter(Boolean)
+                .sort((left, right) => left.localeCompare(right, undefined, { sensitivity: 'base' }));
             renderEquipmentTypeDatalist();
         }
 
@@ -1026,7 +1068,7 @@
                                     <button type="button" class="dropdown-toggle" title="Actions" onclick="toggleDropdown(event, '${safeId}')">
                                         <i class="fas fa-ellipsis-v"></i>
                                     </button>
-                                    <div class="dropdown-menu" id="dropdown-${safeId}">
+                                    <div class="dropdown-menu equipment-action-menu" id="dropdown-${safeId}">
                                         <button type="button" data-action="edit"
                                             data-id="${safeId}" data-name="${safeName}" data-campus="${safeCampus}"
                                             data-status="${safeStatus}" data-lab="${safeLab}"
@@ -1084,12 +1126,12 @@
 
         function handleEquipmentTableClick(event) {
             const button = event.target.closest('button[data-action]');
-            if (!button) return;
+            if (!button || (!button.closest('#equipmentTable') && !button.closest('.equipment-action-menu'))) return;
             
             // Close all dropdowns when an action is clicked
-            const allDropdowns = document.querySelectorAll('.dropdown-menu');
+            const allDropdowns = document.querySelectorAll('.equipment-action-menu.show');
             allDropdowns.forEach(dd => {
-                dd.classList.remove('show');
+                closeEquipmentDropdown(dd);
             });
             
             const action = button.dataset.action;
@@ -1153,6 +1195,7 @@
         }
 
         function editEquipment(id, name, campus, status, laboratoryRoom, serialNumber, setId) {
+            document.getElementById('editModal')?.removeAttribute('data-pc-set-id');
             document.getElementById('editEquipmentId').value = id;
             document.getElementById('editEquipmentName').value = name.replace(/&quot;/g, '"').replace(/&#39;/g, "'");
             document.getElementById('editCampus').value = campus;
@@ -1189,6 +1232,7 @@
                         : 'This status can only be changed through its dedicated workflow.';
             }
             document.getElementById('editSerialNumber').value = serialNumber || '';
+            resetSerialScanUi('editSerialScanStatus', 'editSerialScanCandidates', 'editSerialLabelImage');
             document.getElementById('editSetId').value = setId || '';
             document.querySelector('#editModal .modal-content').scrollTop = 0;
             openModal('editModal');
@@ -1220,16 +1264,17 @@
 
         function normalizeSetLaboratory(value) {
             const normalized = String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-            if (normalized.includes('2')) return 'Lab2';
-            if (normalized.includes('1')) return 'Lab1';
-            return '';
+            const labNumber = normalized.match(/(?:comlab|laboratory|lab)(\d+)/)?.[1];
+            return labNumber ? `Lab${labNumber}` : '';
         }
 
         function getComponentSetOptions(category = '') {
+            const selectedLaboratory = normalizeSetLaboratory(document.getElementById('addLaboratoryRoom')?.value);
             const campus = normalizeCampusKey(getCurrentUserCampus());
+            if (!selectedLaboratory) return [];
             return addInventorySets.filter((set) => {
                 if (String(set.computedStatus || set.status || '').toLowerCase() === 'retired') return false;
-                if (Number(set.campusCount || 0) > 1 || !normalizeSetLaboratory(set.location)) return false;
+                if (Number(set.campusCount || 0) > 1 || normalizeSetLaboratory(set.location || set.laboratoryRoom) !== selectedLaboratory) return false;
                 if (set.campus && normalizeCampusKey(set.campus) !== campus) return false;
                 if (!set.campus && String(set.createdBy || '') !== String(window.__CURRENT_USER__?.id || '')) return false;
                 const categories = Array.isArray(set.componentCategories) ? set.componentCategories : [];
@@ -1279,7 +1324,9 @@
             if (!visibleOptions.length) {
                 const empty = document.createElement('p');
                 empty.className = 'add-set-empty';
-                empty.textContent = 'No PC sets match your search.';
+                empty.textContent = normalizeSetLaboratory(document.getElementById('addLaboratoryRoom')?.value)
+                    ? 'No available PC stations match this ComLab and equipment type.'
+                    : 'Choose a ComLab first to see its available PC stations.';
                 optionsList.appendChild(empty);
             } else if (availableOptions.length > visibleOptions.length) {
                 const note = document.createElement('p');
@@ -1332,6 +1379,7 @@
                 select.value = option.dataset.addSetId || '';
                 syncAddSetPickerSelection();
                 syncAddEquipmentSetFields();
+                checkSelectedSetForDuplicateComponent();
             });
             optionsList.addEventListener('keydown', (event) => {
                 if (event.key === 'Escape') {
@@ -1373,9 +1421,12 @@
             select.replaceChildren(new Option('Not assigned to a PC set', ''));
             const category = document.getElementById('addEquipmentName')?.value || '';
             getComponentSetOptions(category).forEach((set) => {
-                const lab = normalizeSetLaboratory(set.location);
+                const lab = normalizeSetLaboratory(set.location || set.laboratoryRoom);
                 const campus = getCampusOption(set.campus || getCurrentUserCampus());
-                const option = new Option(set.setName || 'PC set', set.setId);
+                const optionLabel = set.setName
+                    ? `${set.setName} · ${set.setId}`
+                    : set.setId || 'PC station';
+                const option = new Option(optionLabel, set.setId);
                 option.dataset.campus = campus;
                 option.dataset.laboratoryRoom = lab;
                 select.add(option);
@@ -1384,6 +1435,742 @@
                 select.value = selectedSetId;
             }
             syncAddSetPickerSelection();
+        }
+
+        async function updateSuggestedSerialNumber() {
+            const category = document.getElementById('addEquipmentName')?.value || '';
+            const input = document.getElementById('addSerialNumber');
+            const hint = document.getElementById('addSerialNumberHint');
+            if (!input || !hint) return;
+            const requestId = ++addSerialSuggestionRequest;
+            const previousSuggestion = input.dataset.suggested || '';
+            hint.className = 'mt-1 text-xs text-emerald-100/60';
+            if (!category) {
+                if (!input.dataset.userEdited || input.value === previousSuggestion) input.value = '';
+                input.dataset.suggested = '';
+                hint.textContent = '';
+                hint.hidden = true;
+                return;
+            }
+
+            hint.textContent = 'Finding the next available serial number…';
+            hint.hidden = Boolean(input.value.trim());
+            try {
+                const response = await fetch(`/api/equipment/next-serial?category=${encodeURIComponent(category)}`, {
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || !result.serialNumber) {
+                    throw new Error(result.error || `Could not suggest a serial number (HTTP ${response.status}).`);
+                }
+                if (requestId !== addSerialSuggestionRequest) return;
+                if (!input.dataset.userEdited || input.value === previousSuggestion) {
+                    input.value = result.serialNumber;
+                    input.dataset.userEdited = '';
+                }
+                input.dataset.suggested = result.serialNumber;
+                hint.textContent = `Prefix ${result.prefix} · Suggested next: ${result.serialNumber}. You can edit it before saving.`;
+                hint.hidden = Boolean(input.value.trim());
+            } catch (error) {
+                if (requestId !== addSerialSuggestionRequest) return;
+                hint.textContent = error.message || 'Could not suggest a serial number. You can still enter one manually.';
+                hint.className = 'mt-1 text-xs text-amber-300';
+                hint.hidden = Boolean(input.value.trim());
+            }
+        }
+
+        function triggerSerialLabelScan(targetInputId, statusId, candidatesId) {
+            startSerialCameraScan(targetInputId, statusId, candidatesId);
+        }
+
+        function compressSerialImage(source, width, height) {
+            const maxSide = 1280;
+            const scale = Math.min(1, maxSide / Math.max(width, height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(width * scale));
+            canvas.height = Math.max(1, Math.round(height * scale));
+            const context = canvas.getContext('2d');
+            if (!context) throw new Error('Could not prepare the label image.');
+            context.drawImage(source, 0, 0, canvas.width, canvas.height);
+            return canvas.toDataURL('image/jpeg', 0.84);
+        }
+
+        function compressSerialCameraFrame(video) {
+            const cropWidth = Math.round(video.videoWidth * 0.92);
+            const cropHeight = Math.round(video.videoHeight * 0.55);
+            const sourceX = Math.round((video.videoWidth - cropWidth) / 2);
+            const sourceY = Math.round((video.videoHeight - cropHeight) / 2);
+            const maxSide = 1280;
+            const scale = Math.min(1, maxSide / Math.max(cropWidth, cropHeight));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(cropWidth * scale));
+            canvas.height = Math.max(1, Math.round(cropHeight * scale));
+            const context = canvas.getContext('2d');
+            if (!context) throw new Error('Could not prepare the label image.');
+            context.drawImage(
+                video,
+                sourceX,
+                sourceY,
+                cropWidth,
+                cropHeight,
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+            return canvas.toDataURL('image/jpeg', 0.84);
+        }
+
+        function resizeSerialLabelImage(file) {
+            return new Promise((resolve, reject) => {
+                const image = new Image();
+                const objectUrl = URL.createObjectURL(file);
+                image.onload = () => {
+                    try {
+                        resolve(compressSerialImage(image, image.naturalWidth, image.naturalHeight));
+                    } catch (error) {
+                        reject(error);
+                    } finally {
+                        URL.revokeObjectURL(objectUrl);
+                    }
+                };
+                image.onerror = () => {
+                    URL.revokeObjectURL(objectUrl);
+                    reject(new Error('Could not read the selected label photo.'));
+                };
+                image.src = objectUrl;
+            });
+        }
+
+        function stopSerialCameraScan() {
+            const scan = activeSerialCameraScan;
+            activeSerialCameraScan = null;
+            if (scan) {
+                scan.requestController?.abort();
+                scan.stream?.getTracks().forEach((track) => track.stop());
+            }
+            const video = document.getElementById('serialCameraPreview');
+            if (video) video.srcObject = null;
+            closeModal('serialCameraModal');
+        }
+
+        function showSerialScanError(error) {
+            const message = error?.message || 'Could not read the serial. Try again or enter it manually.';
+            if (error?.status === 413) return 'Image is too large to send. Move closer to the label and try again.';
+            if (error?.status === 429) return 'Too many scans in a short time. Wait a minute and try again.';
+            return message;
+        }
+
+        async function sendSerialImageForReading(imageDataUrl, scan, signal) {
+            const response = await fetch('/api/equipment/serial-recognition', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ imageDataUrl, itemType: scan.itemType }),
+                signal
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                const error = new Error(result.error || `Serial scan failed (HTTP ${response.status}).`);
+                error.status = response.status;
+                throw error;
+            }
+            return result;
+        }
+
+        function createThresholdedBarcodeImage(imageDataUrl) {
+            return new Promise((resolve, reject) => {
+                const image = new Image();
+                image.onload = () => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = image.naturalWidth;
+                        canvas.height = image.naturalHeight;
+                        const context = canvas.getContext('2d', { willReadFrequently: true });
+                        if (!context) throw new Error('Could not enhance the barcode image.');
+                        context.drawImage(image, 0, 0);
+
+                        const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+                        const histogram = new Uint32Array(256);
+                        const totalPixels = canvas.width * canvas.height;
+                        let totalBrightness = 0;
+                        for (let pixel = 0; pixel < totalPixels; pixel += 1) {
+                            const index = pixel * 4;
+                            const brightness = (pixels.data[index] * 306 + pixels.data[index + 1] * 601 + pixels.data[index + 2] * 117) >> 10;
+                            histogram[brightness] += 1;
+                            totalBrightness += brightness;
+                        }
+
+                        let backgroundWeight = 0;
+                        let backgroundBrightness = 0;
+                        let bestVariance = -1;
+                        let otsuThreshold = 0;
+                        for (let threshold = 0; threshold < 256; threshold += 1) {
+                            backgroundWeight += histogram[threshold];
+                            if (!backgroundWeight) continue;
+                            const foregroundWeight = totalPixels - backgroundWeight;
+                            if (!foregroundWeight) break;
+                            backgroundBrightness += threshold * histogram[threshold];
+                            const backgroundMean = backgroundBrightness / backgroundWeight;
+                            const foregroundMean = (totalBrightness - backgroundBrightness) / foregroundWeight;
+                            const variance = backgroundWeight * foregroundWeight * (backgroundMean - foregroundMean) ** 2;
+                            if (variance > bestVariance) {
+                                bestVariance = variance;
+                                otsuThreshold = threshold;
+                            }
+                        }
+
+                        // Bias below Otsu's split to retain narrow barcode gaps under uneven lighting.
+                        const threshold = Math.min(170, Math.max(40, Math.round(otsuThreshold * 0.75)));
+                        for (let pixel = 0; pixel < totalPixels; pixel += 1) {
+                            const index = pixel * 4;
+                            const brightness = (pixels.data[index] * 306 + pixels.data[index + 1] * 601 + pixels.data[index + 2] * 117) >> 10;
+                            const value = brightness < threshold ? 0 : 255;
+                            pixels.data[index] = value;
+                            pixels.data[index + 1] = value;
+                            pixels.data[index + 2] = value;
+                            pixels.data[index + 3] = 255;
+                        }
+                        context.putImageData(pixels, 0, 0);
+                        resolve(canvas.toDataURL('image/png'));
+                    } catch (error) {
+                        reject(error);
+                    }
+                };
+                image.onerror = () => reject(new Error('Could not prepare the barcode image.'));
+                image.src = imageDataUrl;
+            });
+        }
+
+        async function decodeBarcodeFromImage(imageDataUrl) {
+            const reader = new window.ZXingBrowser.BrowserMultiFormatReader();
+            try {
+                const result = await reader.decodeFromImageUrl(imageDataUrl);
+                const value = result?.getText?.().trim();
+                if (!value || value.length > 128 || /[\r\n\0]/.test(value)) return null;
+                return {
+                    value,
+                    format: result?.getBarcodeFormat?.()
+                };
+            } catch (error) {
+                const errorKind = error?.getKind?.() || error?.kind || error?.name;
+                if (['NotFoundException', 'ChecksumException', 'FormatException'].includes(errorKind)) {
+                    return null;
+                }
+                throw error;
+            }
+        }
+
+        function isLikelySerialBarcode(barcode) {
+            const formats = window.ZXingBrowser.BarcodeFormat;
+            const productCodeFormats = [
+                formats?.EAN_8,
+                formats?.EAN_13,
+                formats?.UPC_A,
+                formats?.UPC_E
+            ].filter((format) => format !== undefined);
+            return !productCodeFormats.includes(barcode.format) && !/^\d{15}$/.test(barcode.value);
+        }
+
+        async function decodeSerialBarcodes(imageDataUrl) {
+            const ZXingBrowser = window.ZXingBrowser;
+            if (!ZXingBrowser?.BrowserMultiFormatReader) {
+                throw new Error('The barcode reader is unavailable. Checking the label text instead.');
+            }
+
+            const barcode = await decodeBarcodeFromImage(imageDataUrl);
+            if (barcode) {
+                return isLikelySerialBarcode(barcode) ? [barcode.value] : [];
+            }
+            const thresholdedImageDataUrl = await createThresholdedBarcodeImage(imageDataUrl);
+            const thresholdedBarcode = await decodeBarcodeFromImage(thresholdedImageDataUrl);
+            return thresholdedBarcode && isLikelySerialBarcode(thresholdedBarcode)
+                ? [thresholdedBarcode.value]
+                : [];
+        }
+
+        async function tryDecodeSerialBarcodes(imageDataUrl, status) {
+            try {
+                return await decodeSerialBarcodes(imageDataUrl);
+            } catch (error) {
+                console.warn('[equipment] Barcode decoding failed:', error);
+                updateSerialScanStatus(status, error.message || 'Barcode reading is unavailable. Checking the label text instead.', true);
+                return [];
+            }
+        }
+
+        function releaseSerialCameraStream(scan) {
+            scan.stream?.getTracks().forEach((track) => track.stop());
+            const video = document.getElementById('serialCameraPreview');
+            if (video) video.srcObject = null;
+        }
+
+        function applySerialCameraSelection() {
+            const scan = activeSerialCameraScan;
+            if (!scan?.pendingSerialNumber) return;
+            const input = document.getElementById(scan.targetInputId);
+            const status = document.getElementById(scan.statusId);
+            setDetectedSerial(input, scan.pendingSerialNumber);
+            updateSerialScanStatus(
+                status,
+                scan.candidateSource === 'barcode'
+                    ? 'Barcode value added. Review or edit it before saving.'
+                    : 'Serial number added. Review or edit it before saving.'
+            );
+            stopSerialCameraScan();
+            input?.focus({ preventScroll: true });
+        }
+
+        function selectSerialCameraCandidate(scan, serialNumber, selectedButton) {
+            if (activeSerialCameraScan !== scan) return;
+            scan.pendingSerialNumber = serialNumber;
+            document.getElementById('serialCameraDetectedValue').textContent = serialNumber;
+            document.getElementById('serialCameraDetectedLabel').textContent =
+                scan.candidateSource === 'barcode' ? 'Review barcode value' : 'Review detected serial';
+            document.getElementById('serialCameraDetected').hidden = false;
+            document.querySelectorAll('#serialCameraCandidates button').forEach((button) => {
+                button.classList.remove('border-emerald-300', 'bg-emerald-900');
+                button.classList.add('border-emerald-500/40', 'bg-emerald-950/60');
+            });
+            selectedButton.classList.remove('border-emerald-500/40', 'bg-emerald-950/60');
+            selectedButton.classList.add('border-emerald-300', 'bg-emerald-900');
+            document.getElementById('useSerialCameraResultButton').hidden = false;
+            updateSerialScanStatus(
+                document.getElementById('serialCameraStatus'),
+                scan.candidateSource === 'barcode'
+                    ? 'Review the selected barcode value, then tap Use this serial.'
+                    : 'Review the selected serial, then tap Use this serial.'
+            );
+        }
+
+        function showSerialCameraReadResult(scan, serialNumber, source = 'serial') {
+            if (activeSerialCameraScan !== scan) return;
+            scan.pendingSerialNumber = serialNumber;
+            scan.candidateSource = source;
+            releaseSerialCameraStream(scan);
+            document.getElementById('serialCameraDetectedValue').textContent = serialNumber;
+            document.getElementById('serialCameraDetectedLabel').textContent =
+                source === 'barcode' ? 'Review barcode value' : 'Review detected serial';
+            document.getElementById('serialCameraDetected').hidden = false;
+            document.getElementById('serialCameraCandidates').hidden = true;
+            document.getElementById('captureSerialCameraFrameButton').hidden = true;
+            document.getElementById('retakeSerialCameraFrameButton').hidden = true;
+            document.getElementById('useSerialCameraResultButton').hidden = false;
+            updateSerialScanStatus(
+                document.getElementById('serialCameraStatus'),
+                source === 'barcode'
+                    ? 'Barcode value found. Review it, then tap Use this serial.'
+                    : 'Serial read. Review it, then tap Use this serial.'
+            );
+        }
+
+        function showSerialCameraCandidates(candidates, scan, source = 'serial') {
+            const video = document.getElementById('serialCameraPreview');
+            const still = document.getElementById('serialCameraCapturedFrame');
+            const guide = document.getElementById('serialCameraGuide');
+            const options = document.getElementById('serialCameraCandidates');
+            const detected = document.getElementById('serialCameraDetected');
+            options.replaceChildren();
+            detected.hidden = true;
+            scan.candidateSource = source;
+            candidates.forEach((serialNumber, index) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'w-full rounded-lg border border-emerald-500/40 bg-emerald-950/60 p-3 text-left hover:bg-emerald-900/70';
+                const label = document.createElement('span');
+                label.className = 'block text-xs text-emerald-200/70';
+                label.textContent = `${source === 'barcode' ? 'Barcode' : 'Serial'} option ${index + 1}`;
+                const value = document.createElement('span');
+                value.className = 'mt-1 block break-all font-mono text-lg font-semibold text-white';
+                value.textContent = serialNumber;
+                button.append(label, value);
+                button.addEventListener('click', () => selectSerialCameraCandidate(scan, serialNumber, button));
+                options.append(button);
+            });
+            options.hidden = false;
+            if (scan.lastFrameImageDataUrl) {
+                scan.frozenImageDataUrl = scan.lastFrameImageDataUrl;
+                still.src = scan.lastFrameImageDataUrl;
+                still.hidden = false;
+                video.hidden = true;
+                guide.hidden = true;
+            }
+            releaseSerialCameraStream(scan);
+            document.getElementById('captureSerialCameraFrameButton').hidden = true;
+            document.getElementById('retakeSerialCameraFrameButton').hidden = true;
+            document.getElementById('useSerialCameraResultButton').hidden = true;
+            updateSerialScanStatus(
+                document.getElementById('serialCameraStatus'),
+                source === 'barcode'
+                    ? 'More than one barcode value was found. Choose the serial value.'
+                    : 'The readings differ. Choose the correct serial number.'
+            );
+        }
+
+        function setScanResult(result, scan) {
+            if (activeSerialCameraScan !== scan || scan.requestId !== serialLabelScanRequestId) return false;
+            if (Array.isArray(result.candidates) && result.candidates.length > 1) {
+                showSerialCameraCandidates(result.candidates, scan);
+                return true;
+            }
+            if (!result.serialNumber) return false;
+            showSerialCameraReadResult(scan, result.serialNumber);
+            return true;
+        }
+
+        async function readSerialCameraFrame(scan, capturedImageDataUrl = null) {
+            if (activeSerialCameraScan !== scan || scan.inFlight) return;
+            const status = document.getElementById('serialCameraStatus');
+            const imageDataUrl = capturedImageDataUrl || scan.frozenImageDataUrl;
+            if (!imageDataUrl) {
+                updateSerialScanStatus(status, 'Capture a frame before reading the serial.', true);
+                return;
+            }
+
+            scan.inFlight = true;
+            const frameReadId = (scan.frameReadId || 0) + 1;
+            scan.frameReadId = frameReadId;
+            const requestController = new AbortController();
+            scan.requestController = requestController;
+            const captureButton = document.getElementById('captureSerialCameraFrameButton');
+            captureButton.disabled = true;
+            captureButton.setAttribute('aria-busy', 'true');
+            captureButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-1" aria-hidden="true"></i>Reading…';
+            try {
+                updateSerialScanStatus(status, 'Checking the captured image for a barcode…');
+                scan.lastFrameImageDataUrl = imageDataUrl;
+                const barcodeValues = await tryDecodeSerialBarcodes(imageDataUrl, status);
+                if (activeSerialCameraScan !== scan || scan.frameReadId !== frameReadId) return;
+                if (barcodeValues.length === 1) {
+                    showSerialCameraReadResult(scan, barcodeValues[0], 'barcode');
+                    return;
+                }
+                if (barcodeValues.length > 1) {
+                    showSerialCameraCandidates(barcodeValues, scan, 'barcode');
+                    return;
+                }
+
+                updateSerialScanStatus(status, 'No serial barcode found. Checking the printed serial…');
+                const result = await sendSerialImageForReading(imageDataUrl, scan, requestController.signal);
+                if (activeSerialCameraScan !== scan || scan.frameReadId !== frameReadId) return;
+                if (!setScanResult(result, scan)) {
+                    updateSerialScanStatus(status, 'Could not read the serial from this frame. Read it again or retake the image.', true);
+                }
+            } catch (error) {
+                if (activeSerialCameraScan !== scan || scan.frameReadId !== frameReadId) return;
+                if (error.name !== 'AbortError') {
+                    updateSerialScanStatus(status, showSerialScanError(error), true);
+                }
+            } finally {
+                if (scan.frameReadId === frameReadId) {
+                    if (scan.requestController === requestController) scan.requestController = null;
+                    scan.inFlight = false;
+                    if (activeSerialCameraScan === scan && !captureButton.hidden) {
+                        captureButton.disabled = false;
+                        captureButton.removeAttribute('aria-busy');
+                        captureButton.innerHTML = '<i class="fas fa-redo mr-1" aria-hidden="true"></i>Read this frame again';
+                    }
+                }
+            }
+        }
+
+        async function startSerialCameraScan(targetInputId, statusId, candidatesId) {
+            if (!navigator.mediaDevices?.getUserMedia) {
+                updateSerialScanStatus(document.getElementById(statusId), 'Camera is unavailable. Choose a photo instead.', true);
+                document.getElementById(targetInputId === 'addSerialNumber' ? 'addSerialLabelImage' : 'editSerialLabelImage')?.click();
+                return;
+            }
+
+            stopSerialCameraScan();
+            const input = document.getElementById(targetInputId);
+            const status = document.getElementById(statusId);
+            const candidateContainer = document.getElementById(candidatesId);
+            if (!input || !status) return;
+            candidateContainer?.replaceChildren();
+            if (candidateContainer) {
+                candidateContainer.hidden = true;
+                candidateContainer.classList.add('hidden');
+            }
+
+            const scan = {
+                requestId: ++serialLabelScanRequestId,
+                targetInputId,
+                statusId,
+                itemType: targetInputId === 'addSerialNumber'
+                    ? document.getElementById('addEquipmentName')?.value || ''
+                    : document.getElementById('editEquipmentName')?.value || '',
+                inFlight: false,
+                stream: null,
+                frozenImageDataUrl: null,
+                requestController: null
+            };
+            activeSerialCameraScan = scan;
+            openModal('serialCameraModal');
+            document.getElementById('serialCameraDetected').hidden = true;
+            document.getElementById('serialCameraDetectedValue').textContent = '';
+            document.getElementById('serialCameraDetectedLabel').textContent = 'Review detected serial';
+            document.getElementById('useSerialCameraResultButton').hidden = true;
+            scan.pendingSerialNumber = '';
+            document.getElementById('serialCameraCandidates').replaceChildren();
+            document.getElementById('serialCameraCandidates').hidden = true;
+            const captureButton = document.getElementById('captureSerialCameraFrameButton');
+            captureButton.hidden = false;
+            captureButton.disabled = false;
+            captureButton.removeAttribute('aria-busy');
+            captureButton.innerHTML = '<i class="fas fa-camera mr-1" aria-hidden="true"></i>Capture and read';
+            document.getElementById('retakeSerialCameraFrameButton').hidden = true;
+            document.getElementById('serialCameraCapturedFrame').hidden = true;
+            document.getElementById('serialCameraCapturedFrame').removeAttribute('src');
+            document.getElementById('serialCameraPreview').hidden = false;
+            document.getElementById('serialCameraGuide').hidden = false;
+            updateSerialScanStatus(document.getElementById('serialCameraStatus'), 'Starting camera…');
+
+            try {
+                scan.stream = await navigator.mediaDevices.getUserMedia({
+                    audio: false,
+                    video: {
+                        facingMode: { ideal: 'environment' },
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    }
+                });
+                if (activeSerialCameraScan !== scan) {
+                    scan.stream.getTracks().forEach((track) => track.stop());
+                    return;
+                }
+                const video = document.getElementById('serialCameraPreview');
+                video.srcObject = scan.stream;
+                await video.play();
+                updateSerialScanStatus(document.getElementById('serialCameraStatus'), 'Align the serial text or barcode inside the guide, then capture to read it.');
+            } catch (error) {
+                if (activeSerialCameraScan === scan) {
+                    stopSerialCameraScan();
+                    updateSerialScanStatus(status, 'Could not open the camera. Allow camera access or choose a photo.', true);
+                }
+            }
+        }
+
+        function captureSerialCameraFrame() {
+            const scan = activeSerialCameraScan;
+            if (!scan) return;
+            if (scan.frozenImageDataUrl) {
+                readSerialCameraFrame(scan, scan.frozenImageDataUrl);
+                return;
+            }
+
+            const video = document.getElementById('serialCameraPreview');
+            if (!video?.videoWidth) return;
+            scan.frozenImageDataUrl = compressSerialCameraFrame(video);
+            video.hidden = true;
+            scan.stream?.getTracks().forEach((track) => track.stop());
+            video.srcObject = null;
+            scan.stream = null;
+            const still = document.getElementById('serialCameraCapturedFrame');
+            still.src = scan.frozenImageDataUrl;
+            still.hidden = false;
+            document.getElementById('serialCameraGuide').hidden = true;
+            document.getElementById('captureSerialCameraFrameButton').innerHTML = '<i class="fas fa-redo mr-1" aria-hidden="true"></i>Read this frame again';
+            document.getElementById('retakeSerialCameraFrameButton').hidden = false;
+            updateSerialScanStatus(document.getElementById('serialCameraStatus'), 'Frame captured. Reading the still image…');
+
+            readSerialCameraFrame(scan, scan.frozenImageDataUrl);
+        }
+
+        async function retakeSerialCameraFrame() {
+            const scan = activeSerialCameraScan;
+            if (!scan) return;
+            scan.frameReadId = (scan.frameReadId || 0) + 1;
+            scan.requestController?.abort();
+            scan.requestController = null;
+            scan.inFlight = false;
+            scan.frozenImageDataUrl = null;
+            document.getElementById('serialCameraCapturedFrame').hidden = true;
+            document.getElementById('serialCameraCapturedFrame').removeAttribute('src');
+            document.getElementById('serialCameraGuide').hidden = false;
+            const captureButton = document.getElementById('captureSerialCameraFrameButton');
+            captureButton.disabled = false;
+            captureButton.removeAttribute('aria-busy');
+            captureButton.innerHTML = '<i class="fas fa-camera mr-1" aria-hidden="true"></i>Capture and read';
+            document.getElementById('retakeSerialCameraFrameButton').hidden = true;
+            updateSerialScanStatus(document.getElementById('serialCameraStatus'), 'Restarting camera…');
+            try {
+                scan.stream = await navigator.mediaDevices.getUserMedia({
+                    audio: false,
+                    video: {
+                        facingMode: { ideal: 'environment' },
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    }
+                });
+                if (activeSerialCameraScan !== scan) {
+                    scan.stream.getTracks().forEach((track) => track.stop());
+                    return;
+                }
+                const video = document.getElementById('serialCameraPreview');
+                video.srcObject = scan.stream;
+                video.hidden = false;
+                await video.play();
+                updateSerialScanStatus(document.getElementById('serialCameraStatus'), 'Align the serial text or barcode inside the guide, then capture to read it.');
+            } catch {
+                updateSerialScanStatus(document.getElementById('serialCameraStatus'), 'Could not restart camera. Close and start scanning again.', true);
+            }
+        }
+
+        function updateSerialScanStatus(status, message, isWarning = false) {
+            if (!status) return;
+            status.textContent = message;
+            status.classList.toggle('text-amber-300', isWarning);
+            status.classList.toggle('text-emerald-100/70', !isWarning);
+        }
+
+        function setDetectedSerial(input, serialNumber) {
+            if (!input || !serialNumber) return;
+            input.value = serialNumber;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+
+        function renderSerialScanCandidates(container, candidates, input, status) {
+            if (!container) return;
+            container.replaceChildren();
+            const values = [...new Set((Array.isArray(candidates) ? candidates : []).filter((value) => typeof value === 'string' && value.trim()))];
+            const isHidden = values.length < 2;
+            container.hidden = isHidden;
+            container.classList.toggle('hidden', isHidden);
+            if (values.length < 2) return;
+            values.forEach((value) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'rounded-lg border border-amber-500/40 bg-amber-950/40 px-3 py-1.5 font-mono text-xs text-amber-100 hover:bg-amber-900/60';
+                button.textContent = value;
+                button.addEventListener('click', () => {
+                    setDetectedSerial(input, value);
+                    updateSerialScanStatus(status, 'Selected serial. Review or edit it before saving.');
+                });
+                container.append(button);
+            });
+        }
+
+        function resetSerialScanUi(statusId, candidatesId, fileInputId) {
+            const status = document.getElementById(statusId);
+            const candidates = document.getElementById(candidatesId);
+            const fileInput = document.getElementById(fileInputId);
+            updateSerialScanStatus(status, 'Capture a label with the camera, or choose a photo. Review the result before saving.');
+            candidates?.replaceChildren();
+            if (candidates) {
+                candidates.hidden = true;
+                candidates.classList.add('hidden');
+            }
+            if (fileInput) fileInput.value = '';
+        }
+
+        async function handleSerialLabelImage(event, targetInputId, statusId, candidatesId) {
+            const fileInput = event.currentTarget;
+            const file = fileInput.files?.[0];
+            fileInput.value = '';
+            if (!file) return;
+
+            const requestId = ++serialLabelScanRequestId;
+            const input = document.getElementById(targetInputId);
+            const status = document.getElementById(statusId);
+            const candidateContainer = document.getElementById(candidatesId);
+            candidateContainer?.replaceChildren();
+            if (candidateContainer) {
+                candidateContainer.hidden = true;
+                candidateContainer.classList.add('hidden');
+            }
+            if (!input || !status) return;
+            if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                updateSerialScanStatus(status, 'Choose a JPEG, PNG, or WebP photo of the serial label.', true);
+                return;
+            }
+            if (file.size > 30 * 1024 * 1024) {
+                updateSerialScanStatus(status, 'That photo is too large. Choose a smaller image.', true);
+                return;
+            }
+            try {
+                updateSerialScanStatus(status, 'Checking the photo for a barcode…');
+                const imageDataUrl = await resizeSerialLabelImage(file);
+                if (requestId !== serialLabelScanRequestId) return;
+                const scan = {
+                    requestId,
+                    targetInputId,
+                    statusId,
+                    itemType: targetInputId === 'addSerialNumber'
+                    ? document.getElementById('addEquipmentName')?.value || ''
+                    : document.getElementById('editEquipmentName')?.value || ''
+                };
+                const barcodeValues = await tryDecodeSerialBarcodes(imageDataUrl, status);
+                if (requestId !== serialLabelScanRequestId) return;
+                if (barcodeValues.length === 1) {
+                    setDetectedSerial(input, barcodeValues[0]);
+                    updateSerialScanStatus(status, 'Barcode value read. Review or edit it before saving.');
+                    input.focus({ preventScroll: true });
+                    return;
+                }
+                if (barcodeValues.length > 1) {
+                    renderSerialScanCandidates(candidateContainer, barcodeValues, input, status);
+                    updateSerialScanStatus(status, 'More than one barcode value was found. Select the serial value.');
+                    return;
+                }
+
+                updateSerialScanStatus(status, 'No serial barcode found. Checking the printed serial…');
+                const result = await sendSerialImageForReading(imageDataUrl, scan);
+                if (requestId !== serialLabelScanRequestId) return;
+
+                renderSerialScanCandidates(candidateContainer, result.candidates, input, status);
+                if (!result.serialNumber) {
+                    updateSerialScanStatus(
+                        status,
+                        result.candidates?.length > 1
+                            ? 'The readings differ. Choose the correct serial or enter it manually.'
+                            : 'Could not read a clear serial. Try another photo or enter it manually.',
+                        true
+                    );
+                } else {
+                    setDetectedSerial(input, result.serialNumber);
+                    updateSerialScanStatus(status, 'Serial number read. Review or edit it before saving.');
+                }
+                if (result.serialNumber) input.focus({ preventScroll: true });
+            } catch (error) {
+                if (requestId !== serialLabelScanRequestId) return;
+                console.error('[equipment] Serial scan failed:', error);
+                updateSerialScanStatus(status, showSerialScanError(error), true);
+            }
+        }
+
+        function checkSelectedSetForDuplicateComponent() {
+            const setId = document.getElementById('addSetId')?.value || '';
+            const category = document.getElementById('addEquipmentName')?.value || '';
+            if (!setId || !category) return false;
+
+            const set = addInventorySets.find((item) => String(item.setId || '') === String(setId));
+            const categories = Array.isArray(set?.componentCategories) ? set.componentCategories : [];
+            const duplicate = categories.some((value) => String(value).trim().toLowerCase() === category.trim().toLowerCase());
+            if (duplicate) {
+                alert(`${set?.setName || setId} already has a ${category} item. Choose another PC set or equipment type.`);
+                return true;
+            }
+            return false;
+        }
+
+        function onAddEquipmentTypeChange() {
+            renderAddComponentSetOptions();
+            syncAddEquipmentSetFields();
+            checkSelectedSetForDuplicateComponent();
+            void updateSuggestedSerialNumber();
+        }
+
+        function onAddLaboratoryChange() {
+            const setSelect = document.getElementById('addSetId');
+            const selectedSet = setSelect?.selectedOptions?.[0];
+            if (selectedSet?.value &&
+                normalizeSetLaboratory(selectedSet.dataset.laboratoryRoom) !== normalizeSetLaboratory(document.getElementById('addLaboratoryRoom')?.value)) {
+                setSelect.value = '';
+                syncAddSetPickerSelection();
+            }
+            renderAddComponentSetOptions();
+            syncAddEquipmentSetFields();
         }
 
         async function loadAddInventorySets() {
@@ -1403,24 +2190,11 @@
 
         function syncAddEquipmentSetFields() {
             const setSelect = document.getElementById('addSetId');
-            const selectedOption = setSelect?.selectedOptions?.[0];
             const hasSet = Boolean(setSelect?.value);
-            const campus = document.getElementById('addCampus');
-            const room = document.getElementById('addLaboratoryRoom');
             const help = document.getElementById('addEquipmentSetHelp');
-
-            if (hasSet) {
-                campus.value = selectedOption.dataset.campus || getCampusOption(getCurrentUserCampus());
-                room.value = selectedOption.dataset.laboratoryRoom || '';
-            } else {
-                campus.value = getCampusOption(getCurrentUserCampus());
-                room.value = '';
-            }
-            campus.disabled = true;
-            room.disabled = hasSet;
             if (help) {
                 help.textContent = hasSet
-                    ? 'Campus and ComLab are taken from the selected PC set to keep its components in the correct location.'
+                    ? 'The equipment will inherit the selected station and your account campus.'
                     : '';
                 help.classList.toggle('hidden', !hasSet);
             }
@@ -1446,20 +2220,14 @@
             if (preferredMode && selector) selector.value = preferredMode;
             document.getElementById('addEquipmentFields')?.classList.toggle('hidden', isPCSet);
             document.getElementById('addPCSetFields')?.classList.toggle('hidden', !isPCSet);
-            document.getElementById('addInventoryTitle').textContent = isPCSet ? 'Create PC Set' : 'Add Equipment Component';
-            document.getElementById('addInventorySubmit').textContent = isPCSet ? 'Create PC set' : 'Add component';
-            const campusNote = document.getElementById('addInventoryCampusNote');
-            if (campusNote) {
-                const accountCampus = getCampusOption(getCurrentUserCampus());
-                campusNote.textContent = accountCampus
-                    ? isPCSet
-                        ? `The set is linked to your account. Its first component must use ${accountCampus} and the selected ComLab.`
-                        : `New equipment is created under ${accountCampus}; campus is set from your account.`
-                    : 'Your account has no recognized campus. Ask an administrator to update your profile before adding inventory.';
-                document.getElementById('addInventorySubmit').disabled = !accountCampus;
-            }
+            document.getElementById('addInventoryTitle').textContent = isPCSet ? 'Create PC Set' : 'Add Equipment';
+            document.getElementById('addInventorySubmit').textContent = isPCSet ? 'Create PC set' : 'Add';
+            const accountCampus = getCampusOption(getCurrentUserCampus());
+            document.getElementById('addInventorySubmit').disabled = !accountCampus;
+            const facultyField = document.getElementById('addAccountableFaculty')?.closest('div');
+            if (facultyField) facultyField.hidden = !String(window.__CURRENT_USER__?.role || '').toLowerCase().includes('admin');
 
-            ['addEquipmentName', 'addLaboratoryRoom', 'addCampus'].forEach((id) => {
+            ['addEquipmentName', 'addLaboratoryRoom', 'addSerialNumber'].forEach((id) => {
                 const field = document.getElementById(id);
                 if (field) field.required = !isPCSet;
             });
@@ -1474,12 +2242,24 @@
         async function openAddInventoryModal(preferredMode = '') {
             const form = document.getElementById('addInventoryForm');
             if (form) form.reset();
+            const serialInput = document.getElementById('addSerialNumber');
+            if (serialInput) {
+                serialInput.dataset.userEdited = '';
+                serialInput.dataset.suggested = '';
+            }
+            const serialHint = document.getElementById('addSerialNumberHint');
+            if (serialHint) {
+                serialHint.className = 'mt-1 text-xs text-emerald-100/60';
+                serialHint.textContent = '';
+                serialHint.hidden = true;
+            }
+            resetSerialScanUi('addSerialScanStatus', 'addSerialScanCandidates', 'addSerialLabelImage');
             syncAddSetPickerSelection();
-            initializeCampusDefaults();
             const currentView = document.getElementById('viewModeFilter')?.value;
             const mode = preferredMode || (currentView === 'pc-sets' ? 'pc-set' : 'equipment');
             setAddInventoryMode(mode);
             openModal('addModal');
+            if (mode !== 'pc-set') void updateSuggestedSerialNumber();
             try {
                 await loadAddInventorySets();
                 renderAddComponentSetOptions();
@@ -1493,12 +2273,62 @@
                     help.classList.remove('hidden');
                 }
             }
+            if (String(window.__CURRENT_USER__?.role || '').toLowerCase().includes('admin')) {
+                await loadAddInventoryFaculty();
+            }
+        }
+
+        async function loadAddInventoryFaculty() {
+            if (addInventoryFacultyLoaded) return;
+            const select = document.getElementById('addAccountableFaculty');
+            const hint = document.getElementById('addAccountableFacultyHint');
+            if (!select) return;
+            select.replaceChildren(new Option('Loading Faculty accounts…', ''));
+            if (hint) hint.textContent = 'Loading Faculty accounts for your campus…';
+            try {
+                const response = await fetch('/api/faculty', {
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || !Array.isArray(result.faculty)) {
+                    throw new Error(result.error || 'Could not load Faculty accounts.');
+                }
+                select.replaceChildren(new Option('No faculty assignment', ''));
+                result.faculty.forEach((person) => {
+                    const option = new Option(person.email ? `${person.name} — ${person.email}` : person.name, person.id);
+                    select.add(option);
+                });
+                if (hint) hint.textContent = result.faculty.length
+                    ? 'Optional: assign an MR Faculty member to track equipment accountability.'
+                    : 'No active Faculty accounts are available at your campus.';
+                addInventoryFacultyLoaded = true;
+            } catch (error) {
+                select.replaceChildren(new Option(error.message || 'Faculty list unavailable', ''));
+                if (hint) {
+                    hint.textContent = error.message || 'Could not load Faculty accounts.';
+                    hint.className = 'mt-1 text-xs text-amber-300';
+                }
+            }
         }
 
         async function handleAddInventory(event) {
             event.preventDefault();
+            if (isSubmittingAddInventory) return;
             const form = event.currentTarget;
             const isPCSet = form.dataset.mode === 'pc-set';
+            const serialInput = document.getElementById('addSerialNumber');
+            if (!isPCSet && !serialInput?.value.trim()) {
+                serialInput?.setCustomValidity('Enter a serial number.');
+                serialInput?.reportValidity();
+                return;
+            }
+            isSubmittingAddInventory = true;
+            const submitButton = document.getElementById('addInventorySubmit');
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.textContent = isPCSet ? 'Creating PC set…' : 'Checking serial…';
+            }
             const endpoint = isPCSet ? '/api/equipment-sets' : '/api/equipment';
             const data = isPCSet
                 ? {
@@ -1509,13 +2339,34 @@
                 }
                 : {
                     name: document.getElementById('addEquipmentName').value,
-                    campus: document.getElementById('addCampus').value,
                     laboratoryRoom: document.getElementById('addLaboratoryRoom').value,
-                    serialNumber: document.getElementById('addSerialNumber').value.trim() || null,
+                    serialNumber: serialInput.value.trim(),
                     setId: document.getElementById('addSetId').value || null,
+                    accountableFacultyId: document.getElementById('addAccountableFaculty').value || null,
                     status: 'Serviceable'
                 };
 
+            try {
+            if (!isPCSet && checkSelectedSetForDuplicateComponent()) return;
+
+            if (!isPCSet) {
+                const serialInput = document.getElementById('addSerialNumber');
+                const serialNumber = serialInput?.value?.trim() || '';
+                if (serialNumber) {
+                    const serialResponse = await fetch(`/api/equipment/serial-check?serialNumber=${encodeURIComponent(serialNumber)}`, {
+                        credentials: 'same-origin',
+                        cache: 'no-store'
+                    });
+                    const serialResult = await serialResponse.json().catch(() => ({}));
+                    if (!serialResponse.ok || serialResult.available === false) {
+                        alert(serialResult.error || 'Serial number already exists. Choose another serial number.');
+                        serialInput?.focus();
+                        return;
+                    }
+                }
+            }
+
+            if (submitButton) submitButton.textContent = isPCSet ? 'Creating PC set…' : 'Adding equipment…';
             const response = await fetch(endpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -1527,12 +2378,29 @@
                 return;
             }
 
-            await loadEquipment(1, true);
-            if (document.getElementById('viewModeFilter')?.value === 'pc-sets') await loadPCSets();
             closeModal('addModal');
             form.reset();
-            initializeCampusDefaults();
             setAddInventoryMode('equipment');
+            const successMessage = isPCSet
+                ? 'PC set created successfully.'
+                : data.setId
+                    ? 'Equipment added to the PC set successfully.'
+                    : 'Equipment added successfully.';
+            if (document.getElementById('viewModeFilter')?.value === 'pc-sets') {
+                void loadPCSetsTable();
+            } else {
+                void loadEquipment(1, true);
+            }
+            await window.appDialogs.alert(successMessage);
+            } catch (error) {
+                alert(error.message || (isPCSet ? 'Failed to create PC set.' : 'Failed to add equipment.'));
+            } finally {
+                isSubmittingAddInventory = false;
+                if (submitButton?.isConnected && document.getElementById('addModal')?.classList.contains('show')) {
+                    submitButton.disabled = false;
+                    submitButton.textContent = isPCSet ? 'Create PC set' : 'Add';
+                }
+            }
         }
 
         async function handleEditEquipment(event) {
@@ -1557,7 +2425,12 @@
             });
 
             if (response.ok) {
-                await loadEquipment(1, true);
+                const pcSetId = document.getElementById('editModal')?.dataset.pcSetId;
+                if (pcSetId && typeof window.refreshPCSetComponentView === 'function') {
+                    await window.refreshPCSetComponentView(pcSetId);
+                } else {
+                    await loadEquipment(1, true);
+                }
                 closeModal('editModal');
             } else {
                 const result = await response.json().catch(() => ({}));
@@ -1676,7 +2549,7 @@
             const barColor  = pct === 100 ? '#22c55e' : pct >= 75 ? '#84cc16' : pct >= 50 ? '#eab308' : '#ef4444';
 
             return `
-                <div class="card-hover rounded-xl p-5" style="border:1px solid rgba(74,222,128,.15);">
+                <div class="card-hover pc-set-card rounded-xl p-5">
                     <!-- Header -->
                     <div class="flex items-start justify-between mb-3">
                         <div class="min-w-0 flex-1">
@@ -1702,7 +2575,7 @@
                     ${set.description ? `<p class="text-xs text-slate-500 mb-3">${escapeHtml(set.description)}</p>` : ''}
 
                     <!-- Components -->
-                    <div class="rounded-lg p-3 mb-4" style="background:rgba(0,0,0,.25);border:1px solid rgba(74,222,128,.08);">
+                    <div class="pc-set-components-panel rounded-lg p-3 mb-4">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs font-semibold uppercase tracking-wide text-slate-400"><i class="fas fa-cube mr-1 text-emerald-600"></i>Components</span>
                             <span class="text-xs text-slate-500">${total} item${total!==1?'s':''}</span>
@@ -1736,7 +2609,7 @@
                 const isUnderMaint = normalizedStatus === 'under maintenance';
                 const dotColor = isMissing ? '#fcd34d' : isUnderMaint ? '#c4b5fd' : normalizedStatus === 'serviceable' ? '#86efac' : '#9ca3af';
                 return `
-                    <div class="flex items-center gap-2 text-xs ${isMissing ? 'opacity-80' : ''}">
+                    <div class="pc-set-component-row flex items-center gap-2 text-xs ${isMissing ? 'opacity-80' : ''}">
                         <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${dotColor};"></span>
                         <i class="${icon} text-emerald-600 w-3 flex-shrink-0" style="font-size:0.65rem;"></i>
                         <span class="${isMissing ? 'line-through text-slate-500' : 'text-slate-300'}">${escapeHtml(namepart)}</span>
@@ -1870,7 +2743,7 @@
                 if (data.success) {
                     // Close modal and reload
                     document.querySelectorAll('.modal').forEach(m => m.remove());
-                    await loadPCSets();
+                    await loadPCSetsTable();
                     alert('Component removed successfully');
                 } else {
                     alert(data.message || 'Failed to remove component');
@@ -2011,8 +2884,8 @@
                 const data = await response.json();
                 if (data.success) {
                     document.querySelectorAll('.modal').forEach(m => m.remove());
-                    await loadPCSets();
-                    alert(data.message);
+                    await loadPCSetsTable();
+                    await window.appDialogs.alert(data.message || `${equipmentIds.length} component(s) added to the PC set successfully.`);
                 } else {
                     alert(data.message || 'Failed to add components');
                 }
@@ -2337,7 +3210,8 @@
             const statusElement = document.getElementById('qrModalStatus');
             const statusColors = { 'Serviceable':'rgb(20, 83, 45);color:#86efac', 'Missing':'rgb(133, 77, 14);color:#fcd34d', 'Under Maintenance':'rgb(88, 28, 135);color:#c4b5fd', 'Unserviceable':'rgba(107,114,128,.15);color:#d1d5db', 'Lost':'rgba(239,68,68,.15);color:#fca5a5' };
             const sc = statusColors[statusValue] || statusColors['Unserviceable'];
-            statusElement.innerHTML = `<span style="display:inline-flex;align-items:center;gap:0.3rem;padding:0.2rem 0.65rem;border-radius:999px;font-size:0.8rem;font-weight:700;background:${sc.split(';')[0]};${sc.split(';')[1]}">${statusValue}</span>`;
+            const serviceableClass = statusValue === 'Serviceable' ? ' class="qr-status-serviceable"' : '';
+            statusElement.innerHTML = `<span${serviceableClass} style="display:inline-flex;align-items:center;gap:0.3rem;padding:0.2rem 0.65rem;border-radius:999px;font-size:0.8rem;font-weight:700;background:${sc.split(';')[0]};${sc.split(';')[1]}">${statusValue}</span>`;
             document.getElementById('qrModalDateAdded').textContent = equipment.dateAdded ? new Date(equipment.dateAdded).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : 'Not Assigned';
             document.getElementById('qrModalPayload').value = payload;
             document.getElementById('qrModalDownloadFilename').value = `${(equipment.equipmentId || id || 'equipment').replace(/[^a-z0-9]+/gi, '-')}-sticker.png`;
@@ -2584,36 +3458,74 @@
             if (adminAvatarElement) adminAvatarElement.textContent = initials;
         }
 
-        function initializeCampusDefaults() {
-            const user = window.__CURRENT_USER__ || {};
-            const userCampus = user.campus || null;
-
-            const campusMap = {
-                'bongabong': 'Bongabong Campus',
-                'victoria': 'Victoria Campus',
-                'calapan': 'Calapan Campus'
-            };
-            const normalizedCampus = String(userCampus || '').trim().toLowerCase();
-            const formCampusValue = campusMap[normalizedCampus];
-            const addCampusSelect = document.getElementById('addCampus');
-            if (addCampusSelect) {
-                addCampusSelect.replaceChildren(new Option(formCampusValue || 'Campus not available', formCampusValue || ''));
-                addCampusSelect.value = formCampusValue || '';
-                addCampusSelect.disabled = true;
-            }
-        }
-document.getElementById('equipmentTable').addEventListener('click', handleEquipmentTableClick);
+document.addEventListener('click', handleEquipmentTableClick);
         document.addEventListener('DOMContentLoaded', async () => {
+            const inventoryFilterToggle = document.getElementById('inventoryFilterToggle');
+            const inventoryFilterMenu = document.getElementById('inventoryFilterMenu');
+            const inventoryFilterBackdrop = document.getElementById('inventoryFilterBackdrop');
+            if (inventoryFilterToggle && inventoryFilterMenu && inventoryFilterBackdrop) {
+                const mobileInventoryFilters = window.matchMedia('(max-width: 560px)');
+                const closeInventoryFilters = () => {
+                    inventoryFilterMenu.hidden = true;
+                    inventoryFilterBackdrop.hidden = true;
+                    inventoryFilterToggle.setAttribute('aria-expanded', 'false');
+                };
+                const syncInventoryFilterMenu = () => {
+                    if (mobileInventoryFilters.matches) {
+                        inventoryFilterMenu.setAttribute('role', 'dialog');
+                        inventoryFilterMenu.setAttribute('aria-modal', 'true');
+                        closeInventoryFilters();
+                    } else {
+                        inventoryFilterMenu.setAttribute('role', 'group');
+                        inventoryFilterMenu.removeAttribute('aria-modal');
+                        inventoryFilterMenu.hidden = false;
+                        inventoryFilterBackdrop.hidden = true;
+                        inventoryFilterToggle.setAttribute('aria-expanded', 'false');
+                    }
+                };
+
+                inventoryFilterToggle.addEventListener('click', () => {
+                    const isExpanded = inventoryFilterToggle.getAttribute('aria-expanded') === 'true';
+                    inventoryFilterToggle.setAttribute('aria-expanded', String(!isExpanded));
+                    inventoryFilterMenu.hidden = isExpanded;
+                    inventoryFilterBackdrop.hidden = isExpanded;
+                    if (!isExpanded) {
+                        inventoryFilterMenu.querySelector('select:not([disabled])')?.focus();
+                    }
+                });
+                inventoryFilterMenu.addEventListener('change', (event) => {
+                    if (event.target.matches('select') && mobileInventoryFilters.matches) {
+                        inventoryFilterToggle.focus();
+                        closeInventoryFilters();
+                    }
+                });
+                inventoryFilterBackdrop.addEventListener('click', closeInventoryFilters);
+                document.addEventListener('click', (event) => {
+                    if (!event.target.closest('.inventory-filter-controls, .inventory-filter-toggle')) closeInventoryFilters();
+                });
+                document.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape' && !inventoryFilterMenu.hidden && mobileInventoryFilters.matches) {
+                        inventoryFilterToggle.focus();
+                        closeInventoryFilters();
+                    }
+                });
+                mobileInventoryFilters.addEventListener('change', syncInventoryFilterMenu);
+                syncInventoryFilterMenu();
+            }
+
             hydrateAdminProfile();
-            initializeCampusDefaults();
             bindAddSetPicker();
+            const categoryLoad = loadCategories().catch((error) => {
+                console.warn('[equipment] Could not load inventory categories:', error);
+            });
             const labSelect = document.getElementById('addLaboratoryRoom');
             if (labSelect) {
                 try {
                     const labsResponse = await fetch('/api/computer-labs', { credentials: 'same-origin', cache: 'no-store' });
-                    const labs = labsResponse.ok ? await labsResponse.json() : [];
+                    if (!labsResponse.ok) throw new Error('Could not load registered ComLabs.');
+                    const labs = await labsResponse.json();
                     if (Array.isArray(labs)) {
-                        labSelect.replaceChildren(new Option('Select a computer lab', ''));
+                        labSelect.replaceChildren(new Option('Select a ComLab first', ''));
                         labs.forEach((lab) => {
                             const room = lab.roomNumbers?.[0] || lab.roomNumber || '';
                             const label = [lab.name, room].filter(Boolean).join(' — ');
@@ -2621,11 +3533,20 @@ document.getElementById('equipmentTable').addEventListener('click', handleEquipm
                             option.dataset.laboratoryRoom = label;
                             labSelect.add(option);
                         });
+                        renderAddComponentSetOptions();
                     }
                 } catch (error) {
                     console.warn('Could not load registered computer labs:', error);
+                    labSelect.replaceChildren(new Option('Could not load registered ComLabs', ''));
                 }
             }
+            document.getElementById('addSerialNumber')?.addEventListener('input', (event) => {
+                const input = event.currentTarget;
+                input.dataset.userEdited = 'true';
+                input.setCustomValidity('');
+                const hint = document.getElementById('addSerialNumberHint');
+                if (hint) hint.hidden = Boolean(input.value.trim());
+            });
             const archiveCategoryButton = document.getElementById('archiveCategoryButton');
             if (archiveCategoryButton && !String(window.__CURRENT_USER__?.role || '').toLowerCase().includes('admin')) {
                 archiveCategoryButton.hidden = true;
@@ -2634,6 +3555,9 @@ document.getElementById('equipmentTable').addEventListener('click', handleEquipm
             const inventoryParams = new URLSearchParams(window.location.search);
             const requestedView = inventoryParams.get('view');
             const requestedStatus = inventoryParams.get('status');
+            const requestedSearch = inventoryParams.get('search');
+            const requestedEquipmentId = inventoryParams.get('equipmentId');
+            if (requestedSearch) document.getElementById('searchInput').value = requestedSearch;
             const viewModeFilter = document.getElementById('viewModeFilter');
             const statusFilter = document.getElementById('statusFilter');
             const categoryFilter = document.getElementById('equipmentCategoryFilter');
@@ -2647,11 +3571,16 @@ document.getElementById('equipmentTable').addEventListener('click', handleEquipm
             }
             const showLabFilter = viewModeFilter?.value === 'pc-sets';
             document.querySelector('.inventory-filter-row.system-filter-row')?.classList.toggle('pc-set-filter-mode', showLabFilter);
-            await loadCategories();
             if (requestedView === 'pc-sets') {
                 await changeViewMode();
             } else {
                 await loadEquipment(1, true);
+            }
+            await categoryLoad;
+            if (requestedEquipmentId) {
+                const historyButton = Array.from(document.querySelectorAll('#equipmentTable button[data-action="view-history"]'))
+                    .find((button) => button.dataset.id === requestedEquipmentId);
+                historyButton?.click();
             }
             window.setInterval(refreshLastBorrowers, 30000);
             document.addEventListener('visibilitychange', refreshLastBorrowers);

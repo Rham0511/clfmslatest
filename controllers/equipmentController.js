@@ -37,6 +37,11 @@ import { logAuditEntry } from "./auditController.js";
 import EquipmentAuditTrail from "../models/equipmentAuditTrailModel.js";
 import { createQrLinkToken, readQrLinkToken } from "../utils/qrLinkToken.js";
 import { getArchivedEntityIds } from "../models/archiveRecords.js";
+import { getNextEquipmentSerialSuggestion } from "../utils/equipmentSerialNumbers.js";
+import {
+  recognizeSerialNumberFromImage,
+  SerialNumberRecognitionError
+} from "../utils/serialNumberRecognition.js";
 import { findComputerLabByLabel, getLegacyComputerLabNumber } from "../models/computerLabService.js";
 import {
   getUserAuthContext,
@@ -126,12 +131,12 @@ function normalizeChairPoolValue(value) {
 }
 
 function getChairPoolKey(item, assignment) {
-  if (!isChairEquipment(item) || !assignment) return null;
+  if (!isChairEquipment(item)) return null;
   const campus = normalizeChairPoolValue(item.campus).replace(/\s*campus$/, "");
   const setId = normalizeChairPoolValue(item.setId);
   const laboratory = normalizeChairPoolValue(item.laboratoryRoom || item.location);
   const pool = setId ? `set:${setId}` : laboratory ? `lab:${laboratory}` : `item:${item.id}`;
-  return JSON.stringify([campus, pool, Number(assignment.facultyUserId)]);
+  return JSON.stringify([campus, pool, assignment ? Number(assignment.facultyUserId) : null]);
 }
 
 function getLaboratoryNumber(value) {
@@ -284,6 +289,25 @@ await seedDefaultCategories();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(import.meta.url);
+const serialRecognitionRequests = new Map();
+
+function takeSerialRecognitionSlot(userId) {
+  const now = Date.now();
+  const key = String(userId);
+  const current = serialRecognitionRequests.get(key);
+  if (!current || current.expiresAt <= now) {
+    serialRecognitionRequests.set(key, { count: 1, expiresAt: now + 60_000 });
+    return true;
+  }
+  if (current.count >= 10) return false;
+  current.count += 1;
+  if (serialRecognitionRequests.size > 1000) {
+    for (const [entryKey, value] of serialRecognitionRequests) {
+      if (value.expiresAt <= now) serialRecognitionRequests.delete(entryKey);
+    }
+  }
+  return true;
+}
 
 async function findEquipmentByIdentifier(identifier, req = null) {
   if (identifier === undefined || identifier === null) {
@@ -1067,6 +1091,10 @@ export const createEquipment = async (req, res) => {
   const { assetNumber = "", name, campus: requestedCampus, laboratoryRoom, status, serialNumber, setId, manufacturer, model, purchaseDate, warrantyExpiry, condition, location, remarks } = req.body;
   const equipmentType = normalizeEquipmentType(name);
   const sessionRole = String(req.session?.userRole || "").toLowerCase();
+  const normalizedSerialNumber = String(serialNumber || "").trim() || null;
+  const accountableFacultyId = req.body?.accountableFacultyId == null || req.body.accountableFacultyId === ""
+    ? null
+    : Number(req.body.accountableFacultyId);
   const allowedStatuses = ["Serviceable", "Unserviceable", "Lost", "Missing", "Under Maintenance", "In Use", "For Repair", "For Disposal"];
   const requestedStatus = typeof status === "string" ? status.trim() : "";
   if (requestedStatus && !allowedStatuses.includes(requestedStatus)) {
@@ -1077,6 +1105,15 @@ export const createEquipment = async (req, res) => {
     : "Serviceable";
   if (!equipmentType) {
     return res.status(400).json({ error: "Equipment name is required." });
+  }
+  if (!normalizedSerialNumber) {
+    return res.status(400).json({ error: "Serial number is required." });
+  }
+  if (accountableFacultyId !== null && (!Number.isInteger(accountableFacultyId) || accountableFacultyId <= 0)) {
+    return res.status(400).json({ error: "Select a valid Faculty account for equipment accountability." });
+  }
+  if (accountableFacultyId !== null && !isAdminRole(sessionRole)) {
+    return res.status(403).json({ error: "Only administrators can assign equipment to a Faculty account." });
   }
 
   try {
@@ -1090,8 +1127,32 @@ export const createEquipment = async (req, res) => {
       return res.status(403).json({ error: "Unauthorized: Your account does not have a campus assigned. Contact administrator." });
     }
 
+    const creatingUser = accountableFacultyId !== null
+      ? await User.findByPk(userId, { attributes: ["id", "name", "role"] })
+      : null;
+    if (accountableFacultyId !== null && (!creatingUser || !isAdminRole(creatingUser.role))) {
+      return res.status(403).json({ error: "Only administrators can assign equipment to a Faculty account." });
+    }
+
     if (requestedCampus && !canManageRecord(userCampus, requestedCampus)) {
       return res.status(403).json({ error: "You do not have permission to create equipment for this campus." });
+    }
+
+    let accountableFaculty = null;
+    if (accountableFacultyId !== null) {
+      const archivedFacultyIds = await getArchivedEntityIds("faculty-account");
+      if (archivedFacultyIds.includes(String(accountableFacultyId))) {
+        return res.status(400).json({ error: "The selected Faculty account is archived." });
+      }
+      accountableFaculty = await User.findByPk(accountableFacultyId, {
+        attributes: ["id", "name", "email", "role", "campus"]
+      });
+      if (!accountableFaculty || !["faculty", "instructor"].includes(String(accountableFaculty.role || "").trim().toLowerCase())) {
+        return res.status(400).json({ error: "The selected account is not a Faculty account." });
+      }
+      if (!canManageRecord(userCampus, accountableFaculty.campus)) {
+        return res.status(400).json({ error: "The Faculty account and equipment must belong to the same campus." });
+      }
     }
 
     const computerLab = laboratoryRoom ? await findComputerLabByLabel(laboratoryRoom, userCampus) : null;
@@ -1100,12 +1161,11 @@ export const createEquipment = async (req, res) => {
     }
 
     // --- SERIAL NUMBER UNIQUENESS VALIDATION ---
-    if (serialNumber && String(serialNumber).trim()) {
-      const trimmedSN = String(serialNumber).trim();
-      const snConflict = await Equipment.findOne({ where: { serialNumber: trimmedSN } });
+    if (normalizedSerialNumber) {
+      const snConflict = await Equipment.findOne({ where: { serialNumber: normalizedSerialNumber } });
       if (snConflict) {
         return res.status(409).json({
-          error: `Serial number '${trimmedSN}' already exists. Each equipment must have a unique serial number.`,
+          error: `Serial number '${normalizedSerialNumber}' already exists. Each equipment must have a unique serial number.`,
           conflict: { equipmentId: snConflict.equipmentId, name: snConflict.name, campus: snConflict.campus }
         });
       }
@@ -1124,10 +1184,10 @@ export const createEquipment = async (req, res) => {
       if (!setRows.length) {
         return res.status(404).json({ error: `Target PC Set '${trimmedSetId}' does not exist.` });
       }
-      if (Number(setRows[0].createdBy) !== Number(userId)) {
+      if (Number(setRows[0].createdBy) !== Number(userId) && !isAdminRole(sessionRole)) {
         const componentCount = await Equipment.count({ where: { setId: trimmedSetId } });
         if (componentCount === 0) {
-          return res.status(403).json({ error: "Only the PC set's creator can add its first component." });
+          return res.status(403).json({ error: "Only the PC set's creator or an administrator can add its first component." });
         }
       }
       const setLabId = Number(setRows[0].computerLabId || 0) || null;
@@ -1174,21 +1234,53 @@ export const createEquipment = async (req, res) => {
     const qrImage = await generateQrImage(qrCode);
     const qrGeneratedAt = new Date();
 
-    const equipment = await Equipment.create({
-      equipmentId, assetNumber, name: equipmentType, category: equipmentType, campus, laboratoryRoom, computerLabId: computerLab?.id || null,
-      status: nextStatus, dateAdded, qrCode, qrImage, qrGeneratedAt,
-      serialNumber: serialNumber ? String(serialNumber).trim() : null,
-      setId: setId ? String(setId).trim() : null,
-      manufacturer: manufacturer || null, model: model || null,
-      purchaseDate: purchaseDate || null, warrantyExpiry: warrantyExpiry || null,
-      condition: condition || 'good', location: location || null, remarks: remarks || null
+    const equipment = await sequelize.transaction(async (transaction) => {
+      const createdEquipment = await Equipment.create({
+        equipmentId, assetNumber, name: equipmentType, category: equipmentType, campus, laboratoryRoom, computerLabId: computerLab?.id || null,
+        status: nextStatus, dateAdded, qrCode, qrImage, qrGeneratedAt,
+        serialNumber: normalizedSerialNumber,
+        setId: setId ? String(setId).trim() : null,
+        manufacturer: manufacturer || null, model: model || null,
+        purchaseDate: purchaseDate || null, warrantyExpiry: warrantyExpiry || null,
+        condition: condition || 'good', location: location || null, remarks: remarks || null
+      }, { transaction });
+
+      if (accountableFaculty) {
+        const now = new Date();
+        const assignment = await EquipmentAssignment.create({
+          equipmentRecordId: createdEquipment.id,
+          facultyUserId: accountableFaculty.id,
+          assignedByAdminId: userId,
+          assignedAt: now
+        }, { transaction });
+        await EquipmentAuditTrail.create({
+          equipmentId: createdEquipment.id,
+          serialNumber: createdEquipment.serialNumber || null,
+          actionType: "accountability_assigned",
+          actionDescription: `${createdEquipment.equipmentId} (${createdEquipment.name}) was assigned to ${accountableFaculty.name}${accountableFaculty.email ? ` (${accountableFaculty.email})` : ""} when the equipment was created.`,
+          performedBy: userId,
+          performedByName: creatingUser?.name || "Administrator",
+          userRole: "admin",
+          afterState: {
+            accountableFaculty: {
+              id: accountableFaculty.id,
+              name: accountableFaculty.name,
+              email: accountableFaculty.email
+            },
+            assignmentId: assignment.id
+          },
+          actionTimestamp: now
+        }, { transaction });
+      }
+
+      return createdEquipment;
     });
 
     await logAuditEntry(req, {
       action: "Equipment Created",
       module: "Equipment Inventory",
       resourceId: equipment.equipmentId,
-      description: `Equipment ${equipment.equipmentId} (${equipment.name}) was added to ${campus} campus.${equipment.serialNumber ? ` SN: ${equipment.serialNumber}.` : ''}${equipment.setId ? ` Set: ${equipment.setId}.` : ''}`
+      description: `Equipment ${equipment.equipmentId} (${equipment.name}) was added to ${campus} campus.${equipment.serialNumber ? ` SN: ${equipment.serialNumber}.` : ''}${equipment.setId ? ` Set: ${equipment.setId}.` : ''}${accountableFaculty ? ` Assigned to MR Faculty ${accountableFaculty.name}.` : ''}`
     });
 
     // Recalculate set status if assigned to a set
@@ -1419,6 +1511,113 @@ export const getEquipmentCategories = async (req, res) => {
     res.json(categories.filter((category) => !archivedIds.includes(String(category.id))));
   } catch (error) {
     res.status(500).json({ error: "Failed to load categories." });
+  }
+};
+
+export const checkEquipmentSerialAvailability = async (req, res) => {
+  const serialNumber = String(req.query?.serialNumber || "").trim();
+  if (!serialNumber) {
+    return res.status(400).json({ available: false, error: "Enter a serial number." });
+  }
+  if (!req.session?.userId) {
+    return res.status(401).json({ available: false, error: "Please sign in to check the serial number." });
+  }
+  if (!isAdminRole(req.session?.userRole) && !isTechnicianRole(req.session?.userRole)) {
+    return res.status(403).json({ available: false, error: "Only inventory staff can check serial numbers." });
+  }
+
+  try {
+    const conflict = await Equipment.findOne({
+      where: { serialNumber },
+      attributes: ["equipmentId", "name", "serialNumber"]
+    });
+    if (conflict) {
+      return res.status(409).json({
+        available: false,
+        serialNumber,
+        equipmentId: conflict.equipmentId,
+        name: conflict.name,
+        error: `Serial number '${serialNumber}' already exists on ${conflict.equipmentId} (${conflict.name}). Choose another serial number.`
+      });
+    }
+    return res.json({ available: true, serialNumber });
+  } catch (error) {
+    console.error("[equipment] Failed to check serial availability:", error);
+    return res.status(500).json({ available: false, error: "Failed to check serial availability." });
+  }
+};
+
+export const recognizeEquipmentSerial = async (req, res) => {
+  const userId = req.session?.userId;
+  const userRole = req.session?.userRole;
+  if (!userId) {
+    return res.status(401).json({ error: "Please sign in to scan an equipment serial number." });
+  }
+  if (!isAdminRole(userRole) && !isTechnicianRole(userRole)) {
+    return res.status(403).json({ error: "Only inventory staff can scan equipment serial numbers." });
+  }
+  if (!takeSerialRecognitionSlot(userId)) {
+    res.set("Retry-After", "60");
+    return res.status(429).json({ error: "Too many serial scans. Please wait a minute and try again." });
+  }
+
+  const { imageDataUrl, itemType = "" } = req.body || {};
+  if (typeof imageDataUrl !== "string" || imageDataUrl.length > 6 * 1024 * 1024) {
+    return res.status(400).json({ error: "The label image is missing or too large. Choose a smaller image and try again." });
+  }
+  if (typeof itemType !== "string" || itemType.length > 100) {
+    return res.status(400).json({ error: "The serial scan details are invalid." });
+  }
+
+  try {
+    const result = await recognizeSerialNumberFromImage({ imageDataUrl, itemType });
+    return res.json(result);
+  } catch (error) {
+    const status = error instanceof SerialNumberRecognitionError ? error.status : 502;
+    const code = error instanceof SerialNumberRecognitionError ? error.code : "SERIAL_RECOGNITION_FAILED";
+    console.error("[equipment] AI serial recognition failed:", { status, code, message: error.message });
+    return res.status(status).json({
+      error: code === "AI_NOT_CONFIGURED"
+        ? "Serial scanning is not configured. Contact an administrator."
+        : code === "INVALID_IMAGE"
+          ? error.message
+          : status === 504
+            ? "Serial reading took too long. Please try again."
+            : "Could not read the label. Please retry or enter the serial manually."
+    });
+  }
+};
+
+export const getNextEquipmentSerial = async (req, res) => {
+  const categoryName = normalizeEquipmentType(req.query?.category);
+  if (!categoryName || categoryName.length > 100) {
+    return res.status(400).json({ error: "Choose an equipment type to get its serial suggestion." });
+  }
+  if (!req.session?.userId) {
+    return res.status(401).json({ error: "Please sign in to get an equipment serial suggestion." });
+  }
+  if (!isAdminRole(req.session?.userRole) && !isTechnicianRole(req.session?.userRole)) {
+    return res.status(403).json({ error: "Only inventory staff can get an equipment serial suggestion." });
+  }
+
+  try {
+    const userCampus = await getUserCampusFromSession(req);
+    if (!userCampus) {
+      return res.status(403).json({ error: "Your account must have an assigned campus to add equipment." });
+    }
+    const categoryPrefix = await getCategoryPrefix(categoryName);
+    const prefix = `${categoryPrefix}-SN-`;
+    const existingSerials = await Equipment.findAll({
+      attributes: ["serialNumber"],
+      where: {
+        serialNumber: { [Op.like]: `${prefix}%` }
+      },
+      raw: true
+    });
+    return res.json(getNextEquipmentSerialSuggestion(prefix, existingSerials.map((record) => record.serialNumber)));
+  } catch (error) {
+    console.error("[equipment] Failed to generate a serial number suggestion:", error);
+    return res.status(500).json({ error: "Failed to get the next equipment serial suggestion." });
   }
 };
 
@@ -2151,11 +2350,12 @@ export const getEquipmentScanHistory = async (req, res) => {
     if (!["faculty", "instructor", "student", "admin", "administrator", "technician"].includes(role)) {
       return res.status(403).json({ error: "You do not have permission to view equipment scan history." });
     }
-    if (!authContext.campus) {
+    const canReviewCampusActivity = ["technician", "admin", "administrator"].includes(role);
+    if (!authContext.campus && !canReviewCampusActivity) {
       return res.status(403).json({ error: "Your account must be assigned to a campus to view equipment scan history." });
     }
 
-    const campusVariants = getCampusVariants(authContext.campus);
+    const campusVariants = authContext.campus ? getCampusVariants(authContext.campus) : [];
     const isFaculty = ["faculty", "instructor"].includes(role);
     const assignedEquipmentIds = isFaculty
       ? [...new Set((await EquipmentAssignment.findAll({
@@ -2166,10 +2366,30 @@ export const getEquipmentScanHistory = async (req, res) => {
     const assignedEquipmentFilter = assignedEquipmentIds.length
       ? " OR eat.equipmentId IN (?)"
       : "";
-    const canReviewCampusActivity = ["technician", "admin", "administrator"].includes(role);
     const actorFilter = canReviewCampusActivity
       ? "1 = 1"
       : `(eat.performedBy = ?${assignedEquipmentFilter})`;
+    const archivedAuditIds = await getArchivedEntityIds("equipment-audit-log");
+    const archivedMaintenanceIds = await getArchivedEntityIds("maintenance-report");
+    const archivedIssueRows = archivedAuditIds.length
+      ? await sequelize.query(
+          `SELECT JSON_UNQUOTE(JSON_EXTRACT(afterState, '$.maintenanceRequestId')) AS maintenanceRequestId
+           FROM equipment_audit_trail
+           WHERE id IN (?) AND actionType = ?`,
+          { replacements: [archivedAuditIds, "equipment_issue_reported"], type: QueryTypes.SELECT }
+        )
+      : [];
+    const archivedMaintenanceRequestIds = [...new Set([
+      ...archivedMaintenanceIds,
+      ...archivedIssueRows.map((row) => row.maintenanceRequestId).filter(Boolean)
+    ].map(String))];
+    const archivedAuditFilter = archivedAuditIds.length ? "AND eat.id NOT IN (?)" : "";
+    const archivedMaintenanceFilter = archivedMaintenanceIds.length
+      ? `AND (eat.actionType <> 'equipment_issue_reported'
+          OR JSON_UNQUOTE(JSON_EXTRACT(eat.afterState, '$.maintenanceRequestId')) IS NULL
+          OR JSON_UNQUOTE(JSON_EXTRACT(eat.afterState, '$.maintenanceRequestId')) NOT IN (?))`
+      : "";
+    const campusFilter = canReviewCampusActivity ? "" : "AND e.campus IN (?)";
     const data = await sequelize.query(
       `SELECT eat.id, eat.equipmentId, eat.serialNumber, eat.actionType, eat.actionDescription,
               eat.performedBy, eat.performedByName, eat.actionTimestamp, e.name AS equipmentName,
@@ -2184,18 +2404,22 @@ export const getEquipmentScanHistory = async (req, res) => {
        INNER JOIN equipment e ON e.id = eat.equipmentId
        LEFT JOIN users u ON u.id = eat.performedBy
        WHERE eat.actionType IN (?, ?)
+         ${archivedAuditFilter}
+         ${archivedMaintenanceFilter}
          AND ${actorFilter}
-         AND e.campus IN (?)
+         ${campusFilter}
        ORDER BY eat.actionTimestamp DESC
        LIMIT 200`,
       {
         replacements: [
           "equipment_scanned",
           "equipment_issue_reported",
+          ...(archivedAuditIds.length ? [archivedAuditIds] : []),
+          ...(archivedMaintenanceIds.length ? [archivedMaintenanceIds] : []),
           ...(!canReviewCampusActivity
             ? [authContext.userId, ...(assignedEquipmentIds.length ? [assignedEquipmentIds] : [])]
             : []),
-          campusVariants
+          ...(!canReviewCampusActivity ? [campusVariants] : [])
         ],
         type: QueryTypes.SELECT
       }
@@ -2241,7 +2465,8 @@ export const getEquipmentScanHistory = async (req, res) => {
 
     return res.json({
       data,
-      meta: { total: data.length, limit: 200 }
+      meta: { total: data.length, limit: 200 },
+      archivedMaintenanceRequestIds
     });
   } catch (error) {
     console.error("[equipment] Failed to load equipment scan history:", error);

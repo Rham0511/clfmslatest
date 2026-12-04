@@ -298,6 +298,15 @@ html body.app-shell.facilities-embedded .facilities-main {
     flex-shrink: 0;
 }
 
+.sidebar-logo-image {
+    display: block;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: 0 0 2.75rem;
+    border-radius: 0.82rem;
+    object-fit: cover;
+}
+
 .sidebar-brand-copy {
     display: flex;
     flex-direction: column;
@@ -2813,7 +2822,7 @@ html.theme-light body.app-shell :is(
 
 html.theme-light body:is(.app-shell, .faculty-borrow-equipment-page, .faculty-page, .faculty-portal):not(.reports-page):not(.faculty-dashboard-page)
     :is(.main-container.theme-light, .page-shell.theme-light, .audit-page-content.theme-light)
-    *:not(i):not(svg):not(path):not(canvas) {
+    *:not(i):not(svg):not(path):not(canvas):not(.schedule-event):not(.schedule-event *):not(.schedule-lab-filter):not(.schedule-lab-filter *):not(.borrow-request-page-button):not(.borrow-request-view-button) {
     color: #111827 !important;
 }
 
@@ -2914,10 +2923,10 @@ html.theme-light body:is(.app-shell, .faculty-borrow-equipment-page, .faculty-pa
 
 html.theme-light body:is(.app-shell, .faculty-borrow-equipment-page, .faculty-page, .faculty-portal):not(.faculty-dashboard-page)
     :is(.main-container.theme-light, .page-shell.theme-light, .audit-page-content.theme-light)
-    button:not([class*="danger"]):not([class*="delete"]):not([class*="red"]):not([class*="rose"]),
+    button:not([class*="danger"]):not([class*="delete"]):not([class*="red"]):not([class*="rose"]):not(.schedule-event):not(.schedule-lab-filter):not(.borrow-tab-button):not(.borrow-request-page-button):not(.borrow-request-view-button),
 html.theme-light body:is(.app-shell, .faculty-borrow-equipment-page, .faculty-page, .faculty-portal):not(.faculty-dashboard-page)
     :is(.main-container.theme-light, .page-shell.theme-light, .audit-page-content.theme-light)
-    [role="button"]:not([class*="danger"]):not([class*="delete"]):not([class*="red"]):not([class*="rose"]) {
+    [role="button"]:not([class*="danger"]):not([class*="delete"]):not([class*="red"]):not([class*="rose"]):not(.schedule-event):not(.schedule-lab-filter) {
     border-color: #bfd5c5 !important;
     background-color: #edf6ef !important;
 }
@@ -4104,6 +4113,15 @@ html body #sidebar .sidebar-logo > i {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 5px 16px rgba(34, 197, 94, .1) !important;
 }
 
+html body #sidebar .sidebar-logo > .sidebar-logo-image {
+    box-sizing: border-box !important;
+    width: 2.75rem !important;
+    height: 2.75rem !important;
+    flex: 0 0 2.75rem !important;
+    border-radius: .82rem !important;
+    object-fit: cover !important;
+}
+
 html body #sidebar .sidebar-brand-copy {
     display: flex !important;
     min-width: 0 !important;
@@ -4475,7 +4493,7 @@ body.app-shell :is(
     .technician-profile-header,
     .page-heading,
     .hero
-) h1 {
+):not(.facilities-heading) h1 {
     display: none !important;
 }
 
@@ -4562,7 +4580,7 @@ html body.app-shell .comlab-slim-page-header:not(#comlab-header-specificity):not
     padding: 0 !important;
 }
 
-html body.app-shell .comlab-slim-page-header:not(#comlab-header-specificity):not(#comlab-header-specificity-2)
+html body.app-shell .comlab-slim-page-header:not(.facilities-heading):not(#comlab-header-specificity):not(#comlab-header-specificity-2)
     :is(h1, h2, .page-title, .header-title, .student-page-title, .page-header-title, .comlab-page-heading-title, p, .header-meta, .header-subtitle, .student-page-subtitle, .page-header-subtitle, .dashboard-header-details) {
     display: none !important;
 }
@@ -4677,7 +4695,7 @@ html body.app-shell .comlab-slim-page-header:not(#comlab-header-specificity):not
 }
 
 @media (max-width: 768px) {
-    html body.app-shell.student-portal:not(.app-content-embedded):not(.facilities-embedded)
+    html body.app-shell:not(.app-content-embedded):not(.facilities-embedded)
         .comlab-slim-page-header:not(#comlab-header-specificity):not(#comlab-header-specificity-2) {
         inset: env(safe-area-inset-top, 0px) 0 auto 0 !important;
         width: 100% !important;
@@ -4716,6 +4734,40 @@ html body.app-shell .comlab-slim-page-header:not(#comlab-header-specificity):not
         :is(.system-profile-badge, .student-page-user, .user-profile, .faculty-profile-link) {
         gap: .35rem !important;
         padding-right: .4rem !important;
+    }
+
+    html body.app-shell.system-layout-page.admin-dashboard-page .comlab-slim-page-header:not(#comlab-header-specificity):not(#comlab-header-specificity-2)
+        .system-dashboard-heading-actions .system-profile-badge {
+        box-sizing: border-box !important;
+        width: 2.1rem !important;
+        min-width: 2.1rem !important;
+        max-width: 2.1rem !important;
+        min-height: 2.1rem !important;
+        flex: 0 0 2.1rem !important;
+        gap: 0 !important;
+        overflow: hidden !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 50% !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    html body.app-shell.system-layout-page.admin-dashboard-page .comlab-slim-page-header:not(#comlab-header-specificity):not(#comlab-header-specificity-2)
+        .system-dashboard-heading-actions .system-profile-badge-avatar {
+        box-sizing: border-box !important;
+        width: 1.75rem !important;
+        height: 1.75rem !important;
+        min-width: 1.75rem !important;
+        flex: 0 0 1.75rem !important;
+        overflow: hidden !important;
+        border-radius: 50% !important;
+        box-shadow: 0 0 0 1px rgba(110, 231, 183, .72) !important;
+    }
+
+    html body.app-shell.system-layout-page.admin-dashboard-page .comlab-slim-page-header:not(#comlab-header-specificity):not(#comlab-header-specificity-2)
+        .system-dashboard-heading-actions .system-profile-badge-copy {
+        display: none !important;
     }
 }
 
@@ -4915,10 +4967,15 @@ html body.app-shell #comlab-help-panel .comlab-help-header {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: .75rem !important;
-    padding: .85rem 1rem !important;
+    gap: .45rem !important;
+    padding: .6rem .75rem !important;
     border-bottom: 1px solid rgba(110, 231, 183, .16) !important;
     background: rgba(16, 55, 37, .82) !important;
+}
+
+html body.app-shell #comlab-help-panel .comlab-help-header > div:first-child {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
 }
 
 html body.app-shell #comlab-help-panel .comlab-help-header h2,
@@ -4928,29 +4985,31 @@ html body.app-shell #comlab-help-panel .comlab-help-header p {
 
 html body.app-shell #comlab-help-panel .comlab-help-header h2 {
     color: #ecfdf5 !important;
-    font-size: 1rem !important;
+    font-size: .92rem !important;
     font-weight: 800 !important;
+    white-space: nowrap !important;
 }
 
 html body.app-shell #comlab-help-panel .comlab-help-header p {
-    margin-top: .15rem !important;
-    color: #9dcab1 !important;
-    font-size: .72rem !important;
+    display: none !important;
 }
 
 html body.app-shell #comlab-help-panel .comlab-help-header-actions {
     display: flex !important;
+    flex: 0 0 auto !important;
     align-items: center !important;
-    gap: .35rem !important;
+    gap: .25rem !important;
 }
 
 html body.app-shell #comlab-help-panel .comlab-help-header-actions button {
     display: inline-flex !important;
+    width: 2rem !important;
+    min-width: 2rem !important;
     min-height: 2rem !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: .3rem !important;
-    padding: .35rem .5rem !important;
+    gap: 0 !important;
+    padding: 0 !important;
     border: 1px solid rgba(167, 243, 208, .2) !important;
     border-radius: .6rem !important;
     background: rgba(2, 18, 12, .28) !important;
@@ -4959,6 +5018,10 @@ html body.app-shell #comlab-help-panel .comlab-help-header-actions button {
     font-size: .7rem !important;
     font-weight: 700 !important;
     cursor: pointer !important;
+}
+
+html body.app-shell #comlab-help-panel .comlab-help-header-actions button span {
+    display: none !important;
 }
 
 html body.app-shell #comlab-help-panel .comlab-help-header-actions .comlab-help-close {
@@ -5086,9 +5149,9 @@ html body.app-shell #comlab-help-panel .comlab-help-messages {
     min-height: 7rem !important;
     flex: 1 1 auto !important;
     flex-direction: column !important;
-    gap: .55rem !important;
+    gap: .4rem !important;
     overflow-y: auto !important;
-    padding: .85rem !important;
+    padding: .65rem !important;
     overscroll-behavior: contain !important;
 }
 
@@ -5108,6 +5171,35 @@ html body.app-shell #comlab-help-panel .comlab-help-answer {
     border-top-left-radius: .25rem !important;
     background: #142a1f !important;
     color: #e1f4e8 !important;
+}
+
+html body.app-shell #comlab-help-panel .comlab-help-suggestions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+    gap: .3rem !important;
+    margin-top: auto !important;
+    padding-top: .2rem !important;
+}
+
+html body.app-shell #comlab-help-panel .comlab-help-suggestions button {
+    width: fit-content !important;
+    max-width: 100% !important;
+    padding: .36rem .5rem !important;
+    border: 1px solid rgba(110, 231, 183, .2) !important;
+    border-radius: .65rem !important;
+    background: rgba(20, 42, 31, .75) !important;
+    color: #cbe8d6 !important;
+    font: inherit !important;
+    font-size: .66rem !important;
+    line-height: 1.35 !important;
+    text-align: left !important;
+    cursor: pointer !important;
+}
+
+html body.app-shell #comlab-help-panel .comlab-help-suggestions button:hover {
+    border-color: rgba(52, 211, 153, .55) !important;
+    background: rgba(16, 68, 43, .76) !important;
 }
 
 html body.app-shell #comlab-help-panel .comlab-help-question {
@@ -5709,7 +5801,7 @@ html.theme-light :is(.panel, .card, .dashboard-card, .table-card, .report-card) 
     color: #1f2937 !important;
 }
 
-html.theme-light :is(.panel, .card, .dashboard-card, .table-card, .report-card) :is(p:not(.btn), span:not(.badge):not([class*="badge-"]):not(.status-badge), small, .text-muted, .sub, .card-subtitle, .panel-subtitle) {
+html.theme-light :is(.panel, .card, .dashboard-card, .table-card, .report-card) :is(p:not(.btn), span:not(.badge):not([class*="badge-"]):not(.status-badge), small, .text-muted, .sub, .card-subtitle, .panel-subtitle):not(.schedule-event):not(.schedule-event *) {
     color: #64748b !important;
 }
 
@@ -6115,12 +6207,16 @@ body.app-shell .system-dashboard-heading .system-profile-badge-avatar.has-profil
     border-radius: inherit;
 }
 
-html.theme-light body.app-shell.admin-dashboard-page #mainContainer #maintenance-monitoring :is(.status-badge.status-pending, .status-badge.status-in-progress, .status-badge.status-resolved, .status-badge.status-rejected, .status-badge.status-cancelled, .status-badge.status-secondary) {
+html.theme-light body.app-shell.admin-dashboard-page #mainContainer #maintenance-monitoring :is(.status-badge.status-in-review, .status-badge.status-pending, .status-badge.status-in-progress, .status-badge.status-resolved, .status-badge.status-rejected, .status-badge.status-cancelled, .status-badge.status-secondary) {
     box-shadow: none !important;
 }
 
 html.theme-light body.app-shell.admin-dashboard-page #mainContainer #maintenance-monitoring .status-badge.status-pending {
     border-color: #eab308 !important; background: #fef3c7 !important; color: #854d0e !important;
+}
+html.theme-light body.app-shell.admin-dashboard-page #mainContainer #maintenance-monitoring .status-badge.status-in-review,
+html.theme-light body.app-shell.admin-dashboard-page #mainContainer #maintenanceDetailsModal .status-badge.status-in-review {
+    border-color: #a5b4fc !important; background: #eef2ff !important; color: #3730a3 !important;
 }
 html.theme-light body.app-shell.admin-dashboard-page #mainContainer #maintenance-monitoring .status-badge.status-in-progress {
     border-color: #38bdf8 !important; background: #e0f2fe !important; color: #075985 !important;
@@ -6130,6 +6226,16 @@ html.theme-light body.app-shell.admin-dashboard-page #mainContainer #maintenance
 }
 html.theme-light body.app-shell.admin-dashboard-page #mainContainer #maintenance-monitoring :is(.status-badge.status-rejected, .status-badge.status-cancelled) {
     border-color: #f87171 !important; background: #fee2e2 !important; color: #991b1b !important;
+}
+html.theme-dark body.app-shell.admin-dashboard-page #mainContainer #maintenance-monitoring .status-badge.status-in-review,
+html.theme-dark body.app-shell.admin-dashboard-page #mainContainer #maintenanceDetailsModal .status-badge.status-in-review {
+    border-color: #6366f1 !important; background: #1e1b4b !important; color: #c7d2fe !important;
+}
+html.theme-dark body.app-shell.admin-dashboard-page #mainContainer #maintenance-monitoring .status-dot-in-review {
+    background: #818cf8 !important;
+}
+html.theme-light body.app-shell.admin-dashboard-page #mainContainer #maintenance-monitoring .status-dot-in-review {
+    background: #6366f1 !important;
 }
 
 html.theme-light body.app-shell.admin-dashboard-page #mainContainer #maintenance-monitoring .maintenance-details-button,

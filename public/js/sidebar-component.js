@@ -16,13 +16,13 @@ const defaultSidebarItems = [
   { label: 'Equipment Assignment', href: '/equipment-assignment', icon: 'fas fa-user-check' },
   { label: 'Equipment Availability', href: '/admin-dashboard#equipment-availability', icon: 'fas fa-chart-simple' },
   { label: 'Computer Labs', href: '/page/computer-labs', icon: 'fas fa-building' },
-  { label: 'Faculty Management', href: '/faculty-management', icon: 'fas fa-chalkboard-user' },
   { label: 'Equipment Borrowed', href: '/borrow-equipment', icon: 'fas fa-people-carry' },
   { label: 'Laboratory Schedules', href: '/page/laboratory-schedules', icon: 'fas fa-calendar-alt' },
   { label: 'Reports', href: '/page/reports', icon: 'fas fa-file-pdf' },
   { label: 'Technician Accomplishments', href: '/technician-accomplishments', icon: 'fas fa-clipboard-check' },
   { label: 'Audits', href: '/page/audit-logs', icon: 'fas fa-shield-halved' },
   { label: 'Archived Records', href: '/archived-records', icon: 'fas fa-box-archive' },
+  { label: 'User Management', href: '/user-management', icon: 'fas fa-user-gear' },
   { label: 'Logout', href: '/logout', icon: 'fas fa-right-from-bracket' }
 ];
 
@@ -33,8 +33,10 @@ if (isAppContentEmbeddedPage) document.body?.classList.add('app-content-embedded
 
 const defaultSidebarHeader = {
   iconClass: 'fas fa-server',
-  logoText: 'ComLab',
-  tagline: 'Laboratory Facilities Management'
+  logoSrc: '/images/comlab-app-192.png',
+  logoText: '',
+  tagline: 'Computer Laboratory Facilities',
+  brandSubtitle: 'Management System'
 };
 
 function getSidebarConfig() {
@@ -64,6 +66,20 @@ function getSidebarConfig() {
   return window.sidebarConfig || {};
 }
 
+function moveAuditsBeforeLogout(items) {
+  const auditsIndex = items.findIndex((item) =>
+    normalizeRoute(String(item.href || '').split(/[?#]/, 1)[0]) === '/page/audit-logs' ||
+    String(item.label || '').trim().toLowerCase() === 'audits'
+  );
+  if (auditsIndex < 0) return items;
+  const [auditsItem] = items.splice(auditsIndex, 1);
+  const logoutIndex = items.findIndex((item) =>
+    normalizeRoute(String(item.href || '').split(/[?#]/, 1)[0]) === '/logout'
+  );
+  items.splice(logoutIndex >= 0 ? logoutIndex : items.length, 0, auditsItem);
+  return items;
+}
+
 function getSidebarItems() {
   const config = getSidebarConfig();
   const isAdminShell = document.body.classList.contains('admin-shell');
@@ -81,9 +97,9 @@ function getSidebarItems() {
           items.splice(logoutIndex >= 0 ? logoutIndex : items.length, 0, item);
         }
       };
-      insertAdminItem({ label: 'Faculty Management', href: '/faculty-management', icon: 'fas fa-chalkboard-user' });
       insertAdminItem({ label: 'User Management', href: '/user-management', icon: 'fas fa-user-gear' });
       insertAdminItem({ label: 'Technician Accomplishments', href: '/technician-accomplishments', icon: 'fas fa-clipboard-check' });
+      insertAdminItem({ label: 'Audits', href: '/page/audit-logs', icon: 'fas fa-shield-halved' });
       const archivedItem = items.find((item) =>
         normalizeRoute(String(item.href || '').split(/[?#]/, 1)[0]) === '/archived-records' ||
         String(item.label || '').trim().toLowerCase() === 'archived records'
@@ -129,8 +145,25 @@ function getSidebarItems() {
         : items;
     }
 
-    return normalizeAdminFacilityItems(items)
-      .filter((item) => normalizeRoute(String(item.href || '').split(/[?#]/, 1)[0]) !== '/page/laboratory-schedules');
+    const adminItems = normalizeAdminFacilityItems(items)
+      .filter((item) => {
+        const path = normalizeRoute(String(item.href || '').split(/[?#]/, 1)[0]);
+        const label = String(item.label || '').trim().toLowerCase();
+        return path !== '/page/laboratory-schedules' &&
+          path !== '/faculty-management' &&
+          label !== 'faculty management';
+      });
+    const userManagementIndex = adminItems.findIndex((item) =>
+      normalizeRoute(String(item.href || '').split(/[?#]/, 1)[0]) === '/user-management'
+    );
+    if (userManagementIndex >= 0) {
+      const [userManagementItem] = adminItems.splice(userManagementIndex, 1);
+      const logoutIndex = adminItems.findIndex((item) =>
+        normalizeRoute(String(item.href || '').split(/[?#]/, 1)[0]) === '/logout'
+      );
+      adminItems.splice(logoutIndex >= 0 ? logoutIndex : adminItems.length, 0, userManagementItem);
+    }
+    return moveAuditsBeforeLogout(adminItems);
   }
 
   // Fallback: if page indicates student portal, show student-specific items
@@ -151,7 +184,7 @@ function getSidebarItems() {
     .toLowerCase()
     .replace(/[\s_-]+/g, '');
   return role.includes('admin') || isAdminShell
-    ? normalizeAdminFacilityItems(defaultSidebarItems).filter((item) => normalizeRoute(String(item.href || '').split(/[?#]/, 1)[0]) !== '/page/laboratory-schedules')
+    ? moveAuditsBeforeLogout(normalizeAdminFacilityItems(defaultSidebarItems).filter((item) => normalizeRoute(String(item.href || '').split(/[?#]/, 1)[0]) !== '/page/laboratory-schedules'))
     : defaultSidebarItems;
 }
 
@@ -199,10 +232,12 @@ function normalizeAdminFacilityItems(sourceItems) {
 
 function getSidebarHeader() {
   const config = getSidebarConfig();
-  return {
+  const header = {
     ...defaultSidebarHeader,
     ...config,
   };
+  if (config.tagline && !config.brandSubtitle) header.brandSubtitle = '';
+  return header;
 }
 
 function normalizeRoute(path) {
@@ -241,6 +276,7 @@ function getActivePath() {
   }
 
   if (hash) {
+    if (pathname === '/faculty-borrow-equipment' && hash === '#borrow-requests') return aliasedPath;
     if (pathname === '/page/computer-labs' && hash === '#schedules') return aliasedPath;
     if (pathname === '/page/facilities') return aliasedPath;
     return `${aliasedPath}${hash}`;
@@ -297,17 +333,17 @@ function updateBorrowNotificationBadge(count) {
 
 window.syncSidebarPendingReportBadge = async function syncSidebarPendingReportBadge() {
   try {
-    const response = await fetch('/api/maintenance?status=Pending', { cache: 'no-store' });
+    const response = await fetch('/api/maintenance?status=In%20Review', { cache: 'no-store' });
     if (!response.ok) {
       updateSidebarNewReportsNotification(0);
       return 0;
     }
 
     const data = await response.json();
-    const pendingReports = Array.isArray(data) ? data : [];
-    const unreadCount = pendingReports.filter((report) => {
-      const status = String(report?.status || 'Pending').trim().toLowerCase();
-      return status === 'pending' || status === 'new';
+    const reviewReports = Array.isArray(data) ? data : [];
+    const unreadCount = reviewReports.filter((report) => {
+      const status = String(report?.status || '').trim().toLowerCase().replace(/[_-]+/g, ' ');
+      return status === 'in review' || status === 'under review';
     }).length;
 
     updateSidebarNewReportsNotification(unreadCount);
@@ -398,10 +434,15 @@ function renderSidebarComponent() {
           <i class="fas fa-xmark" aria-hidden="true"></i>
         </button>
         <div class="sidebar-logo">
-          <i class="${header.iconClass}"></i>
+          ${header.logoSrc
+            ? `<img class="sidebar-logo-image" src="${header.logoSrc}" alt="" aria-hidden="true">`
+            : `<i class="${header.iconClass}" aria-hidden="true"></i>`}
           <div class="sidebar-brand-copy">
-            <span class="sidebar-logo-text">${header.logoText}</span>
-            <p class="sidebar-tagline">${header.tagline}</p>
+            ${header.logoText ? `<span class="sidebar-logo-text">${header.logoText}</span>` : ''}
+            <p class="sidebar-tagline">
+              <span class="sidebar-tagline-primary">${header.tagline}</span>
+              ${header.brandSubtitle ? `<span class="sidebar-tagline-secondary">${header.brandSubtitle}</span>` : ''}
+            </p>
           </div>
         </div>
       </div>
@@ -562,6 +603,17 @@ function isInternalShellNavigation(url) {
   return !url.pathname.startsWith('/css/') && !url.pathname.startsWith('/js/') && !url.pathname.startsWith('/img/');
 }
 
+function placeHeaderTitleAfterMenuToggle(headingMain, title) {
+  const menuToggle = Array.from(headingMain.children).find((element) =>
+    element.matches('#mobileMenuToggle, .menu-toggle')
+  );
+  if (menuToggle) {
+    headingMain.insertBefore(title, menuToggle.nextSibling);
+    return;
+  }
+  headingMain.prepend(title);
+}
+
 function updateAppShellHeader(frameDocument, requestedUrl) {
   const header = document.querySelector('.comlab-slim-page-header');
   const titleSelector = 'h1, .page-title, .header-title, .student-page-title, .page-header-title, .comlab-page-heading-title';
@@ -583,7 +635,10 @@ function updateAppShellHeader(frameDocument, requestedUrl) {
     return !itemUrl.hash && !itemUrl.searchParams.has('view');
   }) || matchingItems[0];
   const pageTitleOverride = frameDocument?.querySelector('meta[name="app-page-title"]')?.content?.trim();
-  let pageTitle = pageTitleOverride || matchingItem?.label || rawPageTitle.split(/\s*[|•]\s*/)[0].trim();
+  const isSharedAdminDashboard = frameDocument?.body?.classList.contains('admin-dashboard-page');
+  let pageTitle = isSharedAdminDashboard && matchingItem && matchingItem.label !== 'Dashboard'
+    ? matchingItem.label
+    : pageTitleOverride || matchingItem?.label || rawPageTitle.split(/\s*[|•]\s*/)[0].trim();
   if (/^comlab student portal$/i.test(pageTitle)) {
     pageTitle = frameDocument?.querySelector('.system-dashboard-heading h1')?.textContent.trim() || pageTitle;
   }
@@ -601,9 +656,7 @@ function updateAppShellHeader(frameDocument, requestedUrl) {
     else target.prepend(title);
   }
   const headingMain = header.querySelector('.system-dashboard-heading-main, .header-left, .student-page-heading, .heading-copy');
-  if (headingMain && title.parentElement !== headingMain) {
-    headingMain.prepend(title);
-  }
+  if (headingMain) placeHeaderTitleAfterMenuToggle(headingMain, title);
   title.textContent = pageTitle;
   title.style.setProperty('display', 'block', 'important');
   title.style.setProperty(
@@ -757,7 +810,7 @@ function loadAdminContent(url, { updateHistory = true, direction = 'forward' } =
       }
       frameDocument.body?.classList.add('app-content-embedded');
       frameDocument.querySelectorAll(
-        '#shared-sidebar, .sidebar-overlay, .sidebar, .comlab-slim-page-header, .comlab-page-header-spacer, .audit-header-spacer, .top-header, #mobileMenuToggle'
+        '#shared-sidebar, .sidebar-overlay, .sidebar, .comlab-slim-page-header, .facilities-heading, .comlab-page-header-spacer, .audit-header-spacer, .top-header, #mobileMenuToggle'
       ).forEach((element) => element.remove());
       if (
         frameDocument.body?.classList.contains('student-portal')
@@ -933,10 +986,20 @@ function setProfileAvatarContent(element, initials, photoUrl) {
     element.style.setProperty('border', '0', 'important');
     element.style.setProperty('border-radius', '50%', 'important');
   }
+  const restoreFallback = () => {
+    if (element.dataset.profileAvatarFallback === 'icon') {
+      const icon = document.createElement('i');
+      icon.className = 'fas fa-user';
+      icon.setAttribute('aria-hidden', 'true');
+      element.replaceChildren(icon);
+    } else {
+      element.textContent = initials;
+    }
+    element.classList.remove('has-profile-photo');
+  };
   const url = typeof photoUrl === 'string' ? photoUrl.trim() : '';
   if (!url) {
-    element.textContent = initials;
-    element.classList.remove('has-profile-photo');
+    restoreFallback();
     return;
   }
 
@@ -972,8 +1035,7 @@ function setProfileAvatarContent(element, initials, photoUrl) {
     image.style.setProperty('-webkit-clip-path', 'circle(50% at 50% 50%)', 'important');
   }
   image.addEventListener('error', () => {
-    element.textContent = initials;
-    element.classList.remove('has-profile-photo');
+    restoreFallback();
   }, { once: true });
   element.replaceChildren(image);
   element.classList.add('has-profile-photo');
@@ -1139,7 +1201,12 @@ function hydrateAuthenticatedProfileNames() {
   const user = window.__CURRENT_USER__ || {};
   const isTechnician = String(user.role || window.__CURRENT_USER_ROLE__ || '').toLowerCase().includes('technician')
     || document.body.classList.contains('technician-portal');
-  const displayName = [user.fullName, user.displayName, user.name]
+  const useFacilitiesMobileProfileIcon = document.body.classList.contains('admin-facilities-page')
+    && window.matchMedia('(max-width: 1023px)').matches;
+  const displayName = document.body.classList.contains('admin-facilities-page')
+    ? [user.name, user.fullName, user.displayName]
+      .find(value => typeof value === 'string' && value.trim()) || ''
+    : [user.fullName, user.displayName, user.name]
     .find(value => typeof value === 'string' && value.trim()) || (isTechnician ? 'Technician' : '');
   const currentRole = String(user.role || window.__CURRENT_USER_ROLE__ || '').trim();
   const normalizedRole = currentRole.toLowerCase().replace(/[\s_-]+/g, '');
@@ -1170,7 +1237,10 @@ function hydrateAuthenticatedProfileNames() {
       });
     document.querySelectorAll('.system-profile-badge-avatar, .user-avatar, [data-user-initials]:not(.student-page-user-initials), [data-tech-initials], [data-tech-header-initials], [data-tech-avatar], #adminAvatar, #adminBadgeAvatar')
       .forEach(element => {
-        setProfileAvatarContent(element, initials, user.photo || user.photoUrl || user.avatarUrl || user.avatar || '');
+        const photoUrl = useFacilitiesMobileProfileIcon
+          ? ''
+          : user.photo || user.photoUrl || user.avatarUrl || user.avatar || '';
+        setProfileAvatarContent(element, initials, photoUrl);
       });
     document.querySelectorAll('.system-profile-badge, .technician-profile-identity').forEach(element => {
       element.setAttribute('aria-label', `${displayName}, ${displayRole || 'Technician'}`);
@@ -1186,6 +1256,11 @@ function hydrateAuthenticatedProfileNames() {
 }
 
 async function hydrateAuthenticatedProfilePhoto() {
+  if (
+    document.body.classList.contains('admin-facilities-page')
+    && window.matchMedia('(max-width: 1023px)').matches
+  ) return;
+
   try {
     const response = await fetch('/api/profile', { credentials: 'same-origin', cache: 'no-store' });
     if (!response.ok) return;
@@ -1209,6 +1284,18 @@ function ensureCompactPageHeaderTitles() {
   const selector = '.system-dashboard-heading, .top-header, .student-page-header, .attendance-page-header, .page-header-card, .technician-profile-header, .page-heading, .hero, .audit-page-heading';
   const titleSelector = 'h1, .page-title, .header-title, .student-page-title, .page-header-title';
   const documentTitle = String(document.title || '').split(/\s*[|•]\s*/)[0].trim();
+  if (document.body.classList.contains('admin-dashboard-page')) {
+    const currentPath = normalizeRoute(window.location.pathname);
+    const routeTitle = getSidebarItems().find((item) =>
+      normalizeRoute(new URL(item.href, window.location.href).pathname) === currentPath
+    )?.label;
+    if (routeTitle && routeTitle !== 'Dashboard') {
+      document.querySelectorAll('.system-dashboard-heading h1').forEach((heading) => {
+        heading.textContent = routeTitle;
+      });
+      document.title = `${routeTitle} | ComLab Admin`;
+    }
+  }
   const headers = Array.from(document.querySelectorAll(selector));
 
   headers.forEach((header) => {
@@ -1231,6 +1318,17 @@ function ensureCompactPageHeaderTitles() {
       header.classList.add('comlab-slim-page-header');
       header.dataset.comlabManagedHeader = 'true';
       header.dataset.comlabFixedPageHeader = 'true';
+      const heading = header.querySelector(titleSelector);
+      const headingMain = header.querySelector('.system-dashboard-heading-main');
+      if (heading && headingMain) {
+        if (!headingMain.contains(heading)) headingMain.append(heading);
+        heading.style.setProperty('display', 'block', 'important');
+        heading.style.setProperty(
+          'color',
+          document.documentElement.classList.contains('theme-light') ? '#1F2937' : '#E6F5EC',
+          'important'
+        );
+      }
       if (!header.previousElementSibling?.matches('.comlab-page-header-spacer')) {
         const spacer = document.createElement('div');
         spacer.className = 'comlab-page-header-spacer';
@@ -1242,6 +1340,15 @@ function ensureCompactPageHeaderTitles() {
     if (header.matches('.page-heading') && document.body.classList.contains('computer-labs-admin-page')) {
       header.classList.add('comlab-slim-page-header');
       header.dataset.comlabFixedPageHeader = 'true';
+      let heading = header.querySelector(titleSelector);
+      if (!heading && documentTitle) {
+        heading = document.createElement('h1');
+        heading.className = 'comlab-page-heading-title';
+        header.insertBefore(heading, header.querySelector('.header-actions'));
+      }
+      if (heading?.classList.contains('comlab-page-heading-title') && documentTitle) {
+        heading.textContent = documentTitle;
+      }
       if (!header.previousElementSibling?.matches('.comlab-page-header-spacer')) {
         const spacer = document.createElement('div');
         spacer.className = 'comlab-page-header-spacer';
@@ -1270,9 +1377,7 @@ function ensureCompactPageHeaderTitles() {
     }
     const heading = header.querySelector(`${titleSelector}, .comlab-page-heading-title`);
     const headingMain = header.querySelector('.system-dashboard-heading-main, .header-left, .student-page-heading, .heading-copy');
-    if (heading && headingMain && heading.parentElement !== headingMain) {
-      headingMain.prepend(heading);
-    }
+    if (heading && headingMain) placeHeaderTitleAfterMenuToggle(headingMain, heading);
     if (heading) {
       heading.style.setProperty('display', 'block', 'important');
       heading.style.setProperty(
@@ -1680,13 +1785,7 @@ async function toggleTechnicianNotificationPanel(button) {
     : `${unreadCount} unread · ${totalCount} total`;
   headingCopy.append(title, summary);
   headingCopy.style.display = 'grid';
-  const markAllRead = document.createElement('button');
-  markAllRead.type = 'button';
-  markAllRead.className = 'comlab-notice-clear';
-  markAllRead.textContent = 'Mark all read';
-  markAllRead.disabled = unreadCount === 0 || failed;
-  markAllRead.dataset.comlabNotificationReadAll = 'true';
-  header.append(headingCopy, markAllRead);
+  header.append(headingCopy);
   panel.append(header);
 
   if (failed) {
@@ -1771,8 +1870,6 @@ document.addEventListener('click', event => {
         panel.dataset.unreadCount = String(remainingUnread);
         const summary = panel.querySelector('.comlab-notice-heading span');
         if (summary) summary.textContent = `${remainingUnread} unread · ${remainingCount} total`;
-        const markAllRead = panel.querySelector('[data-comlab-notification-read-all]');
-        if (markAllRead) markAllRead.disabled = remainingUnread === 0;
         if (!panel.querySelector('.comlab-notice-item')) {
           const empty = document.createElement('div');
           empty.className = 'comlab-notice-empty comlab-notice-empty-state';
@@ -1802,7 +1899,6 @@ document.addEventListener('click', event => {
         panel.dataset.unreadCount = '0';
         panel.dataset.totalCount = '0';
         panel.querySelector('.comlab-notice-heading span').textContent = '0 unread · 0 total';
-        panel.querySelector('[data-comlab-notification-read-all]').disabled = true;
         const empty = document.createElement('div');
         empty.className = 'comlab-notice-empty comlab-notice-empty-state';
         empty.textContent = 'You are all caught up.';
@@ -1836,29 +1932,6 @@ document.addEventListener('click', event => {
       });
       closeTechnicianNotificationPanel();
       window.location.assign(target.href);
-      return;
-    }
-    if (event.target.closest('[data-comlab-notification-read-all]')) {
-      event.preventDefault();
-      fetch('/api/notifications/read-all', { method: 'PUT', cache: 'no-store' }).then(response => {
-        if (!response.ok) throw new Error(`Could not mark notifications as read (${response.status}).`);
-        panel.querySelectorAll('.comlab-notice-row:not(.is-read)').forEach(row => {
-          row.classList.add('is-read');
-          const state = row.querySelector('.comlab-notice-state');
-          if (state) state.textContent = 'Read';
-        });
-        const unreadTotal = panel.querySelector('.comlab-notice-heading span');
-        if (unreadTotal) unreadTotal.textContent = `0 unread · ${panel.dataset.totalCount} total`;
-        panel.dataset.unreadCount = '0';
-        panel.querySelector('[data-comlab-notification-read-all]').disabled = true;
-        refreshRoleNotificationCount();
-      }).catch(error => {
-        console.error('Unable to mark all notifications as read.', error);
-        const message = panel.querySelector('.comlab-notice-error') || document.createElement('div');
-        message.className = 'comlab-notice-empty comlab-notice-error';
-        message.textContent = 'Could not mark notifications as read. Please try again.';
-        panel.append(message);
-      });
       return;
     }
     if (event.target.closest('[data-comlab-notification-link]')) closeTechnicianNotificationPanel();
@@ -1927,7 +2000,7 @@ function ensureFloatingScanButton() {
   if (document.querySelector('script[data-comlab-floating-scanner]')) return;
 
   const scannerScript = document.createElement('script');
-  scannerScript.src = '/js/qr-scanner-button.js?v=11';
+  scannerScript.src = '/js/qr-scanner-button.js?v=15';
   scannerScript.dataset.comlabFloatingScanner = 'true';
   document.head.append(scannerScript);
 }
@@ -2031,8 +2104,6 @@ function syncOpenNotificationPanel(notificationData) {
   panel.dataset.totalCount = String(totalCount);
   const summary = panel.querySelector('.comlab-notice-heading span');
   if (summary) summary.textContent = `${unreadCount} unread · ${totalCount} total`;
-  const markAllRead = panel.querySelector('[data-comlab-notification-read-all]');
-  if (markAllRead) markAllRead.disabled = unreadCount === 0;
   const clearAll = panel.querySelector('[data-comlab-notification-clear-all]');
   if (clearAll) clearAll.disabled = totalCount === 0;
 }
@@ -2310,12 +2381,12 @@ window.addEventListener('keydown', event => {
   }
 });
 
+let sidebarResizeTimer = null;
 window.addEventListener('resize', () => {
-  if (window.innerWidth >= 1024) {
-    setSidebarState(true);
-  } else {
-    setSidebarState(false);
-  }
+  window.clearTimeout(sidebarResizeTimer);
+  sidebarResizeTimer = window.setTimeout(() => {
+    setSidebarState(window.innerWidth >= 1024);
+  }, 120);
 });
 
 window.addEventListener('click', event => {

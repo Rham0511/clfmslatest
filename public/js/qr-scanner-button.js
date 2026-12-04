@@ -18,6 +18,29 @@
   const role = userRole || roleFromPage || (isPublicPcStationScanner ? 'student' : '');
   if (!role || !['admin', 'superadmin', 'technician', 'faculty', 'instructor', 'student'].includes(role)) return;
   const isAdminRole = role === 'admin' || role === 'superadmin';
+  const helpSuggestionsByRole = {
+    student: [
+      'How do I request equipment?',
+      'How do I use my PC station?',
+      'How do I report an equipment issue?'
+    ],
+    faculty: [
+      'How do I review student borrowing requests?',
+      'Where can I find my MR items?',
+      'How do I manage a lab schedule?'
+    ],
+    technician: [
+      'How do I update a maintenance report?',
+      'How do I record an equipment return?',
+      'How do I review borrow history?'
+    ],
+    admin: [
+      'How do I manage equipment inventory?',
+      'Where can I review maintenance reports?',
+      'How do I assign equipment?'
+    ]
+  };
+  const helpSuggestions = helpSuggestionsByRole[isAdminRole ? 'admin' : role === 'instructor' ? 'faculty' : role];
 
   window.__COMLAB_QR_SCANNER_BUTTON_INITIALIZED__ = true;
   document.getElementById('qr-scan-float-btn')?.remove();
@@ -35,11 +58,11 @@
   const helpButton = document.createElement('button');
   helpButton.id = 'comlab-help-float-btn';
   helpButton.type = 'button';
-  helpButton.setAttribute('aria-label', 'Open ComLab Help');
+  helpButton.setAttribute('aria-label', 'Open ComLab Assistant');
   helpButton.setAttribute('aria-haspopup', 'dialog');
   helpButton.setAttribute('aria-expanded', 'false');
   helpButton.setAttribute('aria-controls', 'comlab-help-panel');
-  helpButton.title = 'ComLab Help';
+  helpButton.title = 'ComLab Assistant';
   helpButton.innerHTML = '<i class="fas fa-comment-dots" aria-hidden="true"></i>';
   if (isPublicPcStationScanner) helpButton.hidden = true;
 
@@ -51,13 +74,13 @@
   helpPanel.innerHTML = `
     <header class="comlab-help-header">
       <div>
-        <h2 id="comlab-help-title">ComLab Help</h2>
-        <p>Role-specific help</p>
+        <h2 id="comlab-help-title">ComLab Assistant</h2>
+        <p>Ask about ComLab</p>
       </div>
       <div class="comlab-help-header-actions">
         <button type="button" class="comlab-help-new" aria-label="Start a new chat" title="New chat"><i class="fas fa-plus" aria-hidden="true"></i><span>New</span></button>
         <button type="button" class="comlab-help-history-toggle" aria-label="View chat history" title="History"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i><span>History</span></button>
-        <button type="button" class="comlab-help-close" aria-label="Close ComLab Help"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+        <button type="button" class="comlab-help-close" aria-label="Close ComLab Assistant"><i class="fas fa-xmark" aria-hidden="true"></i></button>
       </div>
     </header>
     <div class="comlab-help-history" hidden>
@@ -775,6 +798,17 @@
   function showWelcomeMessage() {
     helpMessages.replaceChildren();
     addHelpMessage('Ask about ComLab tasks available to your account.', true);
+    const suggestions = document.createElement('div');
+    suggestions.className = 'comlab-help-suggestions';
+    suggestions.setAttribute('aria-label', 'Sample questions');
+    helpSuggestions.forEach((question) => {
+      const suggestion = document.createElement('button');
+      suggestion.type = 'button';
+      suggestion.dataset.helpPrompt = question;
+      suggestion.textContent = question;
+      suggestions.append(suggestion);
+    });
+    helpMessages.append(suggestions);
   }
 
   function showConversationView() {
@@ -909,11 +943,23 @@
   }
 
   button.hidden = isPublicPcStationScanner;
+  if (isAdminRole) button.style.setProperty('display', 'none', 'important');
   button.addEventListener('click', () => openScanner({
     flow: isPublicPcStationScanner ? 'pc-station' : undefined
   }));
   helpButton.addEventListener('click', () => setHelpOpen(helpPanel.hidden));
   helpCloseButton.addEventListener('click', () => setHelpOpen(false));
+  helpMessages.addEventListener('click', (event) => {
+    const suggestion = event.target.closest('[data-help-prompt]');
+    if (!suggestion || helpForm.querySelector('button[type="submit"]').disabled) return;
+    helpInput.value = suggestion.dataset.helpPrompt;
+    helpForm.requestSubmit();
+  });
+  helpInput.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    helpForm.requestSubmit();
+  });
   newChatButton.addEventListener('click', async () => {
     newChatButton.disabled = true;
     try {
@@ -951,6 +997,7 @@
     submitButton.disabled = true;
     newChatButton.disabled = true;
     historyButton.disabled = true;
+    helpMessages.querySelector('.comlab-help-suggestions')?.remove();
     addHelpMessage(question);
     helpInput.value = '';
     try {

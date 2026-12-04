@@ -12,6 +12,7 @@
     "create:controller": "node create.js controller"
   },
   "dependencies": {
+    "@zxing/browser": "^0.1.5",
     "bcryptjs": "^3.0.3",
     "connect-flash": "^0.1.1",
     "docx": "9.5.1",

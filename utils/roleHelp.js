@@ -1,3 +1,8 @@
+import {
+  ChatProviderFallbackError,
+  requestChatCompletionWithGeminiFallback
+} from "./geminiChatCompletion.js";
+
 const roleHelp = {
   student: {
     label: "student",
@@ -96,13 +101,16 @@ export const generateRoleHelpAnswer = async (
   role,
   history,
   question,
-  { apiKey = process.env.GROQ_API_KEY, model = process.env.GROQ_MODEL || "openai/gpt-oss-20b", fetchImpl = fetch } = {}
+  {
+    apiKey = process.env.GROQ_API_KEY,
+    model = process.env.GROQ_MODEL || "openai/gpt-oss-20b",
+    geminiApiKey = process.env.GEMINI_API_KEY,
+    geminiModel = process.env.GEMINI_CHAT_MODEL || "gemini-4-hydrogen",
+    fetchImpl = fetch
+  } = {}
 ) => {
   const systemInstruction = getRoleHelpSystemInstruction(role);
   if (!systemInstruction) return null;
-  if (!apiKey) {
-    throw new RoleHelpAIError("ComLab Help is not configured with a Groq API key.", 503, "AI_NOT_CONFIGURED");
-  }
 
   const messages = [
     { role: "system", content: systemInstruction },
@@ -113,47 +121,63 @@ export const generateRoleHelpAnswer = async (
     { role: "user", content: question }
   ];
 
-  let response;
-  try {
-    response = await fetchImpl(
-      "https://api.groq.com/openai/v1/chat/completions",
-      {
+  const requestOptions = { temperature: 0.4, max_tokens: 512 };
+  const primaryRequest = async () => {
+    if (!apiKey) {
+      throw new RoleHelpAIError("Configure GROQ_API_KEY or GEMINI_API_KEY for ComLab Help.", 503, "AI_NOT_CONFIGURED");
+    }
+
+    let response;
+    try {
+      response = await fetchImpl("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${apiKey}`
         },
-        body: JSON.stringify({
-          model,
-          messages,
-          temperature: 0.4,
-          max_tokens: 512
-        }),
+        body: JSON.stringify({ model, messages, ...requestOptions }),
         signal: AbortSignal.timeout(20000)
+      });
+    } catch (error) {
+      if (error.name === "TimeoutError" || error.name === "AbortError") {
+        throw new RoleHelpAIError("ComLab Help AI request timed out.", 504, "AI_TIMEOUT");
       }
-    );
-  } catch (error) {
-    if (error.name === "TimeoutError" || error.name === "AbortError") {
-      throw new RoleHelpAIError("ComLab Help AI request timed out.", 504, "AI_TIMEOUT");
+      throw new RoleHelpAIError("Unable to reach ComLab Help AI.", 502, "AI_UNREACHABLE");
     }
-    throw new RoleHelpAIError("Unable to reach ComLab Help AI.", 502, "AI_UNREACHABLE");
-  }
 
-  if (!response.ok) {
-    throw new RoleHelpAIError(
-      response.status === 429
-        ? "ComLab Help AI rate limit reached."
-        : "ComLab Help AI returned an error.",
-      response.status === 429 ? 503 : 502,
-      response.status === 429 ? "AI_RATE_LIMITED" : "AI_UPSTREAM_ERROR"
-    );
-  }
+    if (!response.ok) {
+      throw new RoleHelpAIError(
+        response.status === 429
+          ? "ComLab Help AI rate limit reached."
+          : "ComLab Help AI returned an error.",
+        response.status === 429 ? 503 : 502,
+        response.status === 429 ? "AI_RATE_LIMITED" : "AI_UPSTREAM_ERROR"
+      );
+    }
+
+    try {
+      return await response.json();
+    } catch {
+      throw new RoleHelpAIError("ComLab Help AI returned an invalid response.", 502, "AI_INVALID_RESPONSE");
+    }
+  };
 
   let data;
   try {
-    data = await response.json();
-  } catch {
-    throw new RoleHelpAIError("ComLab Help AI returned an invalid response.", 502, "AI_INVALID_RESPONSE");
+    data = await requestChatCompletionWithGeminiFallback({
+      primaryRequest,
+      messages,
+      requestOptions,
+      serviceName: "ComLab Help",
+      geminiApiKey,
+      geminiModel,
+      fetchImpl
+    });
+  } catch (error) {
+    if (error instanceof ChatProviderFallbackError) {
+      throw new RoleHelpAIError(error.message, error.status, error.code);
+    }
+    throw error;
   }
 
   const answer = formatRoleHelpAnswer(data.choices?.[0]?.message?.content);

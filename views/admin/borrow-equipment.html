@@ -6,7 +6,7 @@
   <title>Equipment Borrowed | ComLab</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <link rel="stylesheet" href="/css/sidebar.css?v=91" />
+  <link rel="stylesheet" href="/css/sidebar.css?v=102" />
   <style>
     :root {
       color-scheme: dark;
@@ -156,6 +156,12 @@
       padding: 1rem 1.05rem 1.1rem;
     }
 
+    .borrow-workflow-description {
+      margin: -0.35rem 0 0.7rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
     .toolbar {
       display: flex;
       justify-content: space-between;
@@ -220,6 +226,7 @@
     }
 
     .summary-card .label {
+      display: block;
       color: #bbf7d0;
       font-size: 0.74rem;
       text-transform: uppercase;
@@ -228,12 +235,54 @@
     }
 
     .summary-card .value {
+      display: block;
       font-size: 1.9rem;
       font-weight: 800;
       margin-top: 0.35rem;
       color: #f8fafc;
       line-height: 1.15;
     }
+
+    .summary-card[data-tone="warning"] { border-color: rgba(251, 191, 36, .34); }
+    .summary-card[data-tone="info"] { border-color: rgba(96, 165, 250, .34); }
+    .summary-card[data-tone="success"] { border-color: rgba(74, 222, 128, .4); }
+    .summary-card[data-tone="transfer"] { border-color: rgba(192, 132, 252, .38); }
+    .summary-card[data-tone="danger"] { border-color: rgba(248, 113, 113, .38); }
+    .summary-card[data-tone="muted"] { border-color: rgba(148, 163, 184, .32); }
+    .summary-card[data-tone="warning"] .summary-icon { color: #fcd34d; background: rgba(245, 158, 11, .13); border-color: rgba(245, 158, 11, .25); }
+    .summary-card[data-tone="info"] .summary-icon { color: #93c5fd; background: rgba(59, 130, 246, .13); border-color: rgba(59, 130, 246, .25); }
+    .summary-card[data-tone="success"] .summary-icon { color: #86efac; background: rgba(34, 197, 94, .13); border-color: rgba(34, 197, 94, .25); }
+    .summary-card[data-tone="transfer"] .summary-icon { color: #d8b4fe; background: rgba(168, 85, 247, .13); border-color: rgba(168, 85, 247, .25); }
+    .summary-card[data-tone="danger"] .summary-icon { color: #fca5a5; background: rgba(239, 68, 68, .13); border-color: rgba(239, 68, 68, .25); }
+    .summary-card[data-tone="muted"] .summary-icon { color: #cbd5e1; background: rgba(100, 116, 139, .13); border-color: rgba(100, 116, 139, .25); }
+    .summary-card[data-tone="warning"] .value { color: #fcd34d; }
+    .summary-card[data-tone="info"] .value { color: #93c5fd; }
+    .summary-card[data-tone="success"] .value { color: #86efac; }
+    .summary-card[data-tone="transfer"] .value { color: #d8b4fe; }
+    .summary-card[data-tone="danger"] .value { color: #fca5a5; }
+    .summary-card[data-tone="muted"] .value { color: #cbd5e1; }
+
+    .table-scroll-hint {
+      display: none;
+      margin: 0 0 0.35rem;
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+
+    .workflow-empty-state {
+      display: grid;
+      min-height: 9rem;
+      place-content: center;
+      justify-items: center;
+      gap: 0.45rem;
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .workflow-empty-state > i { color: #86efac; font-size: 1.8rem; }
+    .workflow-empty-state h3 { margin: 0; color: var(--text); font-size: 1rem; font-weight: 800; }
+    .workflow-empty-state p { max-width: 34rem; margin: 0; font-size: 0.78rem; }
 
     #mainContainer .summary-grid {
       gap: 0.75rem !important;
@@ -268,6 +317,23 @@
       align-items: start;
     }
 
+    .borrow-filter-options {
+      display: contents;
+    }
+
+    .borrow-filter-toggle {
+      display: none;
+    }
+
+    .borrow-filter-modal-header,
+    .borrow-filter-backdrop {
+      display: none;
+    }
+
+    .borrow-filter-fields {
+      display: contents;
+    }
+
     .system-filter-row .field label {
       font-size: 0.78rem;
       letter-spacing: 0.01em;
@@ -282,8 +348,205 @@
       font-size: 0.86rem;
     }
 
+    .workflow-select {
+      position: relative;
+      width: 100%;
+    }
+
+    .workflow-select-trigger {
+      display: flex;
+      width: 100%;
+      min-height: 44px;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.45rem 0.62rem;
+      border: 1px solid rgba(110,231,183,.28);
+      border-radius: 0.78rem;
+      background: linear-gradient(145deg, rgba(10,43,29,.98), rgba(5,25,17,.98));
+      color: #e7f5ec;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,.2), 0 3px 10px rgba(0,0,0,.12);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+
+    .workflow-select-trigger:hover,
+    .workflow-select-trigger[aria-expanded="true"] {
+      border-color: rgba(74,222,128,.72);
+      background: linear-gradient(145deg, rgba(13,57,38,.98), rgba(6,34,22,.98));
+      box-shadow: 0 0 0 3px rgba(52,211,153,.1), 0 8px 18px rgba(0,0,0,.18);
+    }
+
+    .workflow-select-trigger:focus-visible {
+      outline: 2px solid rgba(110,231,183,.65);
+      outline-offset: 2px;
+    }
+
+    .workflow-select-icon {
+      display: inline-flex;
+      width: 1.85rem;
+      height: 1.85rem;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(74,222,128,.2);
+      border-radius: 0.62rem;
+      background: rgba(34,197,94,.12);
+      color: #86efac;
+      font-size: 0.78rem;
+    }
+
+    .workflow-select-current {
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .workflow-select-count {
+      display: inline-flex;
+      min-width: 1.55rem;
+      height: 1.4rem;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      padding: 0 0.4rem;
+      border: 1px solid rgba(110,231,183,.18);
+      border-radius: 999px;
+      background: rgba(110,231,183,.1);
+      color: #b7f7d0;
+      font-size: 0.7rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .workflow-select-chevron {
+      flex: 0 0 auto;
+      color: #9dc9ae;
+      font-size: 0.72rem;
+      transition: transform .18s ease;
+    }
+
+    .workflow-select-trigger[aria-expanded="true"] .workflow-select-chevron {
+      transform: rotate(180deg);
+    }
+
+    .workflow-select-options {
+      position: absolute;
+      z-index: 30;
+      top: calc(100% + 0.35rem);
+      right: 0;
+      left: 0;
+      display: grid;
+      max-height: min(22rem, 55vh);
+      gap: 0.2rem;
+      overflow-y: auto;
+      padding: 0.35rem;
+      border: 1px solid rgba(110,231,183,.24);
+      border-radius: 0.9rem;
+      background: #071f14;
+      box-shadow: 0 20px 46px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.045);
+      backdrop-filter: blur(18px);
+      scrollbar-color: rgba(74,222,128,.42) rgba(4,20,15,.55);
+    }
+
+    .workflow-select-options.is-portal {
+      position: fixed;
+      z-index: 5000;
+      width: auto;
+    }
+
+    .workflow-select-options[hidden] {
+      display: none;
+    }
+
+    .workflow-select-option {
+      display: flex;
+      width: 100%;
+      min-height: 2.6rem;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.45rem 0.55rem;
+      border: 1px solid transparent;
+      border-radius: 0.62rem;
+      background: transparent;
+      color: #c9ded1;
+      font: inherit;
+      font-size: 0.78rem;
+      text-align: left;
+      cursor: pointer;
+      transition: color .15s ease, background .15s ease, border-color .15s ease;
+    }
+
+    .workflow-select-option:hover,
+    .workflow-select-option:focus-visible {
+      outline: none;
+      border-color: rgba(110,231,183,.14);
+      background: rgba(110,231,183,.08);
+      color: #f0fdf4;
+    }
+
+    .workflow-select-option[aria-selected="true"] {
+      border-color: rgba(74,222,128,.24);
+      background: linear-gradient(100deg, rgba(22,131,74,.28), rgba(32,167,91,.12));
+      color: #f0fdf4;
+    }
+
+    .workflow-select-option-icon {
+      display: inline-flex;
+      width: 1.8rem;
+      height: 1.8rem;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.55rem;
+      background: rgba(110,231,183,.08);
+      color: #86efac;
+      font-size: 0.74rem;
+    }
+
+    .workflow-select-option-label {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .workflow-select-option-count {
+      display: inline-flex;
+      min-width: 1.7rem;
+      height: 1.45rem;
+      align-items: center;
+      justify-content: center;
+      padding: 0 0.4rem;
+      border-radius: 999px;
+      background: rgba(148,163,184,.12);
+      color: #b7c9bd;
+      font-size: 0.7rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .workflow-select-option[aria-selected="true"] .workflow-select-option-count {
+      background: rgba(74,222,128,.16);
+      color: #bbf7d0;
+    }
+
+    .workflow-select-option-check {
+      width: 0.8rem;
+      color: #86efac;
+      font-size: 0.7rem;
+      text-align: center;
+      visibility: hidden;
+    }
+
+    .workflow-select-option[aria-selected="true"] .workflow-select-option-check {
+      visibility: visible;
+    }
+
     #mainContainer #borrowSearchInput,
-    #mainContainer #borrowStatusFilter,
     #mainContainer #borrowTypeFilter,
     #mainContainer #borrowDateFilter {
       border: 1px solid rgba(110,231,183,.24) !important;
@@ -298,7 +561,6 @@
     }
 
     #mainContainer #borrowSearchInput:focus,
-    #mainContainer #borrowStatusFilter:focus,
     #mainContainer #borrowTypeFilter:focus,
     #mainContainer #borrowDateFilter:focus {
       border-color: #4ade80 !important;
@@ -307,21 +569,18 @@
     }
 
     #mainContainer #borrowSearchInput:focus-visible,
-    #mainContainer #borrowStatusFilter:focus-visible,
     #mainContainer #borrowTypeFilter:focus-visible,
     #mainContainer #borrowDateFilter:focus-visible {
       outline: 2px solid rgba(110,231,183,.65);
       outline-offset: 2px;
     }
 
-    #mainContainer #borrowStatusFilter option,
     #mainContainer #borrowTypeFilter option {
       background: #0b2117;
       color: #e7f5ec;
     }
 
     #mainContainer.theme-light #borrowSearchInput,
-    #mainContainer.theme-light #borrowStatusFilter,
     #mainContainer.theme-light #borrowTypeFilter,
     #mainContainer.theme-light #borrowDateFilter {
       border: 1.5px solid #b8cbbb !important;
@@ -335,17 +594,87 @@
     }
 
     #mainContainer.theme-light #borrowSearchInput:focus,
-    #mainContainer.theme-light #borrowStatusFilter:focus,
     #mainContainer.theme-light #borrowTypeFilter:focus,
     #mainContainer.theme-light #borrowDateFilter:focus {
       border-color: #15803d !important;
       box-shadow: 0 0 0 3px rgba(34, 197, 94, .16);
     }
 
-    #mainContainer.theme-light #borrowStatusFilter option,
     #mainContainer.theme-light #borrowTypeFilter option {
       background: #ffffff;
       color: #111827;
+    }
+
+    html.theme-light body.admin-borrow-equipment-page .workflow-select-trigger {
+      border-color: #b8cbbb;
+      background: linear-gradient(145deg, #ffffff, #f3f8f4);
+      color: #183728;
+      box-shadow: inset 0 1px 2px rgba(31,41,55,.03), 0 2px 8px rgba(31,41,55,.06);
+    }
+
+    html.theme-light body.admin-borrow-equipment-page .workflow-select-trigger:hover,
+    html.theme-light body.admin-borrow-equipment-page .workflow-select-trigger[aria-expanded="true"] {
+      border-color: #15803d;
+      background: linear-gradient(145deg, #ffffff, #eaf5ed);
+      box-shadow: 0 0 0 3px rgba(34,197,94,.12), 0 8px 18px rgba(31,41,55,.08);
+    }
+
+    html.theme-light body.admin-borrow-equipment-page .workflow-select-icon {
+      border-color: rgba(21,128,61,.16);
+      background: rgba(34,197,94,.1);
+      color: #15803d;
+    }
+
+    html.theme-light body.admin-borrow-equipment-page .workflow-select-count {
+      border-color: #d3e6d8;
+      background: #eaf5ed;
+      color: #17653a;
+    }
+
+    html.theme-light body.admin-borrow-equipment-page .workflow-select-chevron {
+      color: #557765;
+    }
+
+    html.theme-light body.admin-borrow-equipment-page .workflow-select-options {
+      border-color: #c9ddcf;
+      background: #ffffff;
+      box-shadow: 0 16px 38px rgba(31,41,55,.18), inset 0 1px 0 #fff;
+    }
+
+    html.theme-light body.admin-borrow-equipment-page .workflow-select-option {
+      color: #405a49;
+    }
+
+    html.theme-light body.admin-borrow-equipment-page .workflow-select-option:hover,
+    html.theme-light body.admin-borrow-equipment-page .workflow-select-option:focus-visible {
+      border-color: rgba(21,128,61,.12);
+      background: #edf7ef;
+      color: #143b25;
+    }
+
+    html.theme-light body.admin-borrow-equipment-page .workflow-select-option[aria-selected="true"] {
+      border-color: rgba(21,128,61,.2);
+      background: linear-gradient(100deg, #e3f4e7, #f0f8f2);
+      color: #143b25;
+    }
+
+    html.theme-light body.admin-borrow-equipment-page .workflow-select-option-icon {
+      background: #edf7ef;
+      color: #15803d;
+    }
+
+    html.theme-light body.admin-borrow-equipment-page .workflow-select-option-count {
+      background: #e9f0eb;
+      color: #526b5b;
+    }
+
+    html.theme-light body.admin-borrow-equipment-page .workflow-select-option[aria-selected="true"] .workflow-select-option-count {
+      background: #d5efdc;
+      color: #17653a;
+    }
+
+    html.theme-light body.admin-borrow-equipment-page .workflow-select-option-check {
+      color: #15803d;
     }
 
     .primary-btn {
@@ -575,6 +904,12 @@
       background: rgba(34,197,94,.16);
       color: #dcfce7;
       border-color: rgba(74,222,128,.2);
+    }
+
+    .status-transferred {
+      background: rgba(168,85,247,.16);
+      color: #e9d5ff;
+      border-color: rgba(192,132,252,.32);
     }
 
     .status-overdue {
@@ -1118,7 +1453,28 @@
       box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
     }
 
-    .record-details-grid > .glass-card:last-child {
+    .record-details-grid .borrower-details-card {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .record-details-grid .borrow-overview-card {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .record-details-grid .equipment-details-card {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .record-details-grid .equipment-details-card .card-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .record-details-grid .detail-outcome-card,
+    .record-details-grid #detailTransferRemarksCard,
+    .record-details-grid .item-cycle-card {
       grid-column: 1 / -1;
     }
 
@@ -1182,6 +1538,59 @@
       font-weight: 750;
       line-height: 1.32;
       overflow-wrap: anywhere;
+    }
+
+    .item-cycle-list {
+      display: grid;
+      gap: 0.5rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .item-cycle-entry {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.35rem 1rem;
+      align-items: start;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid rgba(110,231,183,.12);
+      border-radius: 0.7rem;
+      background: rgba(255,255,255,.035);
+    }
+
+    .item-cycle-event {
+      color: #ecfdf5;
+      font-weight: 750;
+      text-transform: capitalize;
+    }
+
+    .item-cycle-meta {
+      margin-top: 0.15rem;
+      color: #b7d8c8;
+      font-size: 0.82rem;
+      overflow-wrap: anywhere;
+    }
+
+    .item-cycle-time {
+      color: #b7d8c8;
+      font-size: 0.8rem;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    html.theme-light body.app-shell.admin-borrow-equipment-page #detailsModalOverlay .item-cycle-entry {
+      border-color: #d7e5dc;
+      background: #f8fafc;
+    }
+
+    html.theme-light body.app-shell.admin-borrow-equipment-page #detailsModalOverlay .item-cycle-event {
+      color: #172b21;
+    }
+
+    html.theme-light body.app-shell.admin-borrow-equipment-page #detailsModalOverlay .item-cycle-meta,
+    html.theme-light body.app-shell.admin-borrow-equipment-page #detailsModalOverlay .item-cycle-time {
+      color: #475569;
     }
 
     .record-details-grid .purpose-card {
@@ -1291,8 +1700,24 @@
         grid-template-columns: 1fr;
         gap: 0.6rem !important;
       }
-      .record-details-grid > .glass-card:last-child {
-        grid-column: auto;
+      .record-details-grid .borrower-details-card,
+      .record-details-grid .borrow-overview-card,
+      .record-details-grid .equipment-details-card,
+      .record-details-grid .detail-outcome-card,
+      .record-details-grid #detailTransferRemarksCard,
+      .record-details-grid .item-cycle-card {
+        grid-column: 1;
+        grid-row: auto;
+      }
+      .record-details-grid .equipment-details-card .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .item-cycle-entry {
+        grid-template-columns: 1fr;
+      }
+      .item-cycle-time {
+        text-align: left;
+        white-space: normal;
       }
       .record-details-grid > .glass-card {
         padding: 0.65rem;
@@ -1322,12 +1747,177 @@
     }
 
     @media (max-width: 720px) {
-      .field-grid, .search-row, .summary-grid { grid-template-columns: 1fr; }
+      .field-grid { grid-template-columns: 1fr; }
+      .search-row { grid-template-columns: minmax(0, 1fr) auto; }
       .table-wrap { max-height: 52vh; }
       th, td { padding: 0.52rem 0.6rem; font-size: 0.76rem; }
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.45rem;
+        margin-bottom: 0.55rem;
+        padding: 0;
+        border: 0;
+        background: transparent;
+      }
+      .summary-grid .summary-card {
+        display: flex;
+        min-width: 0;
+        min-height: 5.2rem;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.2rem;
+        padding: 0.5rem 0.35rem;
+        border: 1px solid var(--border) !important;
+        border-radius: 0.8rem !important;
+        background: var(--panel) !important;
+        box-shadow: var(--shadow) !important;
+        text-align: center;
+      }
+      .summary-grid .summary-card .summary-icon {
+        position: static;
+        width: 1.35rem;
+        height: 1.35rem;
+        margin: 0;
+        border-radius: 0.35rem;
+        font-size: 0.72rem;
+      }
+      .summary-grid .summary-card .label {
+        font-size: 0.62rem;
+        letter-spacing: 0.025em;
+        line-height: 1.2;
+        text-align: center;
+      }
+      .summary-grid .summary-card .value {
+        margin-top: 0.05rem;
+        font-size: 1.2rem;
+        line-height: 1;
+      }
+      .borrow-workflow-description { margin: -0.2rem 0 0.55rem; font-size: 0.74rem; }
+      .table-scroll-hint { display: block; }
+      .search-row {
+        align-items: end;
+        gap: 0.5rem;
+        padding-top: 0.25rem;
+        margin-bottom: 0.55rem;
+      }
+      .search-row > .field:first-child { min-width: 0; }
+      .borrow-filter-toggle {
+        display: inline-flex;
+        min-height: 2.5rem;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 0.4rem 0.6rem;
+        border: 1px solid rgba(110,231,183,.3);
+        border-radius: 0.72rem;
+        background: linear-gradient(180deg, rgba(9,32,21,.98), rgba(5,23,15,.98));
+        color: #e7f5ec;
+        font: inherit;
+        font-size: 0.72rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .borrow-filter-options {
+        position: fixed;
+        z-index: 2101;
+        top: 50%;
+        left: 50%;
+        display: none;
+        width: min(92vw, 26rem);
+        max-height: min(82dvh, 38rem);
+        overflow-y: auto;
+        padding: 0.9rem;
+        border: 1px solid rgba(110,231,183,.3);
+        border-radius: 1rem;
+        background: #071f14;
+        box-shadow: 0 24px 70px rgba(0,0,0,.48);
+        transform: translate(-50%, -50%);
+      }
+      .borrow-filter-options.is-open { display: block; }
+      .borrow-filter-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+      }
+      .borrow-filter-modal-header h2 {
+        margin: 0;
+        color: #f0fdf4;
+        font-size: 1rem;
+        font-weight: 800;
+      }
+      .borrow-filter-close {
+        display: inline-flex;
+        width: 2rem;
+        height: 2rem;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(110,231,183,.25);
+        border-radius: 0.6rem;
+        background: rgba(4,20,14,.8);
+        color: #d1fae5;
+        font-size: 1.15rem;
+      }
+      .borrow-filter-fields {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.65rem;
+      }
+      .borrow-filter-fields .field { min-width: 0; margin: 0 !important; }
+      .borrow-filter-fields .field[hidden] { display: none !important; }
+      .borrow-filter-fields .field label {
+        display: block;
+        margin-bottom: 0.3rem;
+        color: #b6d7c8;
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+      .borrow-filter-fields input,
+      .borrow-filter-fields select {
+        width: 100%;
+        min-height: 44px;
+        border: 1px solid rgba(110,231,183,.24);
+        border-radius: 0.72rem;
+        background: #061a12;
+        color: #e7f5ec;
+      }
+      html.theme-light body.admin-borrow-equipment-page .borrow-filter-fields .field label {
+        color: #526b5b;
+      }
+      html.theme-light body.admin-borrow-equipment-page .borrow-filter-fields input,
+      html.theme-light body.admin-borrow-equipment-page .borrow-filter-fields select {
+        border-color: #b8cbbb;
+        background: #ffffff;
+        color: #111827;
+      }
+      .borrow-filter-backdrop {
+        position: fixed;
+        z-index: 2100;
+        inset: 0;
+        background: rgba(1,10,6,.68);
+        backdrop-filter: blur(2px);
+      }
+      .borrow-filter-backdrop.is-open { display: block; }
+      body.borrow-filters-open { overflow: hidden !important; }
+      .tab-switcher {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.4rem;
+        margin-bottom: 0.5rem;
+      }
+      .tab-switcher .action-btn {
+        min-width: 0;
+        min-height: 2.2rem;
+        padding: 0.4rem 0.5rem;
+        font-size: 0.68rem;
+        line-height: 1.2;
+      }
     }
   </style>
-<link rel="stylesheet" href="/css/system-layout.css?v=8">
+<link rel="stylesheet" href="/css/system-layout.css?v=9">
   <link rel="stylesheet" href="/css/table-readability.css?v=1">
   <style>
     html.theme-light body.admin-borrow-equipment-page .main-container.theme-light {
@@ -1478,6 +2068,12 @@
       color: #17603c;
     }
 
+    html.theme-light body.admin-borrow-equipment-page .main-container.theme-light .status-badge.status-transferred {
+      border-color: #d8b4fe;
+      background: #f3e8ff;
+      color: #6b21a8;
+    }
+
     html.theme-light body.admin-borrow-equipment-page .main-container.theme-light .status-badge.status-overdue,
     html.theme-light body.admin-borrow-equipment-page .main-container.theme-light .status-badge.status-pending-replacement,
     html.theme-light body.admin-borrow-equipment-page .main-container.theme-light .status-badge.status-rejected,
@@ -1493,7 +2089,7 @@
       color: #526b5b;
     }
   </style>
-  <link rel="stylesheet" href="/css/borrow-equipment-admin.css?v=19">
+  <link rel="stylesheet" href="/css/borrow-equipment-admin.css?v=34">
   <link rel="stylesheet" href="/css/admin-mobile-polish.css?v=2">
 </head>
 <body class="app-shell system-layout-page admin-borrow-equipment-page">
@@ -1507,7 +2103,7 @@
         <button id="mobileMenuToggle" class="menu-toggle" type="button" aria-label="Open navigation" onclick="toggleSidebar()">
           <i class="fas fa-bars" aria-hidden="true"></i>
         </button>
-        <h1>Equipment Borrowed</h1>
+        <h1 id="borrowWorkflowTitle">Borrow Management</h1>
       </div>
       <div class="system-dashboard-heading-actions">
         <div class="system-profile-badge profile-theme-static bg-[#04281b] text-white" aria-label="User profile">
@@ -1522,82 +2118,58 @@
 
     <div class="page-card">
       <div class="page-panel">
-        <div class="summary-grid">
-          <button class="summary-card" type="button" data-summary-filter="all" aria-pressed="true" aria-label="Show all borrow records">
-            <div class="summary-icon"><i class="fas fa-file-alt"></i></div>
-            <div class="label">Total Borrow Records</div>
-            <div class="value" id="summaryTotalRecords">0</div>
-          </button>
-          <button class="summary-card" type="button" data-summary-filter="borrowed" aria-pressed="false" aria-label="Show currently borrowed records">
-            <div class="summary-icon"><i class="fas fa-box-open"></i></div>
-            <div class="label">Currently Borrowed</div>
-            <div class="value" id="summaryBorrowed">0</div>
-          </button>
-          <button class="summary-card" type="button" data-summary-filter="returnedToday" aria-pressed="false" aria-label="Show items returned today">
-            <div class="summary-icon"><i class="fas fa-undo-alt"></i></div>
-            <div class="label">Returned Today</div>
-            <div class="value" id="summaryReturnedToday">0</div>
-          </button>
-          <button class="summary-card" type="button" data-summary-filter="overdue" aria-pressed="false" aria-label="Show overdue records">
-            <div class="summary-icon"><i class="fas fa-clock"></i></div>
-            <div class="label">Overdue</div>
-            <div class="value" id="summaryOverdue">0</div>
-          </button>
-        </div>
+        <p id="borrowWorkflowDescription" class="borrow-workflow-description"></p>
+        <div id="borrowWorkflowSummary" class="summary-grid" aria-label="Workflow summary"></div>
         <div class="search-row system-filter-row">
           <div class="field" style="margin-bottom: 0;">
             <label for="borrowSearchInput">Search</label>
-            <input id="borrowSearchInput" type="text" placeholder="Search borrower or equipment" />
+            <input id="borrowSearchInput" type="text" placeholder="Search borrower, equipment name, or ID" />
           </div>
-          <div class="field" style="margin-bottom: 0;">
-            <label for="borrowStatusFilter">Status</label>
-            <select id="borrowStatusFilter">
-              <option value="all">All Status</option>
-              <option value="Pending">Pending</option>
-              <option value="Approved">Approved</option>
-              <option value="Borrowed">Borrowed</option>
-              <option value="Returned">Returned</option>
-              <option value="Transferred">Transferred</option>
-              <option value="Rejected">Rejected</option>
-              <option value="Lost">Lost</option>
-              <option value="Pending Replacement">Pending Replacement</option>
-              <option value="Overdue">Overdue</option>
-            </select>
-          </div>
-          <div class="field" style="margin-bottom: 0;">
-            <label for="borrowTypeFilter">Borrower Type</label>
-            <select id="borrowTypeFilter">
-              <option value="all">All Types</option>
-              <option value="Student">Student</option>
-              <option value="Instructor">Instructor</option>
-              <option value="Staff">Staff</option>
-              <option value="Technician">Technician</option>
-              <option value="Authorized Personnel">Authorized Personnel</option>
-            </select>
-          </div>
-          <div class="field" style="margin-bottom: 0;">
-            <label for="borrowDateFilter">Date</label>
-            <input id="borrowDateFilter" type="date" />
+          <button id="borrowFilterToggle" class="borrow-filter-toggle" type="button" aria-expanded="false" aria-haspopup="dialog" aria-controls="borrowFilterOptions">
+            <i class="fas fa-filter" aria-hidden="true"></i><span>Filters</span>
+          </button>
+          <div id="borrowFilterOptions" class="borrow-filter-options" role="group" aria-label="Borrow record filters">
+            <div class="borrow-filter-modal-header">
+              <h2 id="borrowFilterTitle">Borrow Filters</h2>
+              <button id="borrowFilterClose" class="borrow-filter-close" type="button" aria-label="Close filters">&times;</button>
+            </div>
+            <div class="borrow-filter-fields">
+              <div class="field" id="borrowStatusField" style="margin-bottom: 0;">
+                <label for="borrowWorkflowTrigger">Workflow</label>
+                <div id="borrowWorkflowSelect" class="workflow-select">
+                  <button id="borrowWorkflowTrigger" class="workflow-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="borrowWorkflowOptions">
+                    <span class="workflow-select-icon"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
+                    <span id="borrowWorkflowCurrent" class="workflow-select-current">Pending Requests</span>
+                    <span id="borrowWorkflowCount" class="workflow-select-count">0</span>
+                    <i class="fas fa-chevron-down workflow-select-chevron" aria-hidden="true"></i>
+                  </button>
+                  <div id="borrowWorkflowOptions" class="workflow-select-options" role="listbox" aria-label="Borrow workflows" hidden></div>
+                </div>
+              </div>
+              <div class="field" style="margin-bottom: 0;">
+                <label for="borrowTypeFilter">Borrower Type</label>
+                <select id="borrowTypeFilter">
+                  <option value="all">All Types</option>
+                  <option value="Student">Student</option>
+                  <option value="Instructor">Instructor</option>
+                  <option value="Staff">Staff</option>
+                  <option value="Technician">Technician</option>
+                  <option value="Authorized Personnel">Authorized Personnel</option>
+                </select>
+              </div>
+              <div class="field" style="margin-bottom: 0;">
+                <label for="borrowDateFilter">Date</label>
+                <input id="borrowDateFilter" type="date" />
+              </div>
+            </div>
           </div>
         </div>
-        <div class="tab-switcher" role="tablist" aria-label="Borrow record views">
-          <button id="tabAll" class="action-btn primary" type="button" role="tab" aria-controls="borrowRecordsTablePanel" aria-selected="true">All Records</button>
-          <button id="tabCurrent" class="action-btn" type="button" role="tab" aria-controls="borrowRecordsTablePanel" aria-selected="false">Current Borrow Records</button>
-          <button id="tabHistory" class="action-btn" type="button" role="tab" aria-controls="borrowRecordsTablePanel" aria-selected="false">Borrow History</button>
-          <button id="tabAudit" class="action-btn" type="button" role="tab" aria-controls="borrowRecordsTablePanel" aria-selected="false">Borrow Audit</button>
-        </div>
-        <div id="borrowRecordsTablePanel" class="table-wrap" role="tabpanel" aria-labelledby="tabAll" tabindex="0">
+        <div id="borrowFilterBackdrop" class="borrow-filter-backdrop" aria-hidden="true"></div>
+        <p class="table-scroll-hint">Swipe the table sideways to see all columns.</p>
+        <div id="borrowRecordsTablePanel" class="table-wrap" tabindex="0">
           <table>
             <thead id="borrowRecordsTableHead">
-              <tr>
-                <th>Borrower</th>
-                <th>Equipment</th>
-                <th>Borrow Date</th>
-                <th>Taken Over From</th>
-                <th>Status</th>
-                <th>Current Holder</th>
-                <th>Actions</th>
-              </tr>
+              <tr><th>Loading workflow…</th></tr>
             </thead>
             <tbody id="borrowRecordsTableBody">
               <tr>
@@ -1783,27 +2355,37 @@
       </div>
       <div class="modal-body" style="padding:1rem 1.25rem;">
         <div class="record-details-grid" style="display:grid;gap:1rem;">
-          <div class="glass-card">
+          <div class="glass-card borrower-details-card">
             <div class="card-title"><i class="fas fa-user-circle"></i> Borrower Information</div>
             <div class="card-grid">
-              <div class="card-item"><div class="card-label">Borrower</div><div id="detailBorrowerName" class="card-value"></div></div>
+              <div class="card-item full" id="detailTakenOverFromCard" hidden><div class="card-label">Taken Over From</div><div id="detailTakenOverFrom" class="card-value"></div></div>
+              <div class="card-item"><div class="card-label">Borrower on Record</div><div id="detailBorrowerName" class="card-value"></div></div>
+              <div class="card-item"><div class="card-label">Current Holder</div><div id="detailCurrentHolder" class="card-value"></div></div>
               <div class="card-item"><div class="card-label">Type</div><div id="detailBorrowerType" class="card-value"></div></div>
               <div class="card-item"><div class="card-label">Department / Office</div><div id="detailDepartment" class="card-value"></div></div>
               <div class="card-item"><div class="card-label">Instructor / Subject Teacher</div><div id="detailInstructorName" class="card-value"></div></div>
-              <div class="card-item full" id="detailTakenOverFromCard" hidden><div class="card-label">Taken Over From</div><div id="detailTakenOverFrom" class="card-value"></div></div>
             </div>
           </div>
 
-          <div class="glass-card">
+          <div class="glass-card equipment-details-card">
             <div class="card-title"><i class="fas fa-tools"></i> Equipment Information</div>
             <div class="card-grid">
               <div class="card-item full"><div class="card-label">Equipment</div><div id="detailEquipmentLabel" class="card-value"></div></div>
+              <div class="card-item"><div class="card-label">Category</div><div id="detailEquipmentCategory" class="card-value"></div></div>
+              <div class="card-item"><div class="card-label">Equipment ID</div><div id="detailEquipmentId" class="card-value"></div></div>
+              <div class="card-item"><div class="card-label">Serial Number</div><div id="detailSerialNumber" class="card-value"></div></div>
+              <div class="card-item"><div class="card-label">Asset Number</div><div id="detailAssetNumber" class="card-value"></div></div>
+              <div class="card-item"><div class="card-label">Manufacturer</div><div id="detailManufacturer" class="card-value"></div></div>
+              <div class="card-item"><div class="card-label">Model</div><div id="detailModel" class="card-value"></div></div>
+              <div class="card-item"><div class="card-label">Laboratory / Room</div><div id="detailEquipmentLocation" class="card-value"></div></div>
+              <div class="card-item"><div class="card-label">Campus</div><div id="detailEquipmentCampus" class="card-value"></div></div>
+              <div class="card-item"><div class="card-label">Inventory Status</div><div id="detailEquipmentStatus" class="card-value"></div></div>
               <div class="card-item"><div class="card-label">Quantity</div><div id="detailQuantity" class="card-value"></div></div>
-              <div class="card-item accountable-faculty-card"><div class="card-label"><i class="fas fa-user-shield" aria-hidden="true"></i> Accountable Faculty</div><div id="detailMrFaculty" class="card-value"></div></div>
+              <div class="card-item accountable-faculty-card"><div class="card-label"><i class="fas fa-user-shield" aria-hidden="true"></i> C/O Mr. Faculty</div><div id="detailMrFaculty" class="card-value"></div></div>
             </div>
           </div>
 
-          <div class="glass-card">
+          <div class="glass-card borrow-overview-card">
             <div class="card-title"><i class="fas fa-calendar-alt"></i> Borrow Details</div>
             <div class="card-grid">
               <div class="card-item"><div class="card-label">Borrow Date</div><div id="detailBorrowDate" class="card-value"></div></div>
@@ -1811,6 +2393,23 @@
               <div class="card-item full purpose-card"><div class="card-label"><i class="fas fa-comment-dots" style="margin-right:8px"></i> Purpose</div><div id="detailPurpose" class="card-value purpose-value"></div></div>
             </div>
           </div>
+
+          <section class="glass-card detail-outcome-card" id="detailOutcomeCard" hidden>
+            <div class="card-title"><i id="detailOutcomeIcon" class="fas fa-circle-info" aria-hidden="true"></i> <span id="detailOutcomeTitle">Request Note</span></div>
+            <div id="detailOutcomeNote" class="card-value"></div>
+          </section>
+
+          <section class="glass-card" id="detailTransferRemarksCard" hidden>
+            <div class="card-title"><i class="fas fa-right-left" aria-hidden="true"></i> Transfer Notes</div>
+            <div id="detailTransferRemarks" class="card-value"></div>
+          </section>
+
+          <section class="glass-card item-cycle-card" aria-labelledby="detailItemCycleTitle">
+            <div class="card-title" id="detailItemCycleTitle"><i class="fas fa-history" aria-hidden="true"></i> Item Borrow Cycle</div>
+            <ol id="detailItemCycle" class="item-cycle-list" aria-live="polite">
+              <li class="item-cycle-meta">Loading item cycle...</li>
+            </ol>
+          </section>
         </div>
       </div>
     </div>
@@ -1876,26 +2475,62 @@
     </div>
   </div>
 
-  <script src="/js/sidebar-component.js?v=127" defer></script>
+  <script src="/js/sidebar-component.js?v=138" defer></script>
   <script>
     const borrowModal = document.getElementById('borrowModalOverlay');
     const returnModal = document.getElementById('returnModalOverlay');
     const auditDetailsModal = document.getElementById('auditDetailsModalOverlay');
     const recordsBody = document.getElementById('borrowRecordsTableBody');
+    const workflowSummary = document.getElementById('borrowWorkflowSummary');
+    const workflowTitle = document.getElementById('borrowWorkflowTitle');
+    const dateFilterLabel = document.querySelector('label[for="borrowDateFilter"]');
     const inventorySummaryText = document.getElementById('inventorySummaryText');
     const equipmentTypeInput = document.getElementById('equipmentTypeInput');
     const equipmentLaboratoryInput = document.getElementById('equipmentLaboratoryInput');
     const availableEquipmentInput = document.getElementById('availableEquipmentInput');
     const equipmentAvailabilityText = document.getElementById('equipmentAvailabilityText');
-    const summaryTotalRecords = document.getElementById('summaryTotalRecords');
-    const summaryBorrowed = document.getElementById('summaryBorrowed');
-    const summaryReturnedToday = document.getElementById('summaryReturnedToday');
-    const summaryOverdue = document.getElementById('summaryOverdue');
     const searchInput = document.getElementById('borrowSearchInput');
-    const statusFilter = document.getElementById('borrowStatusFilter');
+    const workflowSelect = document.getElementById('borrowWorkflowSelect');
+    const workflowFilterButton = document.getElementById('borrowWorkflowTrigger');
+    const workflowOptions = document.getElementById('borrowWorkflowOptions');
+    const workflowOptionsHome = workflowOptions?.parentNode;
+    const workflowOptionsHomeNext = workflowOptions?.nextSibling;
+    const workflowCurrent = document.getElementById('borrowWorkflowCurrent');
+    const workflowCurrentCount = document.getElementById('borrowWorkflowCount');
     const typeFilter = document.getElementById('borrowTypeFilter');
     const dateFilter = document.getElementById('borrowDateFilter');
     const paginationControls = document.getElementById('borrowPaginationControls');
+    const filterToggle = document.getElementById('borrowFilterToggle');
+    const filterOptions = document.getElementById('borrowFilterOptions');
+    const filterClose = document.getElementById('borrowFilterClose');
+    const filterBackdrop = document.getElementById('borrowFilterBackdrop');
+    const filterOptionsHome = filterOptions?.parentNode;
+    const filterOptionsHomeNext = filterOptions?.nextSibling;
+    const filterBackdropHome = filterBackdrop?.parentNode;
+    const filterBackdropHomeNext = filterBackdrop?.nextSibling;
+
+    const workflowDefinitions = {
+      pending: { title: 'Pending Requests', icon: 'fa-hourglass-half', empty: 'No pending borrow requests.', description: 'Review requests and approve or reject them.' },
+      active: { title: 'Active Borrow', icon: 'fa-box-open', empty: 'No equipment is currently borrowed.', description: 'Track equipment currently checked out and its return deadlines.' },
+      'borrow-history': { title: 'Borrow History', icon: 'fa-clock-rotate-left', empty: 'No completed borrow records found.', description: 'Review completed borrow requests and their outcomes.' },
+      'transfer-history': { title: 'Transfer History', icon: 'fa-right-left', empty: 'No equipment transfers found.', description: 'See who transferred equipment and who currently holds it.' },
+      returned: { title: 'Returned Items', icon: 'fa-rotate-left', empty: 'No returned equipment found.', description: 'Review completed returns, condition, and receiving staff.' },
+      rejected: { title: 'Rejected Requests', icon: 'fa-ban', empty: 'No rejected borrow requests.', description: 'Review requests that were declined and their recorded reasons.' },
+      cancelled: { title: 'Cancelled Requests', icon: 'fa-circle-xmark', empty: 'No cancelled borrow requests.', description: 'Review borrow requests cancelled by their requesters.' }
+    };
+    const workflowKeys = Object.keys(workflowDefinitions);
+    const queryParams = new URLSearchParams(window.location.search);
+    const workflowFromStatus = {
+      Borrowed: 'active',
+      Returned: 'returned',
+      Transferred: 'transfer-history',
+      Rejected: 'rejected',
+      Cancelled: 'cancelled'
+    }[queryParams.get('status')];
+    const requestedWorkflow = queryParams.get('workflow');
+    const initialWorkflow = workflowKeys.includes(requestedWorkflow)
+      ? requestedWorkflow
+      : workflowFromStatus || 'pending';
 
     const state = {
       inventory: [],
@@ -1903,10 +2538,50 @@
       audit: [],
       activeRecordId: null,
       activeTab: 'all',
-      filters: { search: '', status: 'all', type: 'all', date: '' },
-      currentPage: 1,
-      summaryFilter: 'all'
+      workflow: initialWorkflow,
+      filters: {
+        search: '',
+        status: workflowKeys.includes(requestedWorkflow) ? queryParams.get('status') || 'all' : 'all',
+        type: 'all',
+        date: ''
+      },
+      currentPage: 1
     };
+    const getBorrowPageSize = () => window.innerWidth <= 720 ? 8 : 6;
+    let lastBorrowPageSize = getBorrowPageSize();
+
+    function closeBorrowFilters(returnFocus = false) {
+      closeWorkflowOptions();
+      filterOptions?.classList.remove('is-open');
+      filterBackdrop?.classList.remove('is-open');
+      filterToggle?.setAttribute('aria-expanded', 'false');
+      filterOptions?.setAttribute('role', 'group');
+      filterOptions?.setAttribute('aria-label', 'Borrow record filters');
+      filterOptions?.removeAttribute('aria-modal');
+      filterOptions?.removeAttribute('aria-labelledby');
+      filterOptions?.removeAttribute('aria-owns');
+      document.body.classList.remove('borrow-filters-open');
+      if (filterOptionsHome?.isConnected) {
+        filterOptionsHome.insertBefore(filterOptions, filterOptionsHomeNext?.parentNode === filterOptionsHome ? filterOptionsHomeNext : null);
+      }
+      if (filterBackdropHome?.isConnected) {
+        filterBackdropHome.insertBefore(filterBackdrop, filterBackdropHomeNext?.parentNode === filterBackdropHome ? filterBackdropHomeNext : null);
+      }
+      if (returnFocus) filterToggle?.focus();
+    }
+
+    function openBorrowFilters() {
+      document.body.append(filterBackdrop, filterOptions);
+      filterOptions?.classList.add('is-open');
+      filterBackdrop?.classList.add('is-open');
+      filterToggle?.setAttribute('aria-expanded', 'true');
+      filterOptions?.setAttribute('role', 'dialog');
+      filterOptions?.setAttribute('aria-modal', 'true');
+      filterOptions?.setAttribute('aria-labelledby', 'borrowFilterTitle');
+      filterOptions?.setAttribute('aria-owns', 'borrowWorkflowOptions');
+      document.body.classList.add('borrow-filters-open');
+      workflowFilterButton?.focus();
+    }
 
     let latestBorrowLoadToken = 0;
 
@@ -2011,19 +2686,30 @@
       }
     }
 
+    let auditLoadPromise = null;
     async function loadBorrowAudit() {
-      try {
-        const response = await fetch('/api/borrow-audit', { cache: 'no-store' });
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(payload.error || 'Unable to load borrow audit.');
-        state.audit = Array.isArray(payload) ? payload : [];
-        if (state.activeTab === 'audit') renderAuditRecords();
-      } catch (error) {
-        console.error('Unable to load borrow audit.', error);
-        if (state.activeTab === 'audit') {
-          recordsBody.innerHTML = `<tr><td colspan="6"><div class="empty-state">${escapeHtml(error.message || 'Unable to load borrow audit.')}</div></td></tr>`;
-          renderPagination(0);
+      if (auditLoadPromise) return auditLoadPromise;
+      auditLoadPromise = (async () => {
+        try {
+          const response = await fetch('/api/borrow-audit', { cache: 'no-store' });
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(payload.error || 'Unable to load borrow audit.');
+          state.audit = Array.isArray(payload) ? payload : [];
+          if (state.activeTab === 'audit') renderAuditRecords();
+          return true;
+        } catch (error) {
+          console.error('Unable to load borrow audit.', error);
+          if (state.activeTab === 'audit') {
+            recordsBody.innerHTML = `<tr><td colspan="6"><div class="empty-state">${escapeHtml(error.message || 'Unable to load borrow audit.')}</div></td></tr>`;
+            renderPagination(0);
+          }
+          return false;
         }
+      })();
+      try {
+        return await auditLoadPromise;
+      } finally {
+        auditLoadPromise = null;
       }
     }
 
@@ -2050,24 +2736,7 @@
     }
 
     function renderSummary() {
-      const totalRecords = state.records.length;
-      const borrowed = state.records.filter(item => String(item.status || '').toLowerCase() === 'borrowed').length;
-      const today = getCampusDate();
-      const returnedToday = state.records.filter(item =>
-        String(item.status || '').toLowerCase() === 'returned' &&
-        !isTransferRecord(item) &&
-        String(item.returnDate || '').slice(0, 10) === today
-      ).length;
-      const overdue = state.records.filter(item =>
-        String(item.effectiveStatus || '').toLowerCase() === 'overdue' ||
-        (String(item.status || '').toLowerCase() === 'borrowed' && getDisplayStatus(item) === 'Overdue')
-      ).length;
-
-      summaryTotalRecords.textContent = totalRecords;
-      summaryBorrowed.textContent = borrowed;
-      summaryReturnedToday.textContent = returnedToday;
-      summaryOverdue.textContent = overdue;
-      // Inventory counts hidden per request
+      renderWorkflowSummary();
       if (inventorySummaryText) inventorySummaryText.textContent = '';
     }
 
@@ -2154,6 +2823,7 @@
       const normalized = String(record?.status || '').trim();
       if (normalized.toLowerCase() === 'returned' && isTransferRecord(record)) return 'Transferred';
       if (normalized.toLowerCase() === 'returned') return 'Returned';
+      if (['cancelled', 'canceled'].includes(normalized.toLowerCase())) return 'Cancelled';
       if (normalized.toLowerCase() === 'pending replacement') return 'Pending Replacement';
       if (normalized.toLowerCase() === 'pending') return 'Pending';
       if (normalized.toLowerCase() === 'approved') return 'Approved';
@@ -2165,13 +2835,160 @@
       return !Number.isNaN(expected.getTime()) && expected < new Date() ? 'Overdue' : 'Borrowed';
     }
 
+    function getWorkflowRecords(records = state.records, workflow = state.workflow) {
+      return records.filter((record) => {
+        const status = String(record.status || '').trim().toLowerCase();
+        switch (workflow) {
+          case 'pending':
+            return ['pending', 'approved'].includes(status);
+          case 'active':
+            return status === 'borrowed';
+          case 'borrow-history':
+            return ['returned', 'rejected', 'cancelled', 'canceled', 'pending replacement', 'lost'].includes(status) &&
+              getDisplayStatus(record) !== 'Transferred';
+          case 'transfer-history':
+            return getDisplayStatus(record) === 'Transferred';
+          case 'returned':
+            return getDisplayStatus(record) === 'Returned';
+          case 'rejected':
+            return status === 'rejected';
+          case 'cancelled':
+            return ['cancelled', 'canceled'].includes(status);
+          default:
+            return false;
+        }
+      });
+    }
+
+    function getWorkflowDate(record) {
+      if (['pending', 'rejected', 'cancelled'].includes(state.workflow)) {
+        return state.workflow === 'pending'
+          ? record.createdAt || record.created_at || record.borrowDate
+          : record.updatedAt || record.updated_at || record.createdAt || record.created_at || record.borrowDate;
+      }
+      if (['transfer-history', 'returned'].includes(state.workflow)) {
+        return record.returnDate || record.borrowDate;
+      }
+      if (state.workflow === 'borrow-history') {
+        return String(record.status || '').trim().toLowerCase() === 'returned'
+          ? record.returnDate || record.borrowDate
+          : record.updatedAt || record.updated_at || record.createdAt || record.created_at || record.borrowDate;
+      }
+      return record.borrowDate;
+    }
+
+    function getTransferReason(record) {
+      const remarks = String(record.remarks || '').trim();
+      if (!remarks) return 'QR equipment handoff';
+      if (/^Transferred to .+?\s+via (?:(?:equipment\s+)?QR handoff)\b/i.test(remarks)) {
+        return 'QR equipment handoff';
+      }
+      if (/^Transferred to .+?\s+via Turn Over by\b/i.test(remarks)) {
+        return 'Equipment turnover';
+      }
+      return remarks;
+    }
+
+    function getDaysBorrowed(record) {
+      const borrowDate = String(record.borrowDate || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(borrowDate)) return '—';
+      const [year, month, day] = borrowDate.split('-').map(Number);
+      const start = Date.UTC(year, month - 1, day);
+      const todayParts = getCampusDate().split('-').map(Number);
+      const today = Date.UTC(todayParts[0], todayParts[1] - 1, todayParts[2]);
+      const days = Math.max(1, Math.floor((today - start) / 86400000) + 1);
+      return `${days} day${days === 1 ? '' : 's'}`;
+    }
+
+    function renderWorkflowSelector() {
+      if (!workflowSelect) return;
+      workflowOptions.innerHTML = workflowKeys.map((workflow) => {
+        const definition = workflowDefinitions[workflow];
+        const label = definition.title;
+        const count = getWorkflowRecords(state.records, workflow).length;
+        const selected = workflow === state.workflow;
+        return `<button class="workflow-select-option" type="button" role="option" data-workflow="${workflow}" aria-selected="${selected}" tabindex="-1">
+          <span class="workflow-select-option-icon"><i class="fas ${definition.icon}" aria-hidden="true"></i></span>
+          <span class="workflow-select-option-label">${escapeHtml(label)}</span>
+          <span class="workflow-select-option-count">${count}</span>
+          <i class="fas fa-check workflow-select-option-check" aria-hidden="true"></i>
+        </button>`;
+      }).join('');
+      const currentDefinition = workflowDefinitions[state.workflow];
+      const currentCount = getWorkflowRecords(state.records, state.workflow).length;
+      workflowCurrent.textContent = currentDefinition.title;
+      workflowCurrentCount.textContent = String(currentCount);
+      workflowFilterButton.setAttribute('aria-label', `Workflow: ${currentDefinition.title}, ${currentCount} record${currentCount === 1 ? '' : 's'}`);
+      dateFilterLabel.textContent = state.workflow === 'pending' ? 'Request Date'
+        : state.workflow === 'rejected' ? 'Rejected Date'
+          : state.workflow === 'cancelled' ? 'Cancelled Date'
+            : state.workflow === 'transfer-history' ? 'Transfer Date'
+              : state.workflow === 'returned' ? 'Returned Date'
+                : state.workflow === 'borrow-history' ? 'Completed Date'
+                  : 'Borrow Date';
+    }
+
+    function closeWorkflowOptions(returnFocus = false) {
+      if (!workflowOptions || workflowOptions.hidden) return;
+      const restoreFocus = returnFocus || workflowOptions.contains(document.activeElement);
+      workflowOptions.hidden = true;
+      workflowOptions.classList.remove('is-portal');
+      workflowOptions.style.removeProperty('top');
+      workflowOptions.style.removeProperty('left');
+      workflowOptions.style.removeProperty('right');
+      workflowOptions.style.removeProperty('width');
+      workflowOptions.style.removeProperty('max-height');
+      if (workflowOptionsHome?.isConnected) {
+        workflowOptionsHome.insertBefore(
+          workflowOptions,
+          workflowOptionsHomeNext?.parentNode === workflowOptionsHome ? workflowOptionsHomeNext : null
+        );
+      }
+      workflowFilterButton.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) workflowFilterButton.focus();
+    }
+
+    function openWorkflowOptions() {
+      document.body.append(workflowOptions);
+      workflowOptions.classList.add('is-portal');
+      workflowOptions.hidden = false;
+      workflowFilterButton.setAttribute('aria-expanded', 'true');
+      const triggerRect = workflowFilterButton.getBoundingClientRect();
+      const maxHeight = Math.min(352, window.innerHeight * 0.55);
+      const menuHeight = Math.min(workflowOptions.scrollHeight, maxHeight);
+      const menuWidth = Math.min(Math.max(triggerRect.width, 248), window.innerWidth - 24);
+      const left = Math.max(12, Math.min(triggerRect.left, window.innerWidth - menuWidth - 12));
+      const spaceBelow = window.innerHeight - triggerRect.bottom - 12;
+      const top = spaceBelow < menuHeight + 8 && triggerRect.top > menuHeight + 8
+        ? triggerRect.top - menuHeight - 8
+        : Math.min(triggerRect.bottom + 8, window.innerHeight - menuHeight - 12);
+      workflowOptions.style.top = `${Math.max(12, top)}px`;
+      workflowOptions.style.left = `${left}px`;
+      workflowOptions.style.right = 'auto';
+      workflowOptions.style.width = `${menuWidth}px`;
+      workflowOptions.style.maxHeight = `${maxHeight}px`;
+      workflowOptions.querySelector('[aria-selected="true"]')?.focus();
+    }
+
     function isTransferRecord(record) {
-      return /via equipment QR handoff/i.test(String(record?.remarks || ''));
+      return /^Transferred to .+?\s+via (?:(?:equipment\s+)?QR handoff|Turn Over)\b/i.test(String(record?.remarks || ''));
+    }
+
+    function getTransferRecipientName(record) {
+      return String(record?.remarks || '').match(/^Transferred to (.+?)\s+via (?:(?:equipment\s+)?QR handoff|Turn Over)\b/i)?.[1] || null;
+    }
+
+    function getCurrentHolderName(record) {
+      const isBorrowed = String(record?.status || '').trim().toLowerCase() === 'borrowed';
+      return record?.currentBorrowerName ||
+        record?.takenOverBy ||
+        getTransferRecipientName(record) ||
+        (isBorrowed ? record.borrowerName : null);
     }
 
     function getStatusBadgeClass(record) {
       const normalized = String(record?.status || '').trim().toLowerCase();
-      if (normalized === 'returned') return 'status-returned';
+      if (normalized === 'returned') return isTransferRecord(record) ? 'status-transferred' : 'status-returned';
       if (normalized === 'cancelled' || normalized === 'canceled') return 'status-cancelled';
       if (normalized === 'pending replacement') return 'status-pending-replacement';
       if (normalized === 'pending') return 'status-pending';
@@ -2192,18 +3009,28 @@
       };
     }
 
-    function getFilteredRecords() {
+    function getFilteredRecords(records = getWorkflowRecords()) {
       const search = state.filters.search.toLowerCase();
       const status = state.filters.status;
       const type = state.filters.type;
       const date = state.filters.date;
 
-      return state.records.filter((record) => {
+      return records.filter((record) => {
         const equipmentDisplay = getEquipmentDisplay(record);
-        const matchesSearch = !search || `${record.borrowerName || ''} ${record.equipmentName || ''} ${equipmentDisplay.id}`.toLowerCase().includes(search);
+        const matchesSearch = !search || [
+          record.borrowerName,
+          record.currentBorrowerName,
+          record.takenOverFrom,
+          record.takenOverBy,
+          record.equipmentName,
+          equipmentDisplay.id,
+          record.remarks,
+          record.rejectionReason,
+          record.purpose
+        ].join(' ').toLowerCase().includes(search);
         const matchesStatus = status === 'all' || getDisplayStatus(record) === status;
         const matchesType = type === 'all' || record.borrowerType === type;
-        const matchesDate = !date || record.borrowDate === date;
+        const matchesDate = !date || String(getWorkflowDate(record) || '').slice(0, 10) === date;
         return matchesSearch && matchesStatus && matchesType && matchesDate;
       });
     }
@@ -2234,7 +3061,7 @@
           (selectedEvent === 'all' || String(event.eventType || '').toLowerCase() === selectedEvent || String(event.status || '').toLowerCase() === selectedEvent) &&
           (!selectedDate || eventDate === selectedDate);
       });
-      const pageSize = 6;
+      const pageSize = getBorrowPageSize();
       const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
       state.currentPage = Math.min(state.currentPage, totalPages);
       const startIndex = (state.currentPage - 1) * pageSize;
@@ -2266,35 +3093,6 @@
       renderPagination(totalPages);
     }
 
-    function getViewRecords(filtered) {
-      if (state.summaryFilter === 'all') return filtered;
-      if (state.summaryFilter === 'borrowed') {
-        return filtered.filter(record => String(record.status || '').toLowerCase() === 'borrowed');
-      }
-      if (state.summaryFilter === 'returnedToday') {
-        const today = getCampusDate();
-        return filtered.filter(record =>
-          String(record.status || '').toLowerCase() === 'returned' &&
-          !isTransferRecord(record) &&
-          String(record.returnDate || '').slice(0, 10) === today
-        );
-      }
-      if (state.summaryFilter === 'overdue') {
-        return filtered.filter(record => getDisplayStatus(record) === 'Overdue');
-      }
-      if (state.activeTab === 'all') return filtered;
-      if (state.activeTab === 'current') {
-        return filtered.filter(r => {
-          const status = String(r.status || '').trim();
-          return ['Pending', 'Approved', 'Borrowed'].includes(status) || ['pending', 'approved', 'borrowed'].includes(status.toLowerCase());
-        });
-      }
-      return filtered.filter(r => {
-        const status = String(r.status || '').trim();
-        return ['Returned', 'Rejected', 'Pending Replacement', 'Lost'].includes(status) || ['returned', 'rejected', 'pending replacement', 'lost'].includes(status.toLowerCase());
-      });
-    }
-
     function renderPagination(totalPages) {
       if (!paginationControls) return;
       if (totalPages <= 1) {
@@ -2313,70 +3111,247 @@
       paginationControls.innerHTML = pageButtons.join('');
     }
 
-    function renderRecords() {
-      if (state.activeTab === 'audit') {
-        renderAuditRecords();
-        return;
+    function getWorkflowUrl(workflow, status = '') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('workflow', workflow);
+      if (status) url.searchParams.set('status', status);
+      else url.searchParams.delete('status');
+      url.searchParams.delete('borrowRecordId');
+      return `${url.pathname}${url.search}`;
+    }
+
+    function renderWorkflowHeading() {
+      workflowTitle.textContent = workflowDefinitions[state.workflow].title;
+      document.title = `${workflowTitle.textContent} | ComLab`;
+    }
+
+    function getWorkflowSummaryCards() {
+      const count = (predicate) => state.records.filter(predicate).length;
+      const countStatus = (status) => count((record) => String(record.status || '').trim().toLowerCase() === status);
+      const pending = countStatus('pending');
+      const approved = countStatus('approved');
+      const active = countStatus('borrowed');
+      const overdue = count((record) => String(record.status || '').trim().toLowerCase() === 'borrowed' && getDisplayStatus(record) === 'Overdue');
+      const returned = count((record) => getDisplayStatus(record) === 'Returned');
+      const transferred = count((record) => getDisplayStatus(record) === 'Transferred');
+      const rejected = countStatus('rejected');
+      const cancelled = count((record) => ['cancelled', 'canceled'].includes(String(record.status || '').trim().toLowerCase()));
+      const returnedToday = count((record) =>
+        getDisplayStatus(record) === 'Returned' && String(record.returnDate || '').slice(0, 10) === getCampusDate()
+      );
+      const returnRequested = count((record) => String(record.status || '').trim().toLowerCase() === 'borrowed' && Boolean(record.returnRequestedAt));
+      const history = count((record) => ['Returned', 'Transferred', 'Rejected', 'Cancelled', 'Pending Replacement', 'Lost'].includes(getDisplayStatus(record)));
+      const cardsByWorkflow = {
+        pending: [
+          ['Pending Review', pending, 'warning', 'fa-hourglass-half', 'pending', 'Pending'],
+          ['Awaiting Release', approved, 'info', 'fa-hand-holding', 'pending', 'Approved'],
+          ['Currently Borrowed', active, 'success', 'fa-box-open', 'active'],
+          ['Rejected', rejected, 'danger', 'fa-ban', 'rejected']
+        ],
+        active: [
+          ['Currently Borrowed', active, 'success', 'fa-box-open', 'active'],
+          ['Overdue', overdue, 'danger', 'fa-clock', 'active', 'Overdue'],
+          ['Return Requested', returnRequested, 'info', 'fa-rotate-left', 'active'],
+          ['Pending Requests', pending, 'warning', 'fa-hourglass-half', 'pending']
+        ],
+        'borrow-history': [
+          ['History Records', history, 'info', 'fa-clock-rotate-left', 'borrow-history'],
+          ['Returned', returned, 'success', 'fa-rotate-left', 'returned'],
+          ['Transferred', transferred, 'transfer', 'fa-right-left', 'transfer-history'],
+          ['Rejected', rejected, 'danger', 'fa-ban', 'rejected']
+        ],
+        'transfer-history': [
+          ['Transfers', transferred, 'transfer', 'fa-right-left', 'transfer-history'],
+          ['Active Borrow', active, 'success', 'fa-box-open', 'active'],
+          ['Returned Items', returned, 'info', 'fa-rotate-left', 'returned'],
+          ['Pending Requests', pending, 'warning', 'fa-hourglass-half', 'pending']
+        ],
+        returned: [
+          ['Returned Items', returned, 'success', 'fa-rotate-left', 'returned'],
+          ['Returned Today', returnedToday, 'info', 'fa-calendar-check', 'returned'],
+          ['Transfers', transferred, 'transfer', 'fa-right-left', 'transfer-history'],
+          ['Active Borrow', active, 'warning', 'fa-box-open', 'active']
+        ],
+        rejected: [
+          ['Rejected Requests', rejected, 'danger', 'fa-ban', 'rejected'],
+          ['Pending Requests', pending, 'warning', 'fa-hourglass-half', 'pending'],
+          ['Cancelled', cancelled, 'muted', 'fa-circle-xmark', 'cancelled'],
+          ['Active Borrow', active, 'success', 'fa-box-open', 'active']
+        ],
+        cancelled: [
+          ['Cancelled Requests', cancelled, 'muted', 'fa-circle-xmark', 'cancelled'],
+          ['Pending Requests', pending, 'warning', 'fa-hourglass-half', 'pending'],
+          ['Rejected', rejected, 'danger', 'fa-ban', 'rejected'],
+          ['Active Borrow', active, 'success', 'fa-box-open', 'active']
+        ]
+      };
+      return cardsByWorkflow[state.workflow];
+    }
+
+    function renderWorkflowSummary() {
+      workflowSummary.innerHTML = getWorkflowSummaryCards().map(([label, value, tone, icon, target, status]) => {
+        const statusAttribute = status && Number(value) > 0 ? ` data-workflow-status="${status}"` : '';
+        return `<button class="summary-card" type="button" data-workflow-card="${target}"${statusAttribute} data-tone="${tone}" aria-label="Open ${escapeHtml(label)} workflow">
+          <span class="summary-icon"><i class="fas ${icon}" aria-hidden="true"></i></span>
+          <span class="label">${escapeHtml(label)}</span>
+          <span class="value">${Number(value) || 0}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function getWorkflowColumns() {
+      const columns = {
+        pending: ['Borrower', 'Requested Equipment', 'Request Date', 'Status', 'Actions'],
+        active: ['Borrower', 'Equipment', 'Borrow Date', 'Expected Return', 'Days Borrowed', 'Status', 'Actions'],
+        'borrow-history': ['Borrower', 'Equipment', 'Borrow Date', 'Completed Date', 'Status', 'Actions'],
+        'transfer-history': ['Transferred From', 'Current Holder', 'Equipment', 'Transfer Date', 'Reason', 'Actions'],
+        returned: ['Borrower', 'Equipment', 'Borrow Date', 'Returned Date', 'Condition', 'Returned By', 'Actions'],
+        rejected: ['Borrower', 'Requested Equipment', 'Rejected Date', 'Rejection Reason', 'Actions'],
+        cancelled: ['Borrower', 'Requested Equipment', 'Cancelled Date', 'Cancellation Reason', 'Actions']
+      };
+      return columns[state.workflow];
+    }
+
+    function renderWorkflowRow(record) {
+      const status = getDisplayStatus(record);
+      const equipment = getEquipmentDisplay(record);
+      const dateCell = (value) => escapeHtml(formatDate(value));
+      const borrower = escapeHtml(record.borrowerName || '—');
+      const equipmentCell = `<strong>${escapeHtml(equipment.name)}</strong><div class="text-xs text-slate-400">${escapeHtml(equipment.id)}</div>`;
+      const transferReason = getTransferReason(record);
+      const transferReasonIcon = transferReason === 'Equipment turnover' ? 'fa-right-left' : 'fa-qrcode';
+      const transferReasonCell = `<span class="borrow-transfer-reason" title="${escapeHtml(record.remarks || transferReason)}"><i class="fas ${transferReasonIcon}" aria-hidden="true"></i><span>${escapeHtml(transferReason)}</span></span>`;
+      const condition = String(record.condition || '—').trim();
+      const conditionTone = {
+        good: 'good',
+        'needs cleaning': 'attention',
+        'minor damage': 'attention',
+        damaged: 'damaged',
+        lost: 'lost'
+      }[condition.toLowerCase()] || 'neutral';
+      const conditionIcon = {
+        good: 'fa-circle-check',
+        'needs cleaning': 'fa-broom',
+        'minor damage': 'fa-triangle-exclamation',
+        damaged: 'fa-triangle-exclamation',
+        lost: 'fa-circle-xmark'
+      }[condition.toLowerCase()] || 'fa-clipboard-check';
+      const conditionCell = `<span class="borrow-condition-badge" data-tone="${conditionTone}"><i class="fas ${conditionIcon}" aria-hidden="true"></i>${escapeHtml(condition)}</span>`;
+      const rejectionReason = String(record.rejectionReason || record.remarks || '—').trim();
+      const rejectionReasonCell = `<span class="borrow-rejection-reason" title="${escapeHtml(rejectionReason)}"><i class="fas fa-comment-slash" aria-hidden="true"></i><span>${escapeHtml(rejectionReason)}</span></span>`;
+      const cancellationReason = String(record.remarks || 'Cancelled by requester').trim();
+      const cancellationReasonCell = `<span class="borrow-cancellation-reason" title="${escapeHtml(cancellationReason)}"><i class="fas fa-circle-xmark" aria-hidden="true"></i><span>${escapeHtml(cancellationReason)}</span></span>`;
+      const statusCell = `<span class="status-badge ${getStatusBadgeClass(record)}">${escapeHtml(status)}</span>`;
+      const viewAction = `<button class="action-btn" type="button" data-view-id="${escapeHtml(record.id)}" aria-label="View borrow record" title="View details"><i class="fas fa-eye" aria-hidden="true"></i></button>`;
+      const isPending = String(record.status || '').trim().toLowerCase() === 'pending';
+      const isApproved = String(record.status || '').trim().toLowerCase() === 'approved';
+      let cells;
+
+      switch (state.workflow) {
+        case 'pending':
+          cells = [
+            borrower,
+            equipmentCell,
+            dateCell(record.createdAt || record.created_at || record.borrowDate),
+            statusCell,
+            `${viewAction}${isPending ? `<button class="action-btn primary" type="button" data-approve-id="${escapeHtml(record.id)}" aria-label="Approve request" title="Approve"><i class="fas fa-check" aria-hidden="true"></i></button><button class="action-btn" type="button" data-reject-id="${escapeHtml(record.id)}" aria-label="Reject request" title="Reject"><i class="fas fa-xmark" aria-hidden="true"></i></button>` : ''}${isApproved ? `<button class="action-btn primary" type="button" data-release-id="${escapeHtml(record.id)}" title="Release equipment"><i class="fas fa-hand-holding" aria-hidden="true"></i> Release</button>` : ''}`
+          ];
+          break;
+        case 'active':
+          cells = [
+            borrower,
+            equipmentCell,
+            dateCell(record.borrowDate),
+            `${dateCell(record.expectedReturnDate)}${record.expectedReturnTime ? `<div class="text-xs text-slate-400">${escapeHtml(record.expectedReturnTime)}</div>` : ''}`,
+            escapeHtml(getDaysBorrowed(record)),
+            `${statusCell}${record.returnRequestedAt ? '<div class="mt-1 text-xs font-semibold text-amber-300">Return requested</div>' : ''}`,
+            `${viewAction}<button class="action-btn primary" type="button" data-return-id="${escapeHtml(record.id)}" title="${record.returnRequestedAt ? 'Confirm borrower return' : 'Record equipment return'}"><i class="fas fa-undo-alt" aria-hidden="true"></i>${record.returnRequestedAt ? ' Confirm Return' : ' Return'}</button>`
+          ];
+          break;
+        case 'borrow-history':
+          cells = [
+            escapeHtml(status === 'Transferred' ? getCurrentHolderName(record) || record.borrowerName || '—' : record.borrowerName || '—'),
+            equipmentCell,
+            dateCell(record.borrowDate),
+            dateCell(record.returnDate || record.updatedAt || record.createdAt),
+            statusCell,
+            viewAction
+          ];
+          break;
+        case 'transfer-history':
+          cells = [
+            borrower,
+            escapeHtml(getCurrentHolderName(record) || record.borrowerName || '—'),
+            equipmentCell,
+            dateCell(record.returnDate || record.borrowDate),
+            transferReasonCell,
+            viewAction
+          ];
+          break;
+        case 'returned':
+          cells = [
+            borrower,
+            equipmentCell,
+            dateCell(record.borrowDate),
+            dateCell(record.returnDate),
+            conditionCell,
+            escapeHtml(record.processedBy || '—'),
+            viewAction
+          ];
+          break;
+        case 'rejected':
+          cells = [
+            borrower,
+            equipmentCell,
+            dateCell(record.updatedAt || record.updated_at || record.createdAt || record.created_at || record.borrowDate),
+            rejectionReasonCell,
+            viewAction
+          ];
+          break;
+        default:
+          cells = [
+            borrower,
+            equipmentCell,
+            dateCell(record.updatedAt || record.updated_at || record.createdAt || record.created_at || record.borrowDate),
+            cancellationReasonCell,
+            viewAction
+          ];
       }
-      document.getElementById('borrowRecordsTableHead').innerHTML = `<tr>
-        <th>Borrower</th><th>Equipment</th><th>Borrow Date</th><th title="Previous borrower when a QR handoff is recorded">Taken Over From</th><th>Status</th>
-        <th>Current Holder</th><th>Actions</th>
-      </tr>`;
+
+      return `<tr>${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`;
+    }
+
+    function renderRecords() {
+      renderWorkflowSelector();
+      renderWorkflowHeading();
+      const definition = workflowDefinitions[state.workflow];
+      document.getElementById('borrowWorkflowDescription').textContent = definition.description;
+      renderWorkflowSummary();
+      const columns = getWorkflowColumns();
+      const columnCount = columns.length;
+      const tablePanel = document.getElementById('borrowRecordsTablePanel');
+      tablePanel.dataset.workflowPage = state.workflow;
+      document.getElementById('borrowRecordsTableHead').innerHTML = `<tr>${columns.map((column) => `<th>${escapeHtml(column)}</th>`).join('')}</tr>`;
       const filtered = getFilteredRecords();
-      const viewRecords = getViewRecords(filtered);
 
       if (!filtered.length) {
-        recordsBody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><i class="fas fa-inbox" style="font-size:1.8rem;margin-bottom:0.4rem;color:var(--muted)"></i><div>No borrow records yet.</div></div></td></tr>';
+        const hasActiveFilter = state.filters.search || state.filters.status !== 'all' || state.filters.type !== 'all' || state.filters.date;
+        const emptyTitle = hasActiveFilter ? 'No records match these filters.' : definition.empty;
+        const emptyDescription = hasActiveFilter ? 'Try adjusting or clearing the filters to see more results.' : definition.description;
+        recordsBody.innerHTML = `<tr><td class="workflow-empty-cell" colspan="${columnCount}"><div class="workflow-empty-state"><i class="fas ${definition.icon}" aria-hidden="true"></i><h3>${escapeHtml(emptyTitle)}</h3><p>${escapeHtml(emptyDescription)}</p></div></td></tr>`;
         renderPagination(0);
         return;
       }
 
-      if (!viewRecords.length) {
-        if (state.activeTab === 'current') {
-          recordsBody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><i class="fas fa-inbox" style="font-size:1.8rem;margin-bottom:0.4rem;color:var(--muted)"></i><div>No active borrow records.</div></div></td></tr>';
-        } else if (state.activeTab === 'history') {
-          recordsBody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><i class="fas fa-archive" style="font-size:1.8rem;margin-bottom:0.4rem;color:var(--muted)"></i><div>No history records found.</div></div></td></tr>';
-        } else {
-          recordsBody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><i class="fas fa-filter" style="font-size:1.8rem;margin-bottom:0.4rem;color:var(--muted)"></i><div>No borrow records match these filters.</div></div></td></tr>';
-        }
-        renderPagination(0);
-        return;
-      }
-
-      const pageSize = 6;
-      const totalPages = Math.max(1, Math.ceil(viewRecords.length / pageSize));
+      const pageSize = getBorrowPageSize();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
       if (state.currentPage > totalPages) {
         state.currentPage = totalPages;
       }
       const startIndex = (state.currentPage - 1) * pageSize;
-      const pageRecords = viewRecords.slice(startIndex, startIndex + pageSize);
+      const pageRecords = filtered.slice(startIndex, startIndex + pageSize);
 
-      recordsBody.innerHTML = pageRecords.map((record) => {
-        const statusLabel = getDisplayStatus(record);
-        const statusClass = getStatusBadgeClass(record);
-        const equipmentDisplay = getEquipmentDisplay(record);
-        const canReturn = state.activeTab !== 'history' && state.activeTab !== 'audit' && String(record.status || '').trim().toLowerCase() === 'borrowed';
-      const isPending = String(record.status || '').trim().toLowerCase() === 'pending' && statusLabel !== 'Overdue';
-      const isApproved = String(record.status || '').trim().toLowerCase() === 'approved' && statusLabel !== 'Overdue';
-      const isBorrowed = String(record.status || '').trim().toLowerCase() === 'borrowed';
-      const takenOverFrom = record.takenOverFrom ||
-      (isPending && record.isStudentQrHandoff ? record.currentBorrowerName : null);
-      return `
-          <tr>
-            <td>${escapeHtml(record.borrowerName || '—')}</td>
-            <td>${equipmentDisplay.name}<div class="text-xs text-slate-400">${record.equipmentReferenceStatus === 'unresolved' ? `Original Equipment ID: ${equipmentDisplay.id}` : equipmentDisplay.id}</div></td>
-            <td>${formatDate(record.borrowDate)}</td>
-          <td>${escapeHtml(takenOverFrom || '—')}</td>
-            <td><span class="status-badge ${statusClass}">${statusLabel}</span>${record.returnRequestedAt ? `<div class="mt-1 text-xs font-semibold text-amber-300">Return requested${record.returnRequestedBy ? ` by ${escapeHtml(record.returnRequestedBy)}` : ''}</div>` : ''}</td>
-          <td>${isBorrowed ? `<span class="borrow-current-holder-name">${escapeHtml(record.borrowerName || '—')}</span>` : '—'}</td>
-            <td>
-              <button class="action-btn" type="button" data-view-id="${record.id}" aria-label="View borrow record" title="View details"><i class="fas fa-eye" aria-hidden="true"></i></button>
-              ${isPending ? `<button class="action-btn primary" type="button" data-approve-id="${record.id}" aria-label="Approve borrow request" title="Approve"><i class="fas fa-check" aria-hidden="true"></i></button><button class="action-btn" type="button" data-reject-id="${record.id}" aria-label="Reject borrow request" title="Reject"><i class="fas fa-xmark" aria-hidden="true"></i></button>` : ''}
-              ${isApproved ? `<button class="action-btn primary" type="button" title="Release equipment to borrower" data-release-id="${record.id}"><i class="fas fa-hand-holding" aria-hidden="true"></i> Release</button>` : ''}
-              ${canReturn ? `<button class="action-btn primary" type="button" title="${record.returnRequestedAt ? 'Confirm borrower return' : 'Record equipment return'}" data-return-id="${record.id}"><i class="fas fa-undo-alt" aria-hidden="true"></i>${record.returnRequestedAt ? ' Confirm Return' : ' Return'}</button>` : ''}
-            </td>
-          </tr>`;
-      }).join('');
+      recordsBody.innerHTML = pageRecords.map(renderWorkflowRow).join('');
 
       renderPagination(totalPages);
     }
@@ -2643,96 +3618,158 @@
       document.getElementById('quantityDisplay').textContent = String(val);
     });
 
-    function clearSummarySelection() {
-      state.summaryFilter = null;
-      document.querySelectorAll('[data-summary-filter]').forEach((card) => {
-        card.setAttribute('aria-pressed', 'false');
-      });
+    function syncParentWorkflow(workflow, status = '') {
+      if (window.parent === window) return;
+      const parentUrl = new URL(window.parent.location.href);
+      parentUrl.searchParams.set('workflow', workflow);
+      if (status) parentUrl.searchParams.set('status', status);
+      else parentUrl.searchParams.delete('status');
+      parentUrl.hash = 'borrowed';
+      window.parent.history.replaceState(window.parent.history.state, '', parentUrl);
     }
 
-    function setActiveTab(tab) {
-      const tabIds = { all: 'tabAll', current: 'tabCurrent', history: 'tabHistory', audit: 'tabAudit' };
-      const selectedTab = Object.prototype.hasOwnProperty.call(tabIds, tab) ? tab : 'current';
-      state.activeTab = selectedTab;
-      Object.entries(tabIds).forEach(([key, id]) => {
-        const button = document.getElementById(id);
-        const isSelected = key === selectedTab;
-        button.classList.toggle('primary', isSelected);
-        button.setAttribute('aria-selected', String(isSelected));
-      });
-      document.getElementById('borrowRecordsTablePanel')?.setAttribute('aria-labelledby', tabIds[selectedTab]);
+    function selectWorkflow(workflow, status = '', addHistoryEntry = true) {
+      if (!workflowKeys.includes(workflow)) return;
+      state.workflow = workflow;
+      state.filters = { search: '', status: status || 'all', type: 'all', date: '' };
+      searchInput.value = '';
+      typeFilter.value = 'all';
+      dateFilter.value = '';
+      state.currentPage = 1;
+
+      const nextUrl = getWorkflowUrl(workflow, status);
+      window.history[addHistoryEntry ? 'pushState' : 'replaceState']({}, '', nextUrl);
+      syncParentWorkflow(workflow, status);
+      renderRecords();
     }
 
-    document.querySelectorAll('[data-summary-filter]').forEach((card) => {
-      card.addEventListener('click', () => {
-        state.summaryFilter = card.dataset.summaryFilter;
-        setActiveTab(state.summaryFilter === 'returnedToday' ? 'history' : state.summaryFilter === 'all' ? 'all' : 'current');
-        document.querySelectorAll('[data-summary-filter]').forEach((item) => {
-          item.setAttribute('aria-pressed', String(item === card));
-        });
-        state.filters = { search: '', status: 'all', type: 'all', date: '' };
-        searchInput.value = '';
-        statusFilter.value = 'all';
-        typeFilter.value = 'all';
-        dateFilter.value = '';
-        state.currentPage = 1;
-        renderRecords();
-        document.querySelector('.table-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
+    workflowSummary.addEventListener('click', (event) => {
+      const card = event.target.closest('[data-workflow-card]');
+      const targetWorkflow = card?.dataset.workflowCard;
+      if (!workflowKeys.includes(targetWorkflow)) return;
+      const targetStatus = card.dataset.workflowStatus || '';
+      selectWorkflow(targetWorkflow, targetStatus);
     });
 
-    // Tabs
-    document.getElementById('tabAll').addEventListener('click', () => {
-      clearSummarySelection();
-      setActiveTab('all');
+    window.addEventListener('popstate', () => {
+      const url = new URL(window.location.href);
+      const workflow = url.searchParams.get('workflow');
+      if (!workflowKeys.includes(workflow)) return;
+      state.workflow = workflow;
+      state.filters = { search: '', status: url.searchParams.get('status') || 'all', type: 'all', date: '' };
+      searchInput.value = '';
+      typeFilter.value = 'all';
+      dateFilter.value = '';
       state.currentPage = 1;
+      syncParentWorkflow(workflow, state.filters.status === 'all' ? '' : state.filters.status);
       renderRecords();
     });
-    document.getElementById('tabCurrent').addEventListener('click', () => {
-      clearSummarySelection();
-      setActiveTab('current');
-      state.currentPage = 1;
-      renderRecords();
-    });
-    document.getElementById('tabHistory').addEventListener('click', () => {
-      clearSummarySelection();
-      setActiveTab('history');
-      state.currentPage = 1;
-      renderRecords();
-    });
-    document.getElementById('tabAudit').addEventListener('click', async () => {
-      clearSummarySelection();
-      setActiveTab('audit');
-      state.currentPage = 1;
-      await loadBorrowAudit();
-      renderRecords();
-    });
-
     // Details modal
     const detailsModal = document.getElementById('detailsModalOverlay');
     let detailsModalTrigger = null;
+    function getItemCycleEvents(record) {
+      const equipmentRecordId = record.equipmentRecordId == null ? '' : String(record.equipmentRecordId);
+      const serialNumber = String(record.serialNumber || '').trim().toLowerCase();
+      const equipmentId = String(record.equipmentId || '').trim().toLowerCase();
+      const equipmentName = String(record.equipmentName || '').trim().toLowerCase();
+      const campus = String(record.campus || '').trim().toLowerCase();
+
+      return state.audit.filter((event) => {
+        const eventEquipmentRecordId = event.equipmentRecordId == null ? '' : String(event.equipmentRecordId);
+        const eventSerialNumber = String(event.serialNumber || '').trim().toLowerCase();
+        if (equipmentRecordId && eventEquipmentRecordId && equipmentRecordId === eventEquipmentRecordId) return true;
+        if (serialNumber && eventSerialNumber) return serialNumber === eventSerialNumber;
+        if (equipmentRecordId && eventEquipmentRecordId) return false;
+
+        return equipmentId === String(event.equipmentId || '').trim().toLowerCase() &&
+          equipmentName === String(event.equipmentName || '').trim().toLowerCase() &&
+          campus === String(event.campus || '').trim().toLowerCase();
+      }).sort((left, right) => {
+        const leftTime = Date.parse(left.occurredAt || '');
+        const rightTime = Date.parse(right.occurredAt || '');
+        return (Number.isNaN(rightTime) ? 0 : rightTime) - (Number.isNaN(leftTime) ? 0 : leftTime);
+      });
+    }
+
+    function renderItemCycle(record) {
+      const cycleList = document.getElementById('detailItemCycle');
+      if (!cycleList) return;
+      const events = getItemCycleEvents(record);
+      if (!events.length) {
+        cycleList.textContent = 'No recorded borrow cycle for this item.';
+        return;
+      }
+      cycleList.innerHTML = events.map((event) => {
+        const eventName = String(event.eventType || event.status || 'recorded event').replaceAll('_', ' ');
+        const meta = [
+          event.borrowerName ? `Event borrower: ${event.borrowerName}` : '',
+          event.processedBy ? `Processed by: ${event.processedBy}` : '',
+          event.condition ? `Condition: ${event.condition}` : '',
+          event.remarks ? `Remarks: ${event.remarks}` : ''
+        ].filter(Boolean).map((value) => `<div class="item-cycle-meta">${escapeHtml(value)}</div>`).join('');
+        return `<li class="item-cycle-entry">
+          <div><div class="item-cycle-event">${escapeHtml(eventName)}</div>${meta}</div>
+          <time class="item-cycle-time" datetime="${escapeHtml(event.occurredAt || '')}">${escapeHtml(formatAuditDateTime(event.occurredAt))}</time>
+        </li>`;
+      }).join('');
+    }
+
     function openDetailsModal(recordId) {
       const record = state.records.find(r => r.id === recordId);
       if (!record) return;
       detailsModalTrigger = document.activeElement;
+      detailsModal.dataset.recordId = String(record.id);
       document.getElementById('detailBorrowerName').textContent = record.borrowerName || '—';
+      document.getElementById('detailCurrentHolder').textContent = getCurrentHolderName(record) || '—';
       document.getElementById('detailBorrowerType').textContent = record.borrowerType || '—';
       document.getElementById('detailDepartment').textContent = record.departmentInfo || '—';
       document.getElementById('detailInstructorName').textContent = record.instructorName || record.instructor_name || '—';
       const takenOverFrom = document.getElementById('detailTakenOverFrom');
       const takenOverFromCard = document.getElementById('detailTakenOverFromCard');
-      const takeoverSource = record.takenOverFrom ||
+      const takeoverSource = getDisplayStatus(record) === 'Transferred'
+        ? record.borrowerName
+        : record.takenOverFrom ||
         (record.isStudentQrHandoff && String(record.status || '').toLowerCase() === 'pending' ? record.currentBorrowerName : null);
       if (takenOverFrom) takenOverFrom.textContent = takeoverSource || '—';
       if (takenOverFromCard) takenOverFromCard.hidden = !takeoverSource;
       document.getElementById('detailMrFaculty').textContent =
         record.currentAccountableFacultyName || record.accountableFacultyName || '—';
       document.getElementById('detailEquipmentLabel').textContent = getEquipmentDisplay(record).text;
+      document.getElementById('detailEquipmentCategory').textContent = record.equipmentCategory || '—';
+      document.getElementById('detailEquipmentId').textContent = record.equipmentId || '—';
+      document.getElementById('detailSerialNumber').textContent = record.serialNumber || '—';
+      document.getElementById('detailAssetNumber').textContent = record.equipmentAssetNumber || '—';
+      document.getElementById('detailManufacturer').textContent = record.equipmentManufacturer || '—';
+      document.getElementById('detailModel').textContent = record.equipmentModel || '—';
+      document.getElementById('detailEquipmentLocation').textContent = record.laboratoryRoom || '—';
+      document.getElementById('detailEquipmentCampus').textContent = record.campus || '—';
+      document.getElementById('detailEquipmentStatus').textContent = record.equipmentInventoryStatus || '—';
       const qty = Number(record.quantity || 1);
       document.getElementById('detailQuantity').textContent = `${qty} Unit${qty === 1 ? '' : 's'}`;
       document.getElementById('detailBorrowDate').textContent = formatDate(record.borrowDate);
       document.getElementById('detailBorrowTime').textContent = record.borrowStartTime || '—';
       document.getElementById('detailPurpose').textContent = record.purpose || 'No purpose provided';
+      const outcomeStatus = getDisplayStatus(record);
+      const outcomeCard = document.getElementById('detailOutcomeCard');
+      const outcomeTitle = document.getElementById('detailOutcomeTitle');
+      const outcomeIcon = document.getElementById('detailOutcomeIcon');
+      const outcomeNote = document.getElementById('detailOutcomeNote');
+      const isRejected = outcomeStatus === 'Rejected';
+      const outcomeText = isRejected
+        ? record.rejectionReason || record.remarks
+        : outcomeStatus === 'Cancelled'
+          ? record.remarks || 'Cancelled by requester'
+          : '';
+      if (outcomeNote) outcomeNote.textContent = outcomeText || '';
+      if (outcomeTitle) outcomeTitle.textContent = isRejected ? 'Rejection Reason' : 'Cancellation Reason';
+      if (outcomeIcon) outcomeIcon.className = `fas ${isRejected ? 'fa-comment-slash' : 'fa-circle-xmark'}`;
+      if (outcomeCard) outcomeCard.hidden = !outcomeText;
+      const transferRemarksCard = document.getElementById('detailTransferRemarksCard');
+      const transferRemarks = document.getElementById('detailTransferRemarks');
+      const isTransfer = getDisplayStatus(record) === 'Transferred';
+      if (transferRemarks) transferRemarks.textContent = record.remarks || getTransferReason(record);
+      if (transferRemarksCard) transferRemarksCard.hidden = !isTransfer;
+      document.getElementById('detailItemCycle').textContent = 'Loading item cycle...';
       // update large status badge
       const statusBadge = document.getElementById('detailStatusBadge');
       const statusLabel = getDisplayStatus(record);
@@ -2746,6 +3783,14 @@
       detailsModal.setAttribute('aria-hidden', 'false');
       document.body.classList.add('borrow-details-open');
       document.getElementById('closeDetailsModalBtn')?.focus();
+      loadBorrowAudit().then((loaded) => {
+        if (!detailsModal.classList.contains('show') || detailsModal.dataset.recordId !== String(record.id)) return;
+        if (!loaded) {
+          document.getElementById('detailItemCycle').textContent = "Unable to load this item's cycle. Please try again.";
+          return;
+        }
+        renderItemCycle(record);
+      });
     }
 
     function openBorrowNotificationRecord() {
@@ -2758,14 +3803,21 @@
         return;
       }
 
-      clearSummarySelection();
-      setActiveTab('all');
+      const status = String(record.status || '').trim().toLowerCase();
+      state.workflow = status === 'pending' || status === 'approved' ? 'pending'
+        : status === 'borrowed' ? 'active'
+          : getDisplayStatus(record) === 'Transferred' ? 'transfer-history'
+            : status === 'rejected' ? 'rejected'
+              : ['cancelled', 'canceled'].includes(status) ? 'cancelled'
+                : 'returned';
       state.currentPage = 1;
       renderRecords();
       openDetailsModal(record.id);
 
       const url = new URL(window.location.href);
       url.searchParams.delete('borrowRecordId');
+      url.searchParams.set('workflow', state.workflow);
+      url.searchParams.delete('status');
       window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
     }
 
@@ -2864,29 +3916,105 @@
       populateAvailableEquipment();
     });
     searchInput.addEventListener('input', (event) => {
-      clearSummarySelection();
       state.filters.search = event.target.value;
       state.currentPage = 1;
       renderRecords();
     });
-    statusFilter.addEventListener('change', (event) => {
-      clearSummarySelection();
-      state.filters.status = event.target.value;
-      state.currentPage = 1;
-      renderRecords();
+    workflowFilterButton.addEventListener('click', () => {
+      if (workflowOptions.hidden) openWorkflowOptions();
+      else closeWorkflowOptions();
+    });
+    workflowFilterButton.addEventListener('keydown', (event) => {
+      if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+      event.preventDefault();
+      if (workflowOptions.hidden) openWorkflowOptions();
+      const options = [...workflowOptions.querySelectorAll('[role="option"]')];
+      const selectedIndex = options.findIndex((option) => option.getAttribute('aria-selected') === 'true');
+      const targetIndex = event.key === 'ArrowDown'
+        ? Math.min(selectedIndex + 1, options.length - 1)
+        : Math.max(selectedIndex - 1, 0);
+      options[targetIndex]?.focus();
+    });
+    workflowOptions.addEventListener('click', (event) => {
+      const option = event.target.closest('[data-workflow]');
+      if (!option || !workflowKeys.includes(option.dataset.workflow)) return;
+      closeWorkflowOptions();
+      selectWorkflow(option.dataset.workflow);
+      workflowFilterButton.focus();
+    });
+    workflowOptions.addEventListener('keydown', (event) => {
+      const options = [...workflowOptions.querySelectorAll('[role="option"]')];
+      const currentIndex = options.indexOf(document.activeElement);
+      let targetIndex = currentIndex;
+      if (event.key === 'ArrowDown') targetIndex = Math.min(currentIndex + 1, options.length - 1);
+      else if (event.key === 'ArrowUp') targetIndex = Math.max(currentIndex - 1, 0);
+      else if (event.key === 'Home') targetIndex = 0;
+      else if (event.key === 'End') targetIndex = options.length - 1;
+      else if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        closeWorkflowOptions(true);
+        return;
+      } else return;
+      event.preventDefault();
+      options[targetIndex]?.focus();
+    });
+    document.addEventListener('click', (event) => {
+      if (!workflowSelect.contains(event.target) && !workflowOptions.contains(event.target)) closeWorkflowOptions();
+    });
+    workflowSelect.addEventListener('focusout', (event) => {
+      if (!workflowSelect.contains(event.relatedTarget) && !workflowOptions.contains(event.relatedTarget)) closeWorkflowOptions();
     });
     typeFilter.addEventListener('change', (event) => {
-      clearSummarySelection();
       state.filters.type = event.target.value;
       state.currentPage = 1;
       renderRecords();
     });
     dateFilter.addEventListener('change', (event) => {
-      clearSummarySelection();
       state.filters.date = event.target.value;
       state.currentPage = 1;
       renderRecords();
     });
+
+    filterToggle?.addEventListener('click', () => {
+      const isOpen = filterToggle.getAttribute('aria-expanded') === 'true';
+      if (isOpen) closeBorrowFilters();
+      else openBorrowFilters();
+    });
+    filterClose?.addEventListener('click', () => closeBorrowFilters(true));
+    filterBackdrop?.addEventListener('click', () => closeBorrowFilters(true));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && filterToggle?.getAttribute('aria-expanded') === 'true') {
+        closeBorrowFilters(true);
+        return;
+      }
+      if (event.key !== 'Tab' || filterToggle?.getAttribute('aria-expanded') !== 'true') return;
+      const focusable = Array.from(filterOptions?.querySelectorAll('button:not(:disabled):not([tabindex="-1"]), input:not(:disabled), select:not(:disabled)') || []);
+      const visibleFocusable = focusable.filter((element) => element.getClientRects().length > 0);
+      if (!visibleFocusable.length) return;
+      const first = visibleFocusable[0];
+      const last = visibleFocusable[visibleFocusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+    window.addEventListener('resize', () => {
+      closeWorkflowOptions();
+      const pageSize = getBorrowPageSize();
+      if (pageSize !== lastBorrowPageSize) {
+        lastBorrowPageSize = pageSize;
+        state.currentPage = 1;
+        renderRecords();
+      }
+      if (window.innerWidth > 720) closeBorrowFilters();
+    });
+    window.addEventListener('scroll', () => {
+      if (!workflowOptions.hidden && workflowOptions.classList.contains('is-portal')) closeWorkflowOptions();
+    }, { passive: true });
 
     paginationControls?.addEventListener('click', (event) => {
       const target = event.target.closest('[data-page]');
@@ -2913,7 +4041,6 @@
       document.getElementById('borrowDate').value = new Date().toISOString().split('T')[0];
       const expected = new Date(); expected.setDate(expected.getDate() + 7);
       document.getElementById('expectedReturnDate').value = expected.toISOString().split('T')[0];
-      setActiveTab(state.activeTab);
       openBorrowNotificationRecord();
 
       window.__BORROW_REFRESH_INTERVAL__ = window.setInterval(async () => {

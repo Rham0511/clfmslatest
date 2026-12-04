@@ -7,6 +7,7 @@ import EquipmentTechnicianReport from "../models/equipmentTechnicianReportModel.
 import { User } from "../models/userModel.js";
 import { sequelize } from "../models/db.js";
 import { ensureArchiveRecordsTable } from "../models/archiveRecords.js";
+import EquipmentAuditTrail from "../models/equipmentAuditTrailModel.js";
 import { ensurePCStationSessionsTable } from "../models/pcStationSessionModel.js";
 import { getUserCampusFromSession } from "./campusAuthController.js";
 import { logAuditEntry } from "./auditController.js";
@@ -21,7 +22,8 @@ const entityTypes = new Set([
   "technician-report",
   "borrow-record",
   "borrow-request",
-  "faculty-account"
+  "faculty-account",
+  "equipment-audit-log"
 ]);
 const entityTypeAliases = new Map([
   ["schedule", "laboratory-schedule"],
@@ -30,6 +32,44 @@ const entityTypeAliases = new Map([
   ["technician-report", "technician-report"]
 ]);
 const adminRoles = new Set(["admin", "administrator", "superadmin", "centraladmin", "systemadmin"]);
+const technicianArchiveTypes = new Set(["equipment-audit-log", "maintenance-report"]);
+
+function normalizeRole(role) {
+  return String(role || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
+}
+
+async function assertArchiveTypeAccess(req, entityType = null, archivedBy = null) {
+  if (!req.session?.userId) {
+    const error = new Error("Please log in to manage archived records.");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  const user = await User.findByPk(req.session.userId, { attributes: ["role"] });
+  const role = normalizeRole(user?.role);
+  const isAdmin = [...adminRoles].some((adminRole) => normalizeRole(adminRole) === role);
+  const isTechnician = ["technician", "laboratorytechnician", "labtechnician"].includes(role);
+  if (!isAdmin && !(isTechnician && (entityType == null || technicianArchiveTypes.has(entityType)))) {
+    const error = new Error("You do not have permission to manage this archived record.");
+    error.statusCode = 403;
+    throw error;
+  }
+  if (isTechnician && archivedBy != null && Number(archivedBy) !== Number(req.session.userId)) {
+    const error = new Error("You can manage only records in your own archive.");
+    error.statusCode = 403;
+    throw error;
+  }
+  return { isAdmin, role };
+}
+
+async function requireArchiveAccess(req, res, entityType = null) {
+  try {
+    return await assertArchiveTypeAccess(req, entityType);
+  } catch (error) {
+    res.status(error.statusCode || 500).json({ error: error.message || "Unable to authorize archived records." });
+    return null;
+  }
+}
 
 async function requireAdmin(req, res) {
   if (!req.session?.userId) {
@@ -129,6 +169,19 @@ async function findArchiveTarget(entityType, entityId) {
         details: `${report.status} · ${report.description}`
       };
     }
+    case "equipment-audit-log": {
+      const entry = await EquipmentAuditTrail.findByPk(entityId, {
+        attributes: ["id", "actionType", "actionDescription", "performedByName"]
+      });
+      const actionLabel = String(entry?.actionType || "Activity")
+        .replace(/[_-]+/g, " ")
+        .replace(/\b\w/g, (letter) => letter.toUpperCase());
+      return entry && {
+        id: String(entry.id),
+        title: `${actionLabel} · ${entry.performedByName || "Equipment activity"}`,
+        details: entry.actionDescription || ""
+      };
+    }
     case "technician-report": {
       const report = await EquipmentTechnicianReport.findOne({
         where: { [Op.or]: [{ id: entityId }, { reportId: entityId }] }
@@ -161,13 +214,15 @@ async function findArchiveTarget(entityType, entityId) {
 
 export async function listArchivedRecords(req, res) {
   try {
-    if (!await requireAdmin(req, res)) return;
+    const access = await requireArchiveAccess(req, res);
+    if (!access) return;
     await ensureArchiveRecordsTable();
     const archivedRecords = await sequelize.query(
       `SELECT id, entityType, entityId, title, details, archivedBy, archivedAt
        FROM archived_records
+       ${access.isAdmin ? "" : "WHERE archivedBy = ? AND entityType IN ('equipment-audit-log', 'maintenance-report')"}
        ORDER BY archivedAt DESC, id DESC`,
-      { type: QueryTypes.SELECT }
+      { replacements: access.isAdmin ? [] : [req.session.userId], type: QueryTypes.SELECT }
     );
     const records = await Promise.all(archivedRecords.map(async (record) => {
       const currentTarget = await findArchiveTarget(record.entityType, String(record.entityId));
@@ -189,13 +244,15 @@ export async function listArchivedRecords(req, res) {
 
 export async function getArchivedRecordsRevision(req, res) {
   try {
-    if (!await requireAdmin(req, res)) return;
+    const access = await requireArchiveAccess(req, res);
+    if (!access) return;
     await ensureArchiveRecordsTable();
     const rows = await sequelize.query(
       `SELECT COUNT(*) AS recordCount, COALESCE(MAX(id), 0) AS newestId,
               COALESCE(DATE_FORMAT(MAX(archivedAt), '%Y-%m-%d %H:%i:%s'), '') AS newestArchive
-       FROM archived_records`,
-      { type: QueryTypes.SELECT }
+       FROM archived_records
+       ${access.isAdmin ? "" : "WHERE archivedBy = ? AND entityType IN ('equipment-audit-log', 'maintenance-report')"}`,
+      { replacements: access.isAdmin ? [] : [req.session.userId], type: QueryTypes.SELECT }
     );
     const revision = [rows[0]?.recordCount || 0, rows[0]?.newestId || 0, rows[0]?.newestArchive || ""].join(":");
     res.set("Cache-Control", "no-store");
@@ -217,23 +274,13 @@ export async function archiveRecord(req, res) {
 
     if (entityType === "laboratory-schedule") {
       archiveStage = "authorizing the schedule archive";
-      if (!req.session?.userId) {
-        return res.status(401).json({ error: "Please log in to manage laboratory schedules." });
-      }
-      const user = await User.findByPk(req.session.userId, {
-        attributes: ["id", "role", "campus"]
-      });
-      const role = String(user?.role || "").trim().toLowerCase().replace(/[_-]+/g, "");
-      if (!user || !["faculty", "instructor"].includes(role)) {
-        return res.status(403).json({ error: "Only the assigned faculty instructor can remove this schedule." });
-      }
+      if (!await requireAdmin(req, res)) return;
       const schedule = await LaboratorySchedule.findByPk(entityId);
       if (!schedule) return res.status(404).json({ error: "Record not found." });
-      const isOwner = String(schedule.instructorUserId || "") === String(user.id);
       const userCampus = await getUserCampusFromSession(req);
       const normalizeCampus = (campus) => String(campus || "").trim().replace(/\s*Campus\s*$/i, "").toLowerCase();
-      if (!isOwner || !normalizeCampus(userCampus) || normalizeCampus(userCampus) !== normalizeCampus(schedule.campus)) {
-        return res.status(403).json({ error: "You can remove only schedules assigned to you at your campus." });
+      if (!normalizeCampus(userCampus) || normalizeCampus(userCampus) !== normalizeCampus(schedule.campus)) {
+        return res.status(403).json({ error: "You can archive only schedules from your campus." });
       }
     } else if (entityType === "technician-report") {
       archiveStage = "authorizing the technician report archive";
@@ -264,6 +311,9 @@ export async function archiveRecord(req, res) {
       const role = String(user?.role || "").trim().toLowerCase().replace(/[_-]+/g, "");
       if (adminRoles.has(role)) {
         // Administrators retain the existing campus-wide archive workflow.
+      } else if (["technician", "laboratory technician", "lab technician"].includes(role)) {
+        const report = await MaintenanceRequest.findByPk(entityId, { attributes: ["id"] });
+        if (!report) return res.status(404).json({ error: "Issue report not found." });
       } else if (role === "student") {
         const report = await MaintenanceRequest.findByPk(entityId, {
           attributes: ["id", "reportedBy", "student_id", "status"]
@@ -279,6 +329,13 @@ export async function archiveRecord(req, res) {
         entityId = String(report.id);
       } else {
         return res.status(403).json({ error: "Only administrators or the student who submitted a closed issue report can archive it." });
+      }
+    } else if (entityType === "equipment-audit-log") {
+      archiveStage = "authorizing the equipment audit archive";
+      if (!await requireArchiveAccess(req, res, entityType)) return;
+      const entry = await EquipmentAuditTrail.findByPk(entityId, { attributes: ["id", "actionType"] });
+      if (!entry || !["equipment_scanned", "equipment_issue_reported"].includes(entry.actionType)) {
+        return res.status(404).json({ error: "Equipment activity not found." });
       }
     } else if (entityType === "faculty-account") {
       archiveStage = "authorizing the Faculty account archive";
@@ -528,9 +585,7 @@ export async function archiveRecord(req, res) {
 
 export async function restoreArchivedRecord(req, res) {
   try {
-    if (!await requireAdmin(req, res)) return;
     await ensureArchiveRecordsTable();
-
     await restoreArchiveEntry(req, req.params.archiveId);
     return res.json({ success: true, message: "Record restored successfully." });
   } catch (error) {
@@ -540,6 +595,7 @@ export async function restoreArchivedRecord(req, res) {
 }
 
 const archivedEntityDeleteTargets = {
+  "equipment-audit-log": { table: "equipment_audit_trail", column: "id" },
   equipment: { table: "equipment", column: "equipmentId", binary: true },
   "faculty-account": { table: "users", column: "id" },
   "equipment-category": { table: "equipment_categories", column: "id" },
@@ -551,10 +607,10 @@ const archivedEntityDeleteTargets = {
   "borrow-request": { table: "borrow_records", column: "id" }
 };
 
-async function permanentlyDeleteArchivedEntry(archiveId) {
+async function permanentlyDeleteArchivedEntry(archiveId, req) {
   return sequelize.transaction(async (transaction) => {
     const rows = await sequelize.query(
-      `SELECT id, entityType, entityId, title FROM archived_records WHERE id = ? LIMIT 1 FOR UPDATE`,
+      `SELECT id, entityType, entityId, title, archivedBy FROM archived_records WHERE id = ? LIMIT 1 FOR UPDATE`,
       { replacements: [archiveId], type: QueryTypes.SELECT, transaction }
     );
     const archived = rows[0];
@@ -563,6 +619,7 @@ async function permanentlyDeleteArchivedEntry(archiveId) {
       error.statusCode = 404;
       throw error;
     }
+    await assertArchiveTypeAccess(req, archived.entityType, archived.archivedBy);
 
     if (archived.entityType === "computer-lab") {
       const labId = String(archived.entityId);
@@ -631,9 +688,8 @@ async function permanentlyDeleteArchivedEntry(archiveId) {
 
 export async function deleteArchivedRecord(req, res) {
   try {
-    if (!await requireAdmin(req, res)) return;
     await ensureArchiveRecordsTable();
-    const archived = await permanentlyDeleteArchivedEntry(req.params.archiveId);
+    const archived = await permanentlyDeleteArchivedEntry(req.params.archiveId, req);
     await logAuditEntry(req, {
       action: "Archived Record Permanently Deleted",
       module: "Archive",
@@ -658,7 +714,7 @@ export async function deleteArchivedRecord(req, res) {
 
 async function restoreArchiveEntry(req, archiveId) {
   const rows = await sequelize.query(
-    "SELECT id, entityType, entityId, title FROM archived_records WHERE id = ? LIMIT 1",
+    "SELECT id, entityType, entityId, title, archivedBy FROM archived_records WHERE id = ? LIMIT 1",
     { replacements: [archiveId], type: QueryTypes.SELECT }
   );
   const archived = rows[0];
@@ -667,6 +723,7 @@ async function restoreArchiveEntry(req, archiveId) {
     error.statusCode = 404;
     throw error;
   }
+  await assertArchiveTypeAccess(req, archived.entityType, archived.archivedBy);
 
   const target = await findArchiveTarget(archived.entityType, archived.entityId);
   if (!target) {
@@ -733,7 +790,6 @@ async function restoreArchiveEntity(req, record) {
 
 export async function restoreArchivedRecordPayload(req, res) {
   try {
-    if (!await requireAdmin(req, res)) return;
     await ensureArchiveRecordsTable();
     const restored = await restoreArchiveEntity(req, req.body);
     return res.json({
@@ -751,7 +807,6 @@ export async function restoreArchivedRecordPayload(req, res) {
 
 export async function restoreArchivedRecordsPayload(req, res) {
   try {
-    if (!await requireAdmin(req, res)) return;
     await ensureArchiveRecordsTable();
     const records = req.body?.records;
     if (!Array.isArray(records) || records.length === 0) {
@@ -789,7 +844,6 @@ export async function restoreArchivedRecordsPayload(req, res) {
 
 export async function restoreArchivedRecords(req, res) {
   try {
-    if (!await requireAdmin(req, res)) return;
     await ensureArchiveRecordsTable();
 
     const ids = req.body?.ids;

@@ -37,6 +37,7 @@ import { ensureInstructorDirectoryTable } from "./models/instructorDirectoryMode
 import { ensureClassListEntryTable } from "./models/classListEntryModel.js";
 import { ensureEquipmentAssignmentTable } from "./models/equipmentAssignmentModel.js";
 import { ensureBorrowRequestAccountabilityTable } from "./models/borrowRequestAccountabilityModel.js";
+import { ensureStudentRosterMembershipTable } from "./models/studentRosterMembershipModel.js";
 import { SequelizeSessionStore } from "./models/sessionStore.js";
 import "./models/borrowRecordModel.js";
 import "./models/equipmentModel.js";
@@ -95,6 +96,12 @@ app.get('/manifest.webmanifest', (req, res) => {
   res.set('Cache-Control', 'no-cache');
   res.type('application/manifest+json').sendFile(path.join(__dirname, 'public', 'manifest.webmanifest'));
 });
+app.get('/vendor/zxing/zxing-browser.min.js', (req, res) => {
+  res.sendFile(path.join(process.cwd(), 'node_modules', '@zxing', 'browser', 'umd', 'zxing-browser.min.js'));
+});
+app.get('/vendor/zxing/LICENSE', (req, res) => {
+  res.type('text/plain').sendFile(path.join(process.cwd(), 'node_modules', '@zxing', 'browser', 'LICENSE'));
+});
 app.use(express.static(path.join(process.cwd(), "public"), {
   setHeaders: (res, filePath) => {
     if (/\.(?:css|js)$/i.test(filePath)) {
@@ -108,11 +115,12 @@ app.use((req, res, next) => {
   const send = res.send;
   res.send = function (body) {
     if (typeof body === "string" && /<(?:!doctype html|html)\b/i.test(body)) {
-      const dialogScript = '<script src="/js/custom-dialogs.js?v=4"></script>';
+      const dialogScript = '<script src="/js/custom-dialogs.js?v=6"></script>';
       const pwaHead = '<link rel="icon" type="image/png" href="/images/comlab-app-192.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#062719"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ComLab"><link rel="apple-touch-icon" href="/images/comlab-app-192.png"><link rel="stylesheet" href="/css/pwa-install.css">';
-      const appThemeHead = `<script>(function(){var root=document.documentElement;try{var theme=localStorage.getItem('comlab-main-theme')==='light'?'light':'dark';root.classList.toggle('theme-light',theme==='light');root.classList.toggle('theme-dark',theme==='dark');root.classList.toggle('dark',theme==='dark');root.setAttribute('data-theme',theme);}catch(error){root.classList.remove('theme-light');root.classList.add('theme-dark','dark');root.setAttribute('data-theme','dark');}})();</script><link rel="stylesheet" href="/css/app-theme.css?v=15">`;
+      const appThemeHead = `<script>(function(){var root=document.documentElement;try{var theme=localStorage.getItem('comlab-main-theme')==='light'?'light':'dark';root.classList.toggle('theme-light',theme==='light');root.classList.toggle('theme-dark',theme==='dark');root.classList.toggle('dark',theme==='dark');root.setAttribute('data-theme',theme);}catch(error){root.classList.remove('theme-light');root.classList.add('theme-dark','dark');root.setAttribute('data-theme','dark');}})();</script><link rel="stylesheet" href="/css/app-theme.css?v=20">`;
+      const isAppShellResponse = /<body\b[^>]*\bapp-shell\b/i.test(body);
       const pwaScript = '<script src="/js/pwa-install.js" defer></script>';
-      if (/\bapp-shell\b/.test(body) && /<\/head>/i.test(body) && !/href=["']\/css\/app-theme\.css(?:\?[^"']*)?["']/i.test(body)) {
+      if (isAppShellResponse && /<\/head>/i.test(body) && !/href=["']\/css\/app-theme\.css(?:\?[^"']*)?["']/i.test(body)) {
         body = body.replace(/<\/head>/i, `${appThemeHead}</head>`);
       }
       if (!/href=["']\/manifest\.webmanifest["']/i.test(body) && /<\/head>/i.test(body)) {
@@ -232,6 +240,7 @@ export default app;
           await ensureInstructorDirectoryTable();
           await ensureEquipmentAssignmentTable();
           await ensureBorrowRequestAccountabilityTable();
+          await ensureStudentRosterMembershipTable();
           await ensureArchiveRecordsTable();
           await ensureAttendancePcStationColumn();
           await ensurePCStationAutoLogoutColumn();

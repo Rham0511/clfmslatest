@@ -1101,3 +1101,231 @@ html body.system-layout-page.faculty-dashboard-page .main-container .dashboard-k
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+@media (max-width: 767px) {
+  body.system-layout-page:is(
+    .admin-shell,
+    .admin-dashboard-page,
+    .equipment-inventory-page,
+    .equipment-assignment-page,
+    .admin-borrow-equipment-page,
+    .archived-records-page,
+    .admin-profile-page,
+    .admin-users-page,
+    .computer-labs-admin-page,
+    .faculty-management-page,
+    .technician-accomplishments-page
+  ) .system-dashboard-heading {
+    box-sizing: border-box !important;
+    display: flex !important;
+    min-height: 0 !important;
+    height: auto !important;
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: .45rem !important;
+    padding: .75rem !important;
+  }
+
+  body.system-layout-page:is(
+    .admin-shell,
+    .admin-dashboard-page,
+    .equipment-inventory-page,
+    .equipment-assignment-page,
+    .admin-borrow-equipment-page,
+    .archived-records-page,
+    .admin-profile-page,
+    .admin-users-page,
+    .computer-labs-admin-page,
+    .faculty-management-page,
+    .technician-accomplishments-page
+  ) .system-dashboard-heading-main {
+    box-sizing: border-box !important;
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    flex: 1 1 100% !important;
+    align-items: center !important;
+    gap: .55rem !important;
+  }
+
+  body.system-layout-page:is(
+    .admin-shell,
+    .admin-dashboard-page,
+    .equipment-inventory-page,
+    .equipment-assignment-page,
+    .admin-borrow-equipment-page,
+    .archived-records-page,
+    .admin-profile-page,
+    .admin-users-page,
+    .computer-labs-admin-page,
+    .faculty-management-page,
+    .technician-accomplishments-page
+  ) .system-dashboard-heading h1 {
+    min-width: 0 !important;
+    overflow: hidden !important;
+    font-size: clamp(.98rem, 4.3vw, 1.2rem) !important;
+    line-height: 1.2 !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  body.system-layout-page:is(
+    .admin-shell,
+    .admin-dashboard-page,
+    .equipment-inventory-page,
+    .equipment-assignment-page,
+    .admin-borrow-equipment-page,
+    .archived-records-page,
+    .admin-profile-page,
+    .admin-users-page,
+    .computer-labs-admin-page,
+    .faculty-management-page,
+    .technician-accomplishments-page
+  ) .system-dashboard-heading-actions {
+    box-sizing: border-box !important;
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    flex: 1 0 100% !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: .55rem !important;
+    margin-left: 0 !important;
+  }
+
+  body.system-layout-page:is(
+    .admin-shell,
+    .admin-dashboard-page,
+    .equipment-inventory-page,
+    .equipment-assignment-page,
+    .admin-borrow-equipment-page,
+    .archived-records-page,
+    .admin-profile-page,
+    .admin-users-page,
+    .computer-labs-admin-page,
+    .faculty-management-page,
+    .technician-accomplishments-page
+  ) .system-dashboard-heading :is(.menu-toggle, #mobileMenuToggle) {
+    position: static !important;
+    display: inline-flex !important;
+    width: 2.35rem;
+    height: 2.35rem;
+    flex: 0 0 2.35rem;
+    align-items: center;
+    justify-content: center;
+    margin: 0 !important;
+  }
+
+  body.system-layout-page:is(
+    .admin-shell,
+    .admin-dashboard-page,
+    .equipment-inventory-page,
+    .equipment-assignment-page,
+    .admin-borrow-equipment-page,
+    .archived-records-page,
+    .admin-profile-page,
+    .admin-users-page,
+    .computer-labs-admin-page,
+    .faculty-management-page,
+    .technician-accomplishments-page
+  ) .system-dashboard-heading-actions .system-profile-badge {
+    box-sizing: border-box !important;
+    min-width: 2.35rem !important;
+    min-height: 2.35rem !important;
+    max-width: min(12rem, 42vw) !important;
+  }
+
+  body.system-layout-page:is(
+    .admin-shell,
+    .admin-dashboard-page,
+    .equipment-inventory-page,
+    .equipment-assignment-page,
+    .admin-borrow-equipment-page,
+    .archived-records-page,
+    .admin-profile-page,
+    .admin-users-page,
+    .computer-labs-admin-page,
+    .faculty-management-page,
+    .technician-accomplishments-page
+  ) .system-dashboard-heading-actions :is([data-theme-toggle-anchor], .profile-theme-controls, .system-profile-badge-copy) {
+    display: flex !important;
+  }
+
+  body.system-layout-page.admin-dashboard-page #dashboard-view .dashboard-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  body.system-layout-page:is(
+    .admin-shell,
+    .admin-dashboard-page,
+    .equipment-inventory-page,
+    .equipment-assignment-page,
+    .admin-borrow-equipment-page,
+    .archived-records-page,
+    .admin-profile-page,
+    .admin-users-page,
+    .computer-labs-admin-page,
+    .faculty-management-page,
+    .technician-accomplishments-page
+  ) main :is(.overflow-x-auto, .table-wrap, .table-responsive, .table-scroll, .table-container) {
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body.system-layout-page:is(
+    .admin-shell,
+    .admin-dashboard-page,
+    .equipment-inventory-page,
+    .equipment-assignment-page,
+    .admin-borrow-equipment-page,
+    .archived-records-page,
+    .admin-profile-page,
+    .admin-users-page,
+    .computer-labs-admin-page,
+    .faculty-management-page,
+    .technician-accomplishments-page
+  ) main :is(.overflow-x-auto, .table-wrap, .table-responsive, .table-scroll, .table-container) > table {
+    min-width: 38rem;
+  }
+}
+
+@media (max-width: 390px) {
+  body.system-layout-page:is(
+    .admin-shell,
+    .admin-dashboard-page,
+    .equipment-inventory-page,
+    .equipment-assignment-page,
+    .admin-borrow-equipment-page,
+    .archived-records-page,
+    .admin-profile-page,
+    .admin-users-page,
+    .computer-labs-admin-page,
+    .faculty-management-page,
+    .technician-accomplishments-page
+  ) .system-dashboard-heading-actions .system-profile-badge-copy {
+    display: none !important;
+  }
+
+  body.system-layout-page:is(
+    .admin-shell,
+    .admin-dashboard-page,
+    .equipment-inventory-page,
+    .equipment-assignment-page,
+    .admin-borrow-equipment-page,
+    .archived-records-page,
+    .admin-profile-page,
+    .admin-users-page,
+    .computer-labs-admin-page,
+    .faculty-management-page,
+    .technician-accomplishments-page
+  ) .system-dashboard-heading-actions .system-profile-badge {
+    width: 2.35rem;
+    justify-content: center;
+    padding: .25rem;
+  }
+}

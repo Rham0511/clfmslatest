@@ -253,6 +253,8 @@ export async function getPCSetDetails(req, res) {
         name,
         category,
         serialNumber,
+        campus,
+        laboratoryRoom,
         manufacturer,
         model,
         status,

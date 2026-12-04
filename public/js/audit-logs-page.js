@@ -722,7 +722,7 @@
               + '<td>' + escapeTrailHtml(entry.actorRole || 'N/A') + '</td>'
               + '<td><span class="action-pill pill-action" title="' + escapeTrailHtml(entry.action || '') + '">' + escapeTrailHtml(entry.action || 'Unknown action') + '</span></td>'
               + '<td><span class="action-pill pill-module">' + escapeTrailHtml(entry.module || 'System') + '</span></td>'
-              + '<td><span class="audit-log-description" tabindex="0" aria-describedby="auditDescriptionTooltip" data-description="' + escapeTrailHtml(description) + '" aria-label="' + escapeTrailHtml(description) + '">' + escapeTrailHtml(shortDescription) + '</span></td>'
+              + '<td><span class="audit-log-description" tabindex="0" aria-describedby="auditDescriptionTooltip" data-description="' + escapeTrailHtml(description) + '" aria-label="' + escapeTrailHtml(description) + '"><span class="audit-log-description-preview">' + escapeTrailHtml(shortDescription) + '</span><span class="audit-log-description-full" aria-hidden="true">' + escapeTrailHtml(description) + '</span></span></td>'
               + '<td><div class="audit-log-timestamp">' + formatCompactAuditDateTime(entry.createdAt) + '</div></td>'
               + '</tr>';
           }).join('');

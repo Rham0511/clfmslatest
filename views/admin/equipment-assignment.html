@@ -6,7 +6,7 @@
   <title>Equipment Assignment | ComLab</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="/css/sidebar.css?v=91">
+  <link rel="stylesheet" href="/css/sidebar.css?v=102">
   <style>
     html,
     body {
@@ -228,7 +228,7 @@
       }
     }
   </style>
-<link rel="stylesheet" href="/css/system-layout.css?v=8">
+<link rel="stylesheet" href="/css/system-layout.css?v=9">
   <link rel="stylesheet" href="/css/table-readability.css?v=2">
   <style>
     body.admin-shell .assignment-content {
@@ -390,6 +390,23 @@
       gap: .8rem;
       padding-top: .9rem;
       border-top: 1px solid var(--assignment-border);
+    }
+
+    body.admin-shell .assignment-filter-options {
+      display: contents;
+    }
+
+    body.admin-shell .assignment-filter-fields {
+      display: contents;
+    }
+
+    body.admin-shell .assignment-filter-modal-header,
+    body.admin-shell .assignment-filter-backdrop {
+      display: none;
+    }
+
+    body.admin-shell .assignment-filter-toggle {
+      display: none;
     }
 
     body.admin-shell .assignment-search {
@@ -1203,6 +1220,221 @@
         -webkit-overflow-scrolling: touch;
       }
     }
+
+    @media (max-width: 767px) {
+      body.admin-shell .assignment-toolbar-actions {
+        display: grid !important;
+        width: 100% !important;
+        grid-template-columns: minmax(0, 1fr) auto !important;
+        align-items: center !important;
+        gap: .35rem !important;
+      }
+
+      body.admin-shell .assignment-overview-stats {
+        display: grid !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 0 !important;
+        padding: .2rem !important;
+        border: 1px solid var(--assignment-border) !important;
+        border-radius: .75rem !important;
+        background: var(--assignment-field) !important;
+      }
+
+      body.admin-shell .assignment-overview-stats > button.assignment-overview-stat,
+      body.admin-shell .assignment-overview-stats > button.assignment-overview-stat[aria-pressed="true"] {
+        display: grid !important;
+        min-width: 0 !important;
+        min-height: 2.8rem !important;
+        align-content: center !important;
+        justify-items: center !important;
+        gap: .08rem !important;
+        padding: .18rem .08rem !important;
+        border: 0 !important;
+        border-radius: .5rem !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        text-align: center !important;
+      }
+
+      body.admin-shell .assignment-overview-stats > button.assignment-overview-stat[aria-pressed="true"] {
+        background: rgba(34, 197, 94, .12) !important;
+      }
+
+      body.admin-shell .assignment-overview-stat > span {
+        font-size: .5rem !important;
+        line-height: 1.1 !important;
+        letter-spacing: .01em !important;
+        text-align: center !important;
+        overflow-wrap: anywhere !important;
+      }
+
+      body.admin-shell .assignment-overview-stat strong {
+        font-size: .78rem !important;
+      }
+
+      body.admin-shell .assignment-refresh-button {
+        min-height: 2.2rem !important;
+        align-self: center !important;
+        gap: .3rem !important;
+        padding: .35rem .5rem !important;
+        font-size: .68rem !important;
+        white-space: nowrap !important;
+      }
+
+      body.admin-shell .assignment-filter-grid {
+        grid-template-columns: minmax(0, 1fr) auto !important;
+        align-items: center !important;
+        gap: .42rem !important;
+        padding-top: .42rem !important;
+      }
+
+      body.admin-shell .assignment-search {
+        grid-column: 1 !important;
+        min-width: 0 !important;
+      }
+
+      body.admin-shell .assignment-search .assignment-field-label {
+        display: none !important;
+      }
+
+      body.admin-shell .assignment-search-field {
+        min-height: 2.45rem !important;
+        gap: .45rem !important;
+        padding-inline: .55rem !important;
+      }
+
+      body.admin-shell .assignment-search-field input {
+        min-height: 2.3rem !important;
+        font-size: .72rem !important;
+      }
+
+      body.admin-shell .assignment-filter-toggle {
+        display: inline-flex !important;
+        min-height: 2.45rem !important;
+        grid-column: 2 !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: .35rem !important;
+        padding: .35rem .55rem !important;
+        border: 1px solid var(--assignment-border) !important;
+        border-radius: .72rem !important;
+        background: var(--assignment-field) !important;
+        color: var(--assignment-ink) !important;
+        font: inherit !important;
+        font-size: .7rem !important;
+        font-weight: 750 !important;
+        white-space: nowrap !important;
+      }
+
+      body.admin-shell .assignment-filter-toggle > i:first-child {
+        color: #22c55e;
+      }
+
+      body.admin-shell .assignment-filter-toggle > i:last-child {
+        font-size: .6rem;
+        transition: transform .15s ease;
+      }
+
+      body.admin-shell .assignment-filter-toggle[aria-expanded="true"] > i:last-child {
+        transform: rotate(180deg);
+      }
+
+      body.admin-shell .assignment-filter-options {
+        display: none !important;
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        z-index: 1401 !important;
+        width: min(24rem, calc(100vw - 1.5rem)) !important;
+        max-height: min(80vh, 36rem) !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: .55rem !important;
+        overflow-y: auto !important;
+        padding: .8rem !important;
+        border: 1px solid var(--assignment-border) !important;
+        border-radius: .95rem !important;
+        background: var(--assignment-panel) !important;
+        box-shadow: 0 18px 48px rgba(0, 0, 0, .45) !important;
+        transform: translate(-50%, -50%) !important;
+      }
+
+      body.admin-shell .assignment-filter-options.is-open {
+        display: grid !important;
+      }
+
+      body.admin-shell .assignment-filter-modal-header {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: .75rem !important;
+        padding-bottom: .45rem !important;
+        border-bottom: 1px solid var(--assignment-border) !important;
+      }
+
+      body.admin-shell .assignment-filter-modal-header h3 {
+        margin: 0 !important;
+        color: var(--assignment-ink) !important;
+        font-size: .95rem !important;
+        font-weight: 800 !important;
+      }
+
+      body.admin-shell #assignmentFilterClose {
+        display: inline-flex !important;
+        width: 2rem !important;
+        height: 2rem !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border: 1px solid var(--assignment-border) !important;
+        border-radius: .6rem !important;
+        background: var(--assignment-field) !important;
+        color: var(--assignment-ink) !important;
+      }
+
+      body.admin-shell .assignment-filter-fields {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: .5rem !important;
+      }
+
+      body.admin-shell .assignment-filter-backdrop:not([hidden]) {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 1400 !important;
+        display: block !important;
+        border: 0 !important;
+        background: rgba(1, 10, 6, .68) !important;
+        backdrop-filter: blur(3px);
+      }
+
+      body.admin-shell .assignment-filter-backdrop[hidden] {
+        display: none !important;
+      }
+
+      body.admin-shell #assignmentPaginationFooter {
+        align-items: center !important;
+        gap: .35rem !important;
+        padding: .45rem .55rem !important;
+      }
+
+      body.admin-shell #assignmentPaginationInfo {
+        font-size: .68rem !important;
+      }
+
+      body.admin-shell #assignmentPagination {
+        width: 100% !important;
+        justify-content: center !important;
+        gap: .2rem !important;
+      }
+
+      body.admin-shell #assignmentPagination button {
+        min-width: 1.9rem !important;
+        min-height: 1.9rem !important;
+        padding: .2rem .42rem !important;
+        font-size: .65rem !important;
+      }
+    }
   </style>
   <link rel="stylesheet" href="/css/admin-mobile-polish.css?v=2">
 </head>
@@ -1266,26 +1498,38 @@
               <kbd class="assignment-search-shortcut" aria-hidden="true">Ctrl K</kbd>
             </div>
           </div>
-          <label class="assignment-filter-field" for="assignmentStatusFilter">
-            <span>Assignment status</span>
-            <select id="assignmentStatusFilter">
-              <option value="all">All equipment</option>
-              <option value="assigned">Assigned items</option>
-              <option value="unassigned">Unassigned items</option>
-            </select>
-          </label>
-          <label class="assignment-filter-field" for="assignmentTypeFilter">
-            <span>Equipment type</span>
-            <select id="assignmentTypeFilter">
-              <option value="all">All types</option>
-            </select>
-          </label>
-          <label class="assignment-filter-field" for="assignmentFacultyFilter">
-            <span>Accountable Faculty</span>
-            <select id="assignmentFacultyFilter">
-              <option value="all">All Faculty</option>
-            </select>
-          </label>
+          <button id="assignmentFilterToggle" class="assignment-filter-toggle" type="button" aria-expanded="false" aria-controls="assignmentFilterOptions">
+            <i class="fas fa-filter" aria-hidden="true"></i><span>Filters</span><i class="fas fa-chevron-down" aria-hidden="true"></i>
+          </button>
+          <button id="assignmentFilterBackdrop" class="assignment-filter-backdrop" type="button" aria-label="Close assignment filters" hidden></button>
+          <div id="assignmentFilterOptions" class="assignment-filter-options" aria-labelledby="assignmentFilterTitle">
+            <div class="assignment-filter-modal-header">
+              <h3 id="assignmentFilterTitle">Assignment filters</h3>
+              <button id="assignmentFilterClose" type="button" aria-label="Close assignment filters"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+            </div>
+            <div class="assignment-filter-fields">
+              <label class="assignment-filter-field" for="assignmentStatusFilter">
+                <span>Assignment status</span>
+                <select id="assignmentStatusFilter">
+                  <option value="all">All equipment</option>
+                  <option value="assigned">Assigned items</option>
+                  <option value="unassigned">Unassigned items</option>
+                </select>
+              </label>
+              <label class="assignment-filter-field" for="assignmentTypeFilter">
+                <span>Equipment type</span>
+                <select id="assignmentTypeFilter">
+                  <option value="all">All types</option>
+                </select>
+              </label>
+              <label class="assignment-filter-field" for="assignmentFacultyFilter">
+                <span>Accountable Faculty</span>
+                <select id="assignmentFacultyFilter">
+                  <option value="all">All Faculty</option>
+                </select>
+              </label>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1345,10 +1589,10 @@
   </div>
 
   <script src="/js/equipment-id-tooltip.js?v=2" defer></script>
-  <script src="/js/sidebar-component.js?v=127" defer></script>
+  <script src="/js/sidebar-component.js?v=138" defer></script>
   <script>
     const state = { equipment: [], faculty: [], histories: new Set(), selectedEquipmentIds: new Set(), loading: false, bulkAssigning: false, currentPage: 1 };
-    const rowsPerPage = 12;
+    const rowsPerPage = () => window.matchMedia('(max-width: 767px)').matches ? 5 : 12;
     const tableBody = document.getElementById('assignmentTableBody');
     const message = document.getElementById('assignmentMessage');
 
@@ -1365,7 +1609,7 @@
         : 'border-emerald-500/30 bg-emerald-950/30 text-emerald-200'}`;
     }
 
-    function updateBulkSelectionControls(pageItems = getVisibleEquipment().slice((state.currentPage - 1) * rowsPerPage, state.currentPage * rowsPerPage)) {
+    function updateBulkSelectionControls(pageItems = getVisibleEquipment().slice((state.currentPage - 1) * rowsPerPage(), state.currentPage * rowsPerPage())) {
       const selectedCount = state.selectedEquipmentIds.size;
       const facultySelect = document.getElementById('bulkFacultySelect');
       const assignButton = document.getElementById('bulkAssignButton');
@@ -1433,14 +1677,15 @@
       document.getElementById('assignmentAssignedCount').textContent = String(assignedCount);
       document.getElementById('assignmentUnassignedCount').textContent = String(state.equipment.length - assignedCount);
       syncSummaryFilterButtons();
-      const totalPages = Math.max(1, Math.ceil(visible.length / rowsPerPage));
+      const pageSize = rowsPerPage();
+      const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
       state.currentPage = Math.min(Math.max(1, state.currentPage), totalPages);
-      const startIndex = (state.currentPage - 1) * rowsPerPage;
-      const pageItems = visible.slice(startIndex, startIndex + rowsPerPage);
+      const startIndex = (state.currentPage - 1) * pageSize;
+      const pageItems = visible.slice(startIndex, startIndex + pageSize);
       const paginationInfo = document.getElementById('assignmentPaginationInfo');
       const pagination = document.getElementById('assignmentPagination');
       const firstItem = visible.length ? startIndex + 1 : 0;
-      const lastItem = visible.length ? Math.min(startIndex + rowsPerPage, visible.length) : 0;
+      const lastItem = visible.length ? Math.min(startIndex + pageSize, visible.length) : 0;
       paginationInfo.textContent = `Showing ${firstItem}-${lastItem} of ${visible.length} equipment`;
       const pageNumbers = totalPages <= 5
         ? Array.from({ length: totalPages }, (_, index) => index + 1)
@@ -1682,12 +1927,12 @@
       if (checkbox.checked) state.selectedEquipmentIds.add(equipmentId);
       else state.selectedEquipmentIds.delete(equipmentId);
       const visible = getVisibleEquipment();
-      updateBulkSelectionControls(visible.slice((state.currentPage - 1) * rowsPerPage, state.currentPage * rowsPerPage));
+      updateBulkSelectionControls(visible.slice((state.currentPage - 1) * rowsPerPage(), state.currentPage * rowsPerPage()));
     });
 
     document.getElementById('selectVisibleAssignments').addEventListener('change', (event) => {
       const visible = getVisibleEquipment();
-      const pageItems = visible.slice((state.currentPage - 1) * rowsPerPage, state.currentPage * rowsPerPage);
+      const pageItems = visible.slice((state.currentPage - 1) * rowsPerPage(), state.currentPage * rowsPerPage());
       pageItems.forEach((item) => {
         if (event.target.checked) state.selectedEquipmentIds.add(Number(item.id));
         else state.selectedEquipmentIds.delete(Number(item.id));
@@ -1703,6 +1948,46 @@
     });
 
     const assignmentSearch = document.getElementById('assignmentSearch');
+    const assignmentFilterToggle = document.getElementById('assignmentFilterToggle');
+    const assignmentFilterOptions = document.getElementById('assignmentFilterOptions');
+    const assignmentFilterBackdrop = document.getElementById('assignmentFilterBackdrop');
+    const assignmentFilterClose = document.getElementById('assignmentFilterClose');
+    const mobileAssignmentFilters = window.matchMedia('(max-width: 767px)');
+    const setAssignmentFiltersOpen = (isOpen, focusFirstFilter = false) => {
+      assignmentFilterOptions.classList.toggle('is-open', isOpen);
+      assignmentFilterBackdrop.hidden = !isOpen;
+      assignmentFilterToggle.setAttribute('aria-expanded', String(isOpen));
+      if (isOpen) {
+        assignmentFilterOptions.setAttribute('role', 'dialog');
+        assignmentFilterOptions.setAttribute('aria-modal', 'true');
+        if (focusFirstFilter) assignmentFilterOptions.querySelector('select')?.focus();
+      } else {
+        assignmentFilterOptions.setAttribute('role', 'group');
+        assignmentFilterOptions.removeAttribute('aria-modal');
+      }
+    };
+    const closeAssignmentFilters = (restoreFocus = false) => {
+      setAssignmentFiltersOpen(false);
+      if (restoreFocus && mobileAssignmentFilters.matches) assignmentFilterToggle.focus();
+    };
+    assignmentFilterToggle.addEventListener('click', () => {
+      const isExpanded = assignmentFilterToggle.getAttribute('aria-expanded') === 'true';
+      setAssignmentFiltersOpen(!isExpanded, !isExpanded);
+    });
+    assignmentFilterClose.addEventListener('click', () => closeAssignmentFilters(true));
+    assignmentFilterBackdrop.addEventListener('click', () => closeAssignmentFilters(true));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && assignmentFilterToggle.getAttribute('aria-expanded') === 'true') {
+        event.preventDefault();
+        closeAssignmentFilters(true);
+      }
+    });
+    mobileAssignmentFilters.addEventListener('change', (event) => {
+      if (!event.matches) closeAssignmentFilters();
+      state.currentPage = 1;
+      renderRows();
+    });
+    setAssignmentFiltersOpen(false);
     document.querySelector('.assignment-overview-stats').addEventListener('click', (event) => {
       const summaryFilter = event.target.closest('[data-assignment-summary-filter]');
       if (summaryFilter) {
@@ -1718,6 +2003,7 @@
       }
 
       if (event.target.closest('[data-open-assignment-faculty-filter]')) {
+        if (mobileAssignmentFilters.matches) setAssignmentFiltersOpen(true);
         const facultyFilter = document.getElementById('assignmentFacultyFilter');
         try {
           if (typeof facultyFilter.showPicker === 'function') facultyFilter.showPicker();

@@ -33,6 +33,9 @@ import { ensureClassListEntryTable } from "./models/classListEntryModel.js";
 import "./models/borrowRecordModel.js";
 import "./models/equipmentModel.js";
 import "./models/maintenanceRequestModel.js";
+import "./models/semesterCheckModel.js";
+import "./models/semesterCheckLabModel.js";
+import "./models/semesterCheckItemModel.js";
 import { User } from "./models/userModel.js";
 import inquirer from "inquirer";
 

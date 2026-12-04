@@ -1273,3 +1273,62 @@ html.theme-light body.app-shell :is(
 ) :is(i, span, svg) {
   color: inherit !important;
 }
+
+body.app-shell {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body.app-shell :is(.card, .panel-card, .section-shell, .page-card, .table-card, .summary-card, .stat-card, .metric-card) {
+  border-radius: 16px;
+}
+
+body.app-shell :is(.comlab-slim-page-header, .top-header, .top-header-card) {
+  border-color: var(--app-border) !important;
+  background: color-mix(in srgb, var(--app-header-bg) 92%, transparent) !important;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, .12) !important;
+  backdrop-filter: blur(18px) saturate(1.15);
+}
+
+html.theme-light body.app-shell :is(.comlab-slim-page-header, .top-header, .top-header-card) {
+  box-shadow: 0 8px 26px rgba(31, 41, 55, .06) !important;
+}
+
+html.theme-light body.app-shell
+  :is(#mainContainer, .main-container, .main-content, .page-shell, .audit-page-content, .facilities-main, .assignment-content, .comlab-slim-page-header)
+  .profile-theme-static {
+  border-color: #dce5df !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #1f2937 !important;
+  box-shadow: none !important;
+}
+
+html.theme-light body.app-shell
+  :is(#mainContainer, .main-container, .main-content, .page-shell, .audit-page-content, .facilities-main, .assignment-content, .comlab-slim-page-header)
+  .profile-theme-static
+  :is(.system-profile-badge-avatar, .student-page-user-initials, .user-avatar) {
+  border-color: #dce5df !important;
+  background: #e8f5ed !important;
+  color: #16a34a !important;
+}
+
+html.theme-light body.app-shell
+  :is(#mainContainer, .main-container, .main-content, .page-shell, .audit-page-content, .facilities-main, .assignment-content, .comlab-slim-page-header)
+  .profile-theme-static
+  :is(.system-profile-badge-copy, .system-profile-badge-name, .student-page-user-copy, .student-page-user-name, .user-name) {
+  background: transparent !important;
+  color: #1f2937 !important;
+}
+
+html.theme-light body.app-shell
+  :is(#mainContainer, .main-container, .main-content, .page-shell, .audit-page-content, .facilities-main, .assignment-content, .comlab-slim-page-header)
+  .profile-theme-static
+  :is(.system-profile-badge-role, .student-page-user-role, .user-role) {
+  background: transparent !important;
+  color: #16a34a !important;
+}
+
+body.app-shell :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--app-accent) 78%, white) !important;
+  outline-offset: 2px;
+}

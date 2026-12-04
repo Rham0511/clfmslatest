@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Users | ComLab</title>
+  <link rel="stylesheet" href="/css/sidebar.css?v=102">
+  <link rel="stylesheet" href="/css/system-layout.css?v=9">
+  <link rel="stylesheet" href="/css/admin-users.css?v=21">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="app-shell system-layout-page admin-users-page">
+  <script>window.__CURRENT_USER__ = __CURRENT_USER_JSON__;</script>
+  <div id="shared-sidebar"></div>
+  <main class="users-main">
+    <header class="users-hero hero">
+      <div>
+        <p class="users-eyebrow">Account directory</p>
+        <h1>Users</h1>
+        <p>Browse accounts by role, update account details, and export only the information you need.</p>
+      </div>
+    </header>
+
+    <section class="users-panel" aria-labelledby="directoryHeading">
+      <div class="users-panel-heading">
+        <div>
+          <h2 id="directoryHeading">Account management</h2>
+        </div>
+        <p class="users-eyebrow users-directory-eyebrow">Directory</p>
+      </div>
+
+      <div class="users-role-filter-row">
+        <nav class="users-role-tabs" id="roleTabs" aria-label="Filter users by role"></nav>
+        <label class="users-status-filter" for="accountStatusFilter">
+          <span class="visually-hidden">Filter accounts by status</span>
+          <select id="accountStatusFilter">
+            <option value="all">All statuses</option>
+            <option value="verified">Verified</option>
+            <option value="unverified">Unverified</option>
+            <option value="display_only">Display only</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="users-toolbar">
+        <div class="users-toolbar-filters">
+          <label class="users-search" for="userSearch">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input id="userSearch" type="search" placeholder="Search name, email, ID, or campus" autocomplete="off">
+          </label>
+          <label class="users-directory-filter" id="directoryYearSectionField" for="directoryYearSectionFilter">
+            <span>Student Year / Section</span>
+            <select id="directoryYearSectionFilter">
+              <option value="">All accounts</option>
+            </select>
+          </label>
+        </div>
+        <div class="users-toolbar-actions">
+          <span class="users-result-count" id="resultCount" aria-live="polite">Loading accounts…</span>
+          <button class="users-button users-button-secondary users-button-small" id="openCreateStaffButton" type="button">
+            <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+            <span id="openCreateStaffLabel">Add account</span>
+          </button>
+          <button class="users-button users-button-secondary users-button-small" id="exportFilteredButton" type="button">
+            <i class="fa-solid fa-download" aria-hidden="true"></i>
+            Export
+          </button>
+        </div>
+      </div>
+
+      <div class="users-table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Account status</th>
+              <th>Role</th>
+              <th id="studentIdHeader">Student ID</th>
+              <th>Created</th>
+              <th><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody">
+            <tr><td class="users-empty-cell" colspan="7"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Loading user accounts…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <nav class="users-pagination" id="usersPagination" aria-label="User account pages" hidden></nav>
+      <p class="users-notice" id="pageNotice" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <dialog class="users-dialog" id="createStaffDialog" aria-labelledby="createStaffTitle">
+    <form class="users-dialog-card" id="createStaffForm" autocomplete="on">
+      <header class="users-dialog-header">
+        <div>
+          <p class="users-eyebrow">Account administration</p>
+          <h2 id="createStaffTitle">Create Account</h2>
+        </div>
+        <button class="users-icon-button" type="button" data-close-dialog aria-label="Close create staff dialog"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </header>
+      <p class="users-dialog-help">New accounts are marked verified and can sign in using the temporary password. Required details depend on the selected role. Campus is assigned to Faculty and Student accounts; Technician and Administrator accounts can be assigned a campus later.</p>
+      <div class="users-form-grid">
+        <label class="users-field users-field-wide">Full name
+          <input name="name" autocomplete="name" maxlength="120" required placeholder="e.g. Alex Santos">
+        </label>
+        <label class="users-field users-field-wide">Email address
+          <input name="email" type="email" autocomplete="email" maxlength="190" required placeholder="name@school.edu">
+        </label>
+        <label class="users-field users-field-wide">Account role
+          <select id="staffRole" name="role" required>
+            <option value="">Select role</option>
+            <option value="student">Student</option>
+            <option value="faculty">Faculty</option>
+            <option value="technician">Technician</option>
+            <option value="admin" id="adminRoleOption" hidden>Administrator</option>
+          </select>
+        </label>
+        <label class="users-field users-field-wide" data-create-role-groups="student" hidden>Student ID
+          <input name="student_number" maxlength="255" autocomplete="off" placeholder="Enter official Student ID">
+        </label>
+        <label class="users-field" data-create-role-groups="student" hidden>Program
+          <select name="program">
+            <option value="">Select program</option>
+            <option value="BSIT">BSIT</option>
+            <option value="BSCPE">BSCPE</option>
+          </select>
+        </label>
+        <label class="users-field" data-create-role-groups="student" hidden>Year level
+          <select name="year">
+            <option value="">Select year level</option>
+            <option value="1st Year">1st Year</option>
+            <option value="2nd Year">2nd Year</option>
+            <option value="3rd Year">3rd Year</option>
+            <option value="4th Year">4th Year</option>
+          </select>
+        </label>
+        <label class="users-field" data-create-role-groups="student" hidden>Section
+          <select name="section">
+            <option value="">Select section</option>
+            <option value="F1">F1</option>
+            <option value="F2">F2</option>
+            <option value="F3">F3</option>
+          </select>
+        </label>
+        <label class="users-field" data-create-role-groups="faculty" hidden>College / institute
+          <select name="college">
+            <option value="">Select college / institute</option>
+            <option value="IABE">IABE</option>
+            <option value="CBM">CBM</option>
+            <option value="CCS">CCS</option>
+            <option value="CAS">CAS</option>
+            <option value="CTE">CTE</option>
+            <option value="CCJE">CCJE</option>
+            <option value="CAAF">CAAF</option>
+            <option value="IF">IF</option>
+            <option value="GS">GS</option>
+          </select>
+        </label>
+        <label class="users-field users-field-wide" data-create-role-groups="student faculty" hidden>Campus
+          <select name="campus" id="createAccountCampus">
+            <option value="">Select campus</option>
+            <option value="Bongabong">Bongabong Campus</option>
+            <option value="Calapan">Calapan Campus</option>
+            <option value="Victoria">Victoria Campus</option>
+          </select>
+          <small id="createAccountCampusHelp" class="users-dialog-help"></small>
+        </label>
+      </div>
+      <label class="users-field">Temporary password
+        <span class="users-password-control">
+          <input id="staffPassword" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="At least 8 characters">
+          <button id="togglePassword" class="users-icon-button" type="button" aria-label="Show password" aria-pressed="false"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
+        </span>
+      </label>
+      <p class="users-dialog-help">Use a unique password with at least 8 characters. Share it through a secure channel.</p>
+      <p class="users-notice" id="formNotice" role="status" aria-live="polite"></p>
+      <div id="createdCredential" class="users-credential-card" hidden>
+        <strong><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Temporary password</strong>
+        <p>Share this with the account holder through a secure channel.</p>
+        <div class="users-credential-value"><code id="temporaryPasswordValue"></code><button type="button" class="users-button users-button-secondary users-button-small" id="copyTemporaryPassword"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copy</button></div>
+      </div>
+      <footer class="users-dialog-actions">
+        <button class="users-button users-button-secondary" type="button" data-close-dialog>Cancel</button>
+        <button class="users-button users-button-primary" id="createStaffAccount" type="submit"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> Create account</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="users-dialog" id="editUserDialog" aria-labelledby="editDialogTitle">
+    <form class="users-dialog-card" id="editUserForm">
+      <header class="users-dialog-header">
+        <div>
+          <p class="users-eyebrow">Account details</p>
+          <h2 id="editDialogTitle">Edit user</h2>
+        </div>
+        <button class="users-icon-button" type="button" data-close-dialog aria-label="Close edit dialog"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </header>
+      <p class="users-dialog-help">Only Central Admin can change account roles. Changing an email address marks it unverified; share the verification link with the account holder through a secure channel.</p>
+      <div class="users-form-grid">
+        <label class="users-field users-field-wide">Full name<input name="name" maxlength="120" required></label>
+        <label class="users-field users-field-wide">Email address<input name="email" type="email" maxlength="190" required></label>
+        <label class="users-field">Role
+          <select name="role">
+            <option value="student">Student</option>
+            <option value="faculty">Faculty</option>
+            <option value="instructor">Instructor</option>
+            <option value="technician">Technician</option>
+            <option value="admin">Administrator</option>
+          </select>
+        </label>
+        <label class="users-field" data-edit-role-groups="student">Student ID<input name="student_number" maxlength="255"></label>
+        <label class="users-field" data-edit-role-groups="student faculty">College
+          <select name="college"><option value="">Select college</option></select>
+        </label>
+        <label class="users-field" data-edit-role-groups="student">Program
+          <select name="program"><option value="">Select program</option></select>
+        </label>
+        <label class="users-field" data-edit-role-groups="student">Year level
+          <select name="year"><option value="">Select year level</option></select>
+        </label>
+        <label class="users-field" data-edit-role-groups="student">Section
+          <select name="section"><option value="">Select section</option></select>
+        </label>
+        <label class="users-field users-field-wide">Campus
+          <select name="campus"><option value="">Select campus</option></select>
+        </label>
+      </div>
+      <p class="users-notice" id="editNotice" role="status" aria-live="polite"></p>
+      <footer class="users-dialog-actions">
+        <button class="users-button users-button-secondary" type="button" data-close-dialog>Cancel</button>
+        <button class="users-button users-button-primary" id="saveUserButton" type="submit"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save changes</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="users-dialog" id="exportUsersDialog" aria-labelledby="exportDialogTitle">
+    <form class="users-dialog-card users-export-card" id="exportUsersForm">
+      <header class="users-dialog-header">
+        <div>
+          <p class="users-eyebrow">Custom export</p>
+          <h2 id="exportDialogTitle">Choose export details</h2>
+        </div>
+        <button class="users-icon-button" type="button" data-close-dialog aria-label="Close export dialog"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </header>
+      <fieldset class="users-export-section">
+        <legend>File format</legend>
+        <div class="users-format-options">
+          <label class="users-format-option"><input type="radio" name="format" value="xlsx" checked><span class="users-format-icon excel"><i class="fa-solid fa-file-excel" aria-hidden="true"></i></span><span><strong>Excel</strong><small>.xlsx spreadsheet</small></span></label>
+          <label class="users-format-option"><input type="radio" name="format" value="docx"><span class="users-format-icon word"><i class="fa-solid fa-file-word" aria-hidden="true"></i></span><span><strong>Word</strong><small>.docx document</small></span></label>
+          <label class="users-format-option"><input type="radio" name="format" value="pdf"><span class="users-format-icon pdf"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i></span><span><strong>PDF</strong><small>.pdf document</small></span></label>
+        </div>
+      </fieldset>
+      <div class="users-export-filters">
+        <fieldset class="users-export-section">
+          <label class="users-field users-export-filter">Account role
+            <select id="exportRoleFilter" name="roleFilter">
+              <option value="all">All account roles</option>
+              <option value="student">Students only</option>
+              <option value="faculty">Faculty only</option>
+              <option value="admin">Admins only</option>
+              <option value="technician">Technicians only</option>
+              <option value="other">Other roles</option>
+            </select>
+          </label>
+        </fieldset>
+        <fieldset class="users-export-section" id="exportYearSectionField">
+          <label class="users-field users-export-filter">Student Year / Section
+            <select id="exportYearSectionFilter" name="yearSectionFilter">
+              <option value="">All accounts</option>
+            </select>
+          </label>
+        </fieldset>
+      </div>
+      <fieldset class="users-export-section">
+        <legend>Information to include</legend>
+        <div class="users-export-fields" id="exportFields">
+          <label><input type="checkbox" name="fields" value="name" checked> Full name</label>
+          <label><input type="checkbox" name="fields" value="email" checked> Email</label>
+          <label><input type="checkbox" name="fields" value="role"> Role</label>
+          <label><input type="checkbox" name="fields" value="student_number" checked> Student ID</label>
+          <label><input type="checkbox" name="fields" value="year_section"> Student Year / Section</label>
+          <label><input type="checkbox" name="fields" value="college"> College</label>
+          <label><input type="checkbox" name="fields" value="program"> Program</label>
+          <label><input type="checkbox" name="fields" value="email_verified"> Email status</label>
+          <label><input type="checkbox" name="fields" value="createdAt"> Created date</label>
+          <label><input type="checkbox" name="fields" value="last_login_at"> Last login</label>
+        </div>
+      </fieldset>
+      <section class="users-export-preview" aria-labelledby="exportPreviewTitle">
+        <div class="users-export-preview-heading">
+          <div>
+            <h3 id="exportPreviewTitle">Export preview</h3>
+            <p id="exportPreviewSummary" aria-live="polite">Choose fields to preview.</p>
+          </div>
+          <span class="users-preview-live"><i class="fa-solid fa-eye" aria-hidden="true"></i> Live preview</span>
+        </div>
+        <div class="users-export-preview-wrap">
+          <table class="users-export-preview-table">
+            <thead id="exportPreviewHead"></thead>
+            <tbody id="exportPreviewBody">
+              <tr><td class="users-preview-empty">Select fields to preview your export.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="users-export-preview-note" id="exportPreviewNote"></p>
+      </section>
+      <p class="users-notice" id="exportNotice" role="status" aria-live="polite"></p>
+      <footer class="users-dialog-actions">
+        <button class="users-button users-button-secondary" type="button" data-close-dialog>Cancel</button>
+        <button class="users-button users-button-primary" id="confirmExportButton" type="submit"><i class="fa-solid fa-download" aria-hidden="true"></i> Download export</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script src="/js/admin-users.js?v=27" defer></script>
+  <script src="/js/sidebar-component.js?v=138" defer></script>
+</body>
+</html>

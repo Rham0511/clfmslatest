@@ -386,12 +386,25 @@
 
           function updateScheduleColorPreview() {
             const colorInput = document.getElementById('scheduleColor');
-            const valueOutput = document.getElementById('scheduleColorValue');
-            if (!colorInput || !valueOutput) return;
-            valueOutput.value = colorInput.value.toUpperCase();
-            valueOutput.textContent = colorInput.value.toUpperCase();
-            valueOutput.style.backgroundColor = colorInput.value;
-            valueOutput.style.color = getScheduleTextColor(colorInput.value);
+            const hexInput = document.getElementById('scheduleColorHex');
+            if (!colorInput || !hexInput) return;
+            hexInput.value = colorInput.value.toUpperCase();
+            hexInput.setCustomValidity('');
+            hexInput.removeAttribute('aria-invalid');
+          }
+
+          function syncScheduleColorFromHexInput() {
+            const colorInput = document.getElementById('scheduleColor');
+            const hexInput = document.getElementById('scheduleColorHex');
+            const match = String(hexInput?.value || '').trim().match(/^#?([0-9a-f]{6})$/i);
+            if (!colorInput || !hexInput || !match) {
+              hexInput?.setCustomValidity('Enter a six-digit hex color, such as #16A34A.');
+              hexInput?.setAttribute('aria-invalid', 'true');
+              return false;
+            }
+            colorInput.value = `#${match[1].toLowerCase()}`;
+            updateScheduleColorPreview();
+            return true;
           }
 
           function getScheduleTextColor(hexColor) {
@@ -403,6 +416,42 @@
             const darkContrast = (luminance + 0.05) / (0.006 + 0.05);
             const lightContrast = 1.05 / (luminance + 0.05);
             return darkContrast >= lightContrast ? '#07140e' : '#ffffff';
+          }
+
+          function getScheduleDisplayColor(hexColor) {
+            const color = /^#[0-9a-f]{6}$/i.test(String(hexColor || '')) ? hexColor : '#16a34a';
+            const channels = [1, 3, 5].map((offset) => parseInt(color.slice(offset, offset + 2), 16) / 255);
+            const max = Math.max(...channels);
+            const min = Math.min(...channels);
+            const lightness = (max + min) / 2;
+            if (lightness < 0.74) return color;
+
+            const delta = max - min;
+            let hue = 0;
+            let saturation = 0;
+            if (delta > 0) {
+              saturation = delta / (1 - Math.abs(2 * lightness - 1));
+              if (max === channels[0]) hue = 60 * (((channels[1] - channels[2]) / delta) % 6);
+              else if (max === channels[1]) hue = 60 * ((channels[2] - channels[0]) / delta + 2);
+              else hue = 60 * ((channels[0] - channels[1]) / delta + 4);
+              if (hue < 0) hue += 360;
+            }
+
+            const targetLightness = saturation < 0.08 ? 0.68 : 0.48;
+            const targetSaturation = saturation < 0.08 ? 0 : Math.max(saturation, 0.58);
+            const chroma = (1 - Math.abs(2 * targetLightness - 1)) * targetSaturation;
+            const hueSegment = hue / 60;
+            const secondary = chroma * (1 - Math.abs((hueSegment % 2) - 1));
+            const rgb = hueSegment < 1 ? [chroma, secondary, 0]
+              : hueSegment < 2 ? [secondary, chroma, 0]
+                : hueSegment < 3 ? [0, chroma, secondary]
+                  : hueSegment < 4 ? [0, secondary, chroma]
+                    : hueSegment < 5 ? [secondary, 0, chroma]
+                      : [chroma, 0, secondary];
+            const offset = targetLightness - chroma / 2;
+            return '#' + rgb.map((channel) =>
+              Math.round((channel + offset) * 255).toString(16).padStart(2, '0')
+            ).join('');
           }
 
           function getScheduleLabNumber(room) {
@@ -447,7 +496,7 @@
 
           function getAllowedScheduleTimes() {
             const times = [];
-            for (let minutes = 7 * 60 + 30; minutes <= 17 * 60 + 30; minutes += 30) {
+            for (let minutes = 7 * 60 + 30; minutes <= 18 * 60; minutes += 30) {
               times.push(formatScheduleMinutes(minutes));
             }
             return times;
@@ -650,17 +699,20 @@
           }
 
           async function confirmScheduleArchive(id) {
-            if (!await window.appDialogs.confirm('Archive this laboratory schedule? It can be restored from Archived Records.')) return;
+            if (!isScheduleAdmin()) return false;
             try {
+              if (!await window.appDialogs.confirm('Archive this laboratory schedule? It can be restored from Archived Records.')) return false;
               const response = await fetch('/api/archive/laboratory-schedule/' + encodeURIComponent(id), { method: 'POST' });
               const payload = await response.json().catch(() => ({}));
               if (!response.ok) throw new Error(payload.error || 'Unable to archive schedule');
               scheduleData = scheduleData.filter((item) => String(item.id) !== String(id));
               renderSchedules();
               window.alert('Schedule archived successfully.');
+              return true;
             } catch (err) {
               console.error(err);
               window.alert(err.message || 'Unable to archive schedule.');
+              return false;
             }
           }
 
@@ -670,6 +722,55 @@
             modal.classList.add('hidden');
             modal.classList.remove('flex');
           };
+
+          function isScheduleAdmin() {
+            return String(window.__CURRENT_USER_ROLE__ || '').trim().toLowerCase().includes('admin');
+          }
+
+          function addScheduleAdminActions(modal, schedule) {
+            if (!isScheduleAdmin()) return;
+            const existingActions = modal.querySelector('.schedule-details-actions');
+            if (!existingActions) return;
+
+            let adminActions = modal.querySelector('#scheduleDetailsAdminActions');
+            if (!adminActions) {
+              adminActions = document.createElement('div');
+              adminActions.id = 'scheduleDetailsAdminActions';
+              adminActions.className = 'schedule-details-admin-actions';
+
+              const editButton = document.createElement('button');
+              editButton.type = 'button';
+              editButton.className = 'schedule-details-button schedule-details-button--primary';
+              editButton.setAttribute('aria-label', 'Edit schedule');
+              editButton.innerHTML = '<i class="fas fa-pen-to-square" aria-hidden="true"></i> Edit';
+              editButton.addEventListener('click', () => {
+                if (!isScheduleAdmin()) return;
+                const currentSchedule = getScheduleById(adminActions.dataset.scheduleId);
+                if (!currentSchedule) return;
+                window.closeScheduleDetails();
+                openEditScheduleModal(currentSchedule);
+              });
+
+              const deleteButton = document.createElement('button');
+              deleteButton.type = 'button';
+              deleteButton.className = 'schedule-details-button schedule-details-button--danger';
+              deleteButton.setAttribute('aria-label', 'Delete schedule');
+              deleteButton.innerHTML = '<i class="fas fa-trash" aria-hidden="true"></i> Delete';
+              deleteButton.addEventListener('click', async () => {
+                if (!isScheduleAdmin()) return;
+                deleteButton.disabled = true;
+                try {
+                  if (await confirmScheduleArchive(adminActions.dataset.scheduleId)) window.closeScheduleDetails();
+                } finally {
+                  deleteButton.disabled = false;
+                }
+              });
+
+              adminActions.append(editButton, deleteButton);
+              existingActions.prepend(adminActions);
+            }
+            adminActions.dataset.scheduleId = String(schedule.id);
+          }
 
           window.openScheduleDetails = function openScheduleDetails(id) {
             const schedule = getScheduleById(id);
@@ -707,6 +808,7 @@
               list.append(row);
             });
 
+            addScheduleAdminActions(modal, schedule);
             document.getElementById('scheduleDetailsSeatingButton').onclick = () => {
               window.closeScheduleDetails();
               window.openSeatingChartModal(schedule.id);
@@ -743,10 +845,38 @@
               else count.textContent = filteredSchedules.length + ' COMLAB ' + selectedLab + ' schedules';
             }
 
+            const overview = document.querySelector('.schedule-overview-grid');
+            if (overview) {
+              const isLoading = scheduleLoadState === 'loading';
+              overview.setAttribute('aria-busy', String(isLoading));
+              const instructors = new Set(scheduleData
+                .map((item) => {
+                  if (item.instructorUserId) return 'account:' + String(item.instructorUserId);
+                  const name = String(item.instructor || '').trim().toLowerCase();
+                  return name ? 'name:' + name : '';
+                })
+                .filter(Boolean));
+              const labs = new Set(scheduleData.map((item) => getScheduleLabNumber(item.laboratoryRoom)).filter(Boolean));
+              const todayCount = scheduleData.filter((item) =>
+                String(item.dayOfWeek || '').trim().toLowerCase() ===
+                new Date().toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase()
+              ).length;
+              const values = {
+                sessions: scheduleLoadState === 'loaded' ? scheduleData.length : '—',
+                today: scheduleLoadState === 'loaded' ? todayCount : '—',
+                labs: scheduleLoadState === 'loaded' ? labs.size : '—',
+                faculty: scheduleLoadState === 'loaded' ? instructors.size : '—'
+              };
+              Object.entries(values).forEach(([metric, value]) => {
+                const element = overview.querySelector('[data-schedule-metric="' + metric + '"]');
+                if (element) element.textContent = String(value);
+              });
+            }
+
             const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
             const todayName = new Date().toLocaleDateString('en-US', { weekday: 'long' });
             const calendarStart = 7 * 60 + 30;
-            const calendarEnd = 17 * 60 + 30;
+            const calendarEnd = 18 * 60;
             const slotMinutes = 30;
             const slotCount = (calendarEnd - calendarStart) / slotMinutes;
             const formatSlotTime = (minutes) => {
@@ -776,7 +906,7 @@
             const availableGridHeight = viewportHeight > 0
               ? viewportHeight - headerHeight - 4
               : window.innerHeight - 420;
-            const rowHeight = Math.max(18, Math.min(40, Math.floor(availableGridHeight / slotCount)));
+            const rowHeight = Math.max(28, Math.min(40, Math.floor(availableGridHeight / slotCount)));
 
             const body = document.createElement('div');
             body.className = 'schedule-calendar-body';
@@ -806,6 +936,12 @@
               column.style.gridTemplateRows = 'repeat(' + slotCount + ', ' + rowHeight + 'px)';
               column.style.gridTemplateColumns = 'minmax(0, 1fr)';
               column.style.gridColumn = String(dayIndex + 2);
+              column.addEventListener('pointermove', (pointerEvent) => {
+                const bounds = column.getBoundingClientRect();
+                const row = Math.min(slotCount, Math.max(1, Math.floor((pointerEvent.clientY - bounds.top) / rowHeight) + 1));
+                column.style.setProperty('--schedule-hover-row', String(row));
+              });
+              column.addEventListener('pointerleave', () => column.style.removeProperty('--schedule-hover-row'));
               body.append(column);
             });
 
@@ -818,13 +954,51 @@
               empty.setAttribute('aria-live', 'polite');
               if (scheduleLoadState === 'loading') empty.classList.add('is-loading');
               if (scheduleLoadState === 'error') empty.classList.add('is-error');
-              empty.textContent = scheduleLoadState === 'error'
-                ? (scheduleLoadError || 'Unable to load schedules.')
-                : scheduleLoadState === 'loading'
-                  ? 'Loading schedules…'
-                  : scheduleData.length
-                    ? 'No schedules match these filters.'
-                    : 'No laboratory schedules found.';
+              if (scheduleLoadState === 'loading') {
+                empty.setAttribute('aria-label', 'Loading the weekly schedule');
+                const skeleton = document.createElement('div');
+                skeleton.className = 'schedule-calendar-skeleton';
+                for (let dayIndex = 0; dayIndex < 5; dayIndex += 1) {
+                  const column = document.createElement('div');
+                  column.className = 'schedule-skeleton-column';
+                  for (let blockIndex = 0; blockIndex < 5; blockIndex += 1) {
+                    const block = document.createElement('span');
+                    block.className = 'schedule-skeleton-block';
+                    column.append(block);
+                  }
+                  skeleton.append(column);
+                }
+                empty.append(skeleton);
+              } else if (scheduleLoadState === 'error') {
+                empty.textContent = scheduleLoadError || 'Unable to load schedules.';
+              } else {
+                const content = document.createElement('div');
+                content.className = 'schedule-empty-content';
+                const icon = document.createElement('span');
+                icon.className = 'schedule-empty-icon';
+                icon.setAttribute('aria-hidden', 'true');
+                icon.innerHTML = '<i class="fas fa-calendar-plus"></i>';
+                const title = document.createElement('h3');
+                title.className = 'schedule-empty-title';
+                title.textContent = scheduleData.length
+                  ? 'No schedules match these filters.'
+                  : 'Nothing scheduled today.';
+                const description = document.createElement('p');
+                description.className = 'schedule-empty-description';
+                description.textContent = scheduleData.length
+                  ? 'Try another instructor or laboratory filter.'
+                  : 'Add a weekly session when your lab timetable is ready.';
+                content.append(icon, title, description);
+                if (document.getElementById('addScheduleButton')) {
+                  const addButton = document.createElement('button');
+                  addButton.type = 'button';
+                  addButton.className = 'schedule-empty-cta';
+                  addButton.innerHTML = '<i class="fas fa-plus" aria-hidden="true"></i> Add Schedule';
+                  addButton.addEventListener('click', () => window.openScheduleModal?.());
+                  content.append(addButton);
+                }
+                empty.append(content);
+              }
               body.append(empty);
             }
 
@@ -847,8 +1021,9 @@
               event.dataset.scheduleId = String(item.id);
               event.dataset.scheduleStart = String(visibleStart);
               event.dataset.scheduleEnd = String(visibleEnd);
-              event.style.backgroundColor = item.scheduleColor;
-              event.style.color = getScheduleTextColor(item.scheduleColor);
+              const displayColor = getScheduleDisplayColor(item.scheduleColor);
+              event.style.backgroundColor = displayColor;
+              event.style.color = getScheduleTextColor(displayColor);
               event.style.borderColor = event.style.color === '#ffffff'
                 ? 'rgba(255,255,255,.55)'
                 : 'rgba(7,20,14,.42)';
@@ -889,21 +1064,24 @@
               instructor.textContent = item.instructor || 'Instructor not assigned';
               const roomNote = document.createElement('span');
               roomNote.className = 'schedule-event-location';
-              roomNote.textContent = item.roomNote || '';
+              roomNote.textContent = item.roomNote || item.laboratoryRoom || '';
               const subject = document.createElement('span');
               subject.className = 'schedule-event-subject';
-              subject.textContent = item.subject || '';
-              if (eventHeight < 72) event.classList.add('schedule-event--compact');
+              const subjectIcon = document.createElement('i');
+              subjectIcon.className = 'fas fa-book-open schedule-event-subject-icon';
+              subjectIcon.setAttribute('aria-hidden', 'true');
+              const subjectLabel = document.createElement('span');
+              subjectLabel.className = 'schedule-event-subject-label';
+              subjectLabel.textContent = item.subject || '';
+              subject.append(subjectIcon, subjectLabel);
+              if (eventHeight < 112) event.classList.add('schedule-event--compact');
+              if (eventHeight < 72) event.classList.add('schedule-event--very-compact');
               if (subject.textContent) event.append(subject);
               if (cohort.textContent) event.append(cohort);
-              if (eventHeight >= 72) {
-                const meta = document.createElement('span');
-                meta.className = 'schedule-event-meta';
-                meta.append(time);
-                if (roomNote.textContent) meta.append(roomNote);
-                else meta.append(instructor);
-                event.append(meta);
-              }
+              const meta = document.createElement('span');
+              meta.className = 'schedule-event-meta';
+              meta.append(time, instructor, roomNote);
+              event.append(meta);
               if (!item.isHardcoded) {
                 event.addEventListener('click', () => window.openScheduleDetails(item.id));
                 event.addEventListener('contextmenu', (contextEvent) => {
@@ -1019,7 +1197,7 @@
           });
 
           window.openScheduleModal = function openScheduleModal() {
-            if (!['faculty', 'instructor'].includes(String(window.__CURRENT_USER_ROLE__ || '').trim().toLowerCase())) {
+            if (!String(window.__CURRENT_USER_ROLE__ || '').trim().toLowerCase().includes('admin')) {
               return;
             }
             console.log('[Add Schedule] openScheduleModal() called');
@@ -1052,6 +1230,7 @@
           };
 
           function openEditScheduleModal(scheduleOrId) {
+            if (!isScheduleAdmin()) return;
             const schedule = normalizeScheduleRecord(typeof scheduleOrId === 'object' ? scheduleOrId : getScheduleById(scheduleOrId));
             if (!schedule) return;
             editingScheduleId = schedule.id;
@@ -1234,6 +1413,12 @@
 
           async function handleScheduleSubmit(event) {
             event.preventDefault();
+            const scheduleColorHexInput = document.getElementById('scheduleColorHex');
+            if (!syncScheduleColorFromHexInput()) {
+              scheduleColorHexInput?.reportValidity();
+              scheduleColorHexInput?.focus();
+              return;
+            }
             const isEditing = Boolean(editingScheduleId);
             const day = document.getElementById('scheduleDay').value;
             const title = document.getElementById('scheduleTitle').value.trim();
@@ -1262,14 +1447,13 @@
             const requestedStart = getScheduleMinutes(startTime);
             const requestedEnd = getScheduleMinutes(endTime);
             if (!isAllowedScheduleTime(startTime) || !isAllowedScheduleTime(endTime)) {
-              alert('Choose a time between 7:30 AM and 5:30 PM. Times must be in 30-minute intervals.');
+              alert('Choose a time between 7:30 AM and 6:00 PM. Times must be in 30-minute intervals.');
               return;
             }
             if (requestedStart === null || requestedEnd === null || requestedEnd <= requestedStart) {
               alert('End Time must be later than Start Time.');
               return;
             }
-            const normalizedInstructor = instructorAccount.name.trim().toLowerCase();
             const localConflict = scheduleData.find((item) => {
               if (isEditing && String(item.id) === String(editingScheduleId)) return false;
               if (String(item.dayOfWeek || '').trim().toLowerCase() !== day.trim().toLowerCase()) return false;
@@ -1277,19 +1461,12 @@
               const existingEnd = getScheduleMinutes(item.endTime);
               if (existingStart === null || existingEnd === null) return false;
               if (!(requestedStart < existingEnd && existingStart < requestedEnd)) return false;
-              const sameInstructor = item.instructorUserId
-                ? String(item.instructorUserId) === instructorAccount.accountId
-                : String(item.instructor || '').trim().toLowerCase() === normalizedInstructor;
               const sameRoom = getScheduleLabNumber(item.laboratoryRoom) === getScheduleLabNumber(room) &&
                 campusMatchesFilter(item.campus, scheduleCampus);
-              return sameRoom || sameInstructor;
+              return sameRoom;
             });
             if (localConflict) {
-              const sameRoom = getScheduleLabNumber(localConflict.laboratoryRoom) === getScheduleLabNumber(room) &&
-                campusMatchesFilter(localConflict.campus, scheduleCampus);
-              alert(sameRoom
-                ? 'Schedule conflict: COMLAB ' + getScheduleLabNumber(room) + ' is already occupied during this time.'
-                : 'Schedule conflict: This instructor already has a schedule during this time.');
+              alert('Schedule conflict: COMLAB ' + getScheduleLabNumber(room) + ' is already occupied during this time.');
               return;
             }
 
@@ -1824,6 +2001,7 @@
           document.addEventListener('DOMContentLoaded', async function() {
             initializeScheduleTimeOptions();
             document.getElementById('scheduleColor')?.addEventListener('input', updateScheduleColorPreview);
+            document.getElementById('scheduleColorHex')?.addEventListener('input', syncScheduleColorFromHexInput);
             document.getElementById('scheduleInstructorId')?.addEventListener('change', () => {
               updateScheduleInstructorDisplay(getSelectedScheduleInstructorAccount());
             });

@@ -40,6 +40,11 @@ import crypto from 'crypto';
 import { sendMail, sendOtpMail } from '../utils/mailer.js';
 import { getPcStationIdentifierFromRequest } from "../utils/pcStationQr.js";
 import { readQrLinkToken } from "../utils/qrLinkToken.js";
+import {
+  isSocialManagedProfilePhoto,
+  saveFacebookProfilePhoto,
+  saveGoogleProfilePhoto
+} from "../utils/socialProfilePhoto.js";
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
 const getSafeRedirectTarget = (redirectTo) => {
@@ -148,9 +153,108 @@ const getGoogleOAuthConfig = () => {
 };
 
 const isGoogleOAuthConfigured = () => Boolean(getGoogleOAuthConfig());
+
+const FACEBOOK_AUTH_ENABLED = false;
+
+const getFacebookOAuthConfig = () => {
+  if (!FACEBOOK_AUTH_ENABLED) return null;
+
+  const clientId = String(process.env.FACEBOOK_CLIENT_ID || "").trim();
+  const clientSecret = String(process.env.FACEBOOK_CLIENT_SECRET || "").trim();
+  const redirectUri = String(process.env.FACEBOOK_REDIRECT_URI || "").trim();
+  if (!clientId || !clientSecret || !redirectUri) return null;
+
+  try {
+    const callback = new URL(redirectUri);
+    if (
+      callback.pathname !== "/auth/facebook/callback" ||
+      callback.search ||
+      callback.hash ||
+      (process.env.NODE_ENV === "production" && callback.protocol !== "https:")
+    ) return null;
+  } catch {
+    return null;
+  }
+
+  return { clientId, clientSecret, redirectUri };
+};
+
+const isFacebookOAuthConfigured = () => Boolean(getFacebookOAuthConfig());
 const saveSession = (req) => new Promise((resolve, reject) => {
   req.session.save((error) => error ? reject(error) : resolve());
 });
+
+const verifyFacebookAccessToken = async (accessToken, config) => {
+  const debugUrl = new URL("https://graph.facebook.com/v21.0/debug_token");
+  debugUrl.search = new URLSearchParams({
+    input_token: accessToken,
+    access_token: `${config.clientId}|${config.clientSecret}`
+  }).toString();
+  const debugResponse = await fetch(debugUrl, { signal: AbortSignal.timeout(10000) });
+  if (!debugResponse.ok) throw new Error("Facebook access token could not be verified");
+  const debugResult = await debugResponse.json();
+  const tokenData = debugResult?.data;
+  if (
+    tokenData?.is_valid !== true ||
+    String(tokenData.app_id || "") !== config.clientId ||
+    typeof tokenData.user_id !== "string" ||
+    (Number(tokenData.expires_at) > 0 && Number(tokenData.expires_at) <= Math.floor(Date.now() / 1000))
+  ) {
+    throw new Error("Facebook access token is invalid for this app");
+  }
+
+  const profileUrl = new URL("https://graph.facebook.com/v21.0/me");
+  profileUrl.search = new URLSearchParams({
+    fields: "id,name,email,picture.type(large)",
+    access_token: accessToken
+  }).toString();
+  const profileResponse = await fetch(profileUrl, { signal: AbortSignal.timeout(10000) });
+  if (!profileResponse.ok) throw new Error("Facebook profile could not be verified");
+  const identity = await profileResponse.json();
+  if (
+    identity?.id !== tokenData.user_id ||
+    typeof identity.email !== "string" ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identity.email)
+  ) {
+    throw new Error("Facebook did not return a verified account email");
+  }
+  return identity;
+};
+
+const downloadFacebookProfilePhoto = async (identity) => {
+  const pictureUrl = identity?.picture?.data?.url;
+  if (typeof pictureUrl !== "string" || !pictureUrl) return null;
+  try {
+    return await saveFacebookProfilePhoto(pictureUrl);
+  } catch (error) {
+    console.warn("[Facebook OAuth] Profile photo could not be saved:", error?.message || error);
+    return null;
+  }
+};
+
+const downloadGoogleProfilePhoto = async (identity) => {
+  const pictureUrl = identity?.picture;
+  if (typeof pictureUrl !== "string" || !pictureUrl) return null;
+  try {
+    return await saveGoogleProfilePhoto(pictureUrl);
+  } catch (error) {
+    console.warn("[Google OAuth] Profile photo could not be saved:", error?.message || error);
+    return null;
+  }
+};
+
+const updateSocialProfilePhotoIfDefault = async (user, identity, provider) => {
+  if (user.photo && !isSocialManagedProfilePhoto(user.photo)) return;
+  const photo = provider === "Google"
+    ? await downloadGoogleProfilePhoto(identity)
+    : await downloadFacebookProfilePhoto(identity);
+  if (!photo) return;
+  try {
+    await user.update({ photo });
+  } catch (error) {
+    console.warn(`[${provider} OAuth] Profile photo could not be linked to the account:`, error?.message || error);
+  }
+};
 
 const getGoogleStudentRegistration = (body) => {
   const registration = {
@@ -252,7 +356,30 @@ const rejectStudentStationAuthentication = (req, res, user, stationClaim) => {
 
 // ─── Page renders ────────────────────────────────────────────────────────────
 
-export const loginPage = (req, res) => {
+export const getPublicLoginAuthContext = async (req) => {
+  const facebookConfig = getFacebookOAuthConfig();
+  let facebookSdkState = null;
+  if (facebookConfig) {
+    facebookSdkState = crypto.randomBytes(32).toString("base64url");
+    req.session.facebookSdkState = facebookSdkState;
+    try {
+      await saveSession(req);
+    } catch (error) {
+      console.error("[Facebook SDK] Failed to save login state:", error);
+      delete req.session.facebookSdkState;
+      facebookSdkState = null;
+    }
+  }
+  return {
+    googleAuthAvailable: isGoogleOAuthConfigured(),
+    facebookAuthAvailable: Boolean(facebookConfig),
+    facebookSdkAppId: facebookConfig?.clientId || "",
+    facebookSdkState
+  };
+};
+
+export const loginPage = async (req, res) => {
+  res.set("Cache-Control", "no-store");
   const scannedIdentifier = getPcStationIdentifierFromRequest(req);
   const requestedStation = String(
     scannedIdentifier || req.session?.pendingPcStationToken || ""
@@ -278,8 +405,11 @@ export const loginPage = (req, res) => {
     req.session?.pendingPcStationToken || scannedIdentifier || ""
   ).trim();
   if (pendingPcStationToken) req.session.pendingPcStationToken = pendingPcStationToken;
-  return res.render("login", {
-    title: "Login",
+  const authContext = await getPublicLoginAuthContext(req);
+  return res.render("home", {
+    title: "Login | ComLab",
+    publicAuthView: "login",
+    showLogin: true,
     isEquipmentLogin: isEquipmentQrRedirect(req.session?.redirectTo),
     isPcStationLogin: isPcStationQrRedirect(req.session?.redirectTo),
     pendingPcStationToken,
@@ -288,15 +418,21 @@ export const loginPage = (req, res) => {
       : req.query?.notice === "pc-station-unavailable"
         ? "We couldn't verify this PC station. You can sign in without one or scan a valid station QR code."
         : null,
-    googleAuthAvailable: isGoogleOAuthConfigured()
+    ...authContext
   });
 };
-export const registerPage     = (req, res) => {
+export const registerPage     = async (req, res) => {
   const isEquipmentRegistration = isEquipmentQrRedirect(req.session?.redirectTo);
-  return res.render("register", {
-    title: "Register",
+  const pendingPcStationToken = String(req.session?.pendingPcStationToken || "").trim();
+  const authContext = await getPublicLoginAuthContext(req);
+  return res.render("home", {
+    title: "Register | ComLab",
+    publicAuthView: "register",
+    showLogin: false,
+    showRegister: true,
     isEquipmentRegistration,
-    googleAuthAvailable: isGoogleOAuthConfigured()
+    pendingPcStationToken,
+    ...authContext
   });
 };
 export const forgotPasswordPage = (req, res) => res.render("forgotpassword", { title: "Forgot Password" });
@@ -483,6 +619,129 @@ const beginGoogleOAuth = async (req, res, intent, registration = null) => {
 
 export const startGoogleLogin = (req, res) => beginGoogleOAuth(req, res, "login");
 
+const beginFacebookOAuth = async (req, res, intent, registration = null) => {
+  const config = getFacebookOAuthConfig();
+  if (!config) {
+    req.flash("error_msg", "Facebook sign-in is temporarily unavailable. Please use email and password or Google sign-in.");
+    return res.redirect(intent === "register" ? "/register" : "/login");
+  }
+
+  const state = crypto.randomBytes(32).toString("base64url");
+  req.session.facebookOAuth = {
+    state,
+    intent,
+    registration,
+    createdAt: Date.now()
+  };
+
+  try {
+    await saveSession(req);
+  } catch (error) {
+    console.error("[Facebook OAuth] Failed to save OAuth state:", error);
+    req.flash("error_msg", "Unable to start Facebook sign-in. Please try again.");
+    return res.redirect(intent === "register" ? "/register" : "/login");
+  }
+
+  const authorizationUrl = new URL("https://www.facebook.com/v21.0/dialog/oauth");
+  authorizationUrl.search = new URLSearchParams({
+    client_id: config.clientId,
+    redirect_uri: config.redirectUri,
+    response_type: "code",
+    scope: "email,public_profile",
+    state
+  }).toString();
+  return res.redirect(authorizationUrl.toString());
+};
+
+export const startFacebookLogin = (req, res) => beginFacebookOAuth(req, res, "login");
+
+export const startFacebookRegistration = (req, res) => {
+  const { registration, error } = getGoogleStudentRegistration(req.body);
+  if (error) {
+    req.flash("error_msg", error);
+    return res.redirect("/register");
+  }
+  return beginFacebookOAuth(req, res, "register", registration);
+};
+
+export const facebookSdkLogin = async (req, res) => {
+  const config = getFacebookOAuthConfig();
+  if (!config) {
+    return res.status(503).json({ error: "Facebook sign-in is not configured." });
+  }
+
+  let expectedOrigin;
+  try {
+    expectedOrigin = new URL(config.redirectUri).origin;
+  } catch {
+    return res.status(503).json({ error: "Facebook sign-in is not configured." });
+  }
+  if (req.get("origin") !== expectedOrigin) {
+    return res.status(403).json({ error: "This Facebook sign-in request could not be verified." });
+  }
+  if (!req.is("application/json")) {
+    return res.status(415).json({ error: "Facebook sign-in request must use JSON." });
+  }
+
+  const accessToken = typeof req.body?.accessToken === "string" ? req.body.accessToken.trim() : "";
+  const suppliedState = Buffer.from(String(req.body?.state || ""));
+  const expectedState = Buffer.from(String(req.session?.facebookSdkState || ""));
+  const isStateValid = expectedState.length > 0 &&
+    suppliedState.length === expectedState.length &&
+    crypto.timingSafeEqual(suppliedState, expectedState);
+  if (!isStateValid || accessToken.length === 0 || accessToken.length > 4096) {
+    return res.status(403).json({ error: "Facebook sign-in expired or could not be verified. Reload the page and try again." });
+  }
+
+  delete req.session.facebookSdkState;
+  try {
+    await saveSession(req);
+  } catch (error) {
+    console.error("[Facebook SDK] Failed to consume login state:", error);
+    return res.status(500).json({ error: "Facebook sign-in could not be verified. Please try again." });
+  }
+
+  const returnFreshState = async (status, message) => {
+    const state = crypto.randomBytes(32).toString("base64url");
+    req.session.facebookSdkState = state;
+    try {
+      await saveSession(req);
+      return res.status(status).json({ error: message, state });
+    } catch (error) {
+      console.error("[Facebook SDK] Failed to refresh login state:", error);
+      return res.status(500).json({ error: "Facebook sign-in could not be completed. Reload the page and try again." });
+    }
+  };
+
+  try {
+    const identity = await verifyFacebookAccessToken(accessToken, config);
+    const user = await User.findOne({
+      where: { email: identity.email.trim().toLowerCase() }
+    });
+    if (!user || !normalizeUserRole(user.role)) {
+      return await returnFreshState(401, "No ComLab account was found for this Facebook email. Please register as a student first.");
+    }
+
+    const normalizedRole = normalizeUserRole(user.role);
+    if (normalizedRole === "faculty" && await isEntityArchived("faculty-account", user.id)) {
+      return await returnFreshState(403, "This Faculty account is archived. Please contact an administrator.");
+    }
+    await updateSocialProfilePhotoIfDefault(user, identity, "Facebook");
+    return await completeGoogleAuthentication(
+      req,
+      res,
+      user,
+      false,
+      "Facebook Login",
+      "Facebook",
+      true
+    );
+  } catch (error) {
+    console.error("[Facebook SDK] Sign-in failed:", error);
+    return await returnFreshState(401, "Facebook sign-in could not be completed. Please try again or use the standard Facebook sign-in.");
+  }
+};
+
 export const startGoogleRegistration = (req, res) => {
   const { registration, error } = getGoogleStudentRegistration(req.body);
   if (error) {
@@ -492,10 +751,15 @@ export const startGoogleRegistration = (req, res) => {
   return beginGoogleOAuth(req, res, "register", registration);
 };
 
-const completeGoogleAuthentication = async (req, res, user, rememberMe, action) => {
+const completeGoogleAuthentication = async (req, res, user, rememberMe, action, provider = "Google", jsonResponse = false) => {
   const normalizedRole = normalizeUserRole(user.role);
   const stationClaim = await claimStudentStationForAuthentication(req, user);
   if (!stationClaim.success) {
+    if (jsonResponse) {
+      return res.status(stationClaim.status || 409).json({
+        error: stationClaim.error || "Unable to verify an active PC station. Please try again."
+      });
+    }
     return rejectStudentStationAuthentication(req, res, user, stationClaim);
   }
   const redirectTo = stationClaim.claimed ? null : getSafeRedirectTarget(req.session.redirectTo);
@@ -514,16 +778,22 @@ const completeGoogleAuthentication = async (req, res, user, rememberMe, action) 
       last_login_at: new Date()
     });
   } catch (error) {
-    console.error("[Google OAuth] Failed to update the authenticated account:", error);
+    console.error(`[${provider} OAuth] Failed to update the authenticated account:`, error);
     await releaseNewStudentStationClaim(user.id, stationClaim);
+    if (jsonResponse) {
+      return res.status(500).json({ error: `${provider} sign-in could not be completed. Please try again.` });
+    }
     req.flash("error_msg", "Google sign-in could not be completed. Please try again.");
     return res.redirect("/login");
   }
   try {
     await regenerateSession(req);
   } catch (error) {
-    console.error("[Google OAuth] Failed to rotate session after authentication:", error);
+    console.error(`[${provider} OAuth] Failed to rotate session after authentication:`, error);
     await releaseNewStudentStationClaim(user.id, stationClaim);
+    if (jsonResponse) {
+      return res.status(500).json({ error: `${provider} sign-in could not be completed. Please try again.` });
+    }
     req.flash("error_msg", "Google sign-in could not be completed. Please try again.");
     return res.redirect("/login");
   }
@@ -541,21 +811,41 @@ const completeGoogleAuthentication = async (req, res, user, rememberMe, action) 
       action,
       module: "Authentication",
       resourceId: user.id,
-      description: `User ${user.email} authenticated with Google.`
+      description: `User ${user.email} authenticated with ${provider}.`
     });
   } catch (error) {
-    console.error("[Google OAuth] Failed to record the authenticated login:", error);
+    console.error(`[${provider} OAuth] Failed to record the authenticated login:`, error);
     await releaseNewStudentStationClaim(user.id, stationClaim);
+    if (jsonResponse) {
+      return res.status(500).json({ error: `${provider} sign-in could not be completed. Please try again.` });
+    }
     req.flash("error_msg", "Google sign-in could not be completed. Please try again.");
     return res.redirect("/login");
   }
 
   return req.session.save(async (error) => {
     if (error) {
-      console.error("[Google OAuth] Failed to save authenticated session:", error);
+      console.error(`[${provider} OAuth] Failed to save authenticated session:`, error);
       await releaseNewStudentStationClaim(user.id, stationClaim);
+      if (jsonResponse) {
+        return res.status(500).json({ error: `${provider} sign-in could not be completed. Please try again.` });
+      }
       req.flash("error_msg", "Google sign-in could not be completed. Please try again.");
       return res.redirect("/login");
+    }
+    if (jsonResponse) {
+      const fallback = stationClaim.claimed
+        ? "/dashboard"
+        : normalizedRole === "technician"
+          ? "/technician-dashboard"
+          : normalizedRole === "student"
+            ? "/student/dashboard"
+            : normalizedRole === "faculty"
+              ? "/faculty-dashboard"
+              : "/admin-dashboard";
+      const destination = redirectTo || fallback;
+      delete req.session.redirectTo;
+      return res.json({ redirect: destination });
     }
     if (stationClaim.claimed) return redirectAfterLogin(req, res, "/dashboard");
     if (normalizedRole === "technician") return redirectAfterLogin(req, res, "/technician-dashboard");
@@ -588,10 +878,15 @@ const registerGoogleStudent = async (req, res, registration, identity) => {
     return res.redirect("/register");
   }
 
+  let photo = existingUser?.photo || null;
+  if (!photo || isSocialManagedProfilePhoto(photo)) {
+    photo = await downloadGoogleProfilePhoto(identity) || photo;
+  }
   const studentData = {
     name: registration.name || String(identity.name || "").trim() || identity.email,
     email: normalizedEmail,
     role: "student",
+    photo,
     student_number: registration.student_number,
     college: null,
     program: registration.program,
@@ -636,8 +931,182 @@ const registerGoogleStudent = async (req, res, registration, identity) => {
     res,
     user,
     registration.rememberMe,
-    existingUser ? "Google Account Verified" : "Google Registration"
+    existingUser ? "Google Account Verified" : "Google Registration",
+    "Google"
   );
+};
+
+const registerFacebookStudent = async (req, res, registration, identity) => {
+  const normalizedEmail = String(identity.email).trim().toLowerCase();
+  const existingUser = await User.findOne({ where: { email: normalizedEmail } });
+  if (existingUser?.email_verified) {
+    req.flash("error_msg", "This Facebook account already has a ComLab account. Please sign in instead.");
+    return res.redirect("/login");
+  }
+  if (existingUser && normalizeUserRole(existingUser.role) !== "student") {
+    req.flash("error_msg", "This Facebook account cannot be used for student registration. Please contact an administrator.");
+    return res.redirect("/register");
+  }
+
+  const existingStudent = await User.findOne({
+    where: {
+      student_number: registration.student_number,
+      ...(existingUser ? { id: { [Op.ne]: existingUser.id } } : {})
+    }
+  });
+  if (existingStudent) {
+    req.flash("error_msg", "That Student ID is already registered.");
+    return res.redirect("/register");
+  }
+
+  let photo = existingUser?.photo || null;
+  if (!photo || isSocialManagedProfilePhoto(photo)) {
+    photo = await downloadFacebookProfilePhoto(identity) || photo;
+  }
+  const studentData = {
+    name: registration.name || String(identity.name || "").trim() || identity.email,
+    email: normalizedEmail,
+    role: "student",
+    photo,
+    student_number: registration.student_number,
+    college: null,
+    program: registration.program,
+    year: registration.year,
+    section: registration.section,
+    campus: registration.campus,
+    email_verified: true,
+    verification_token: null,
+    verification_expires_at: null,
+    otp_code: null,
+    otp_expires_at: null,
+    otp_purpose: null
+  };
+
+  let user;
+  if (existingUser) {
+    await existingUser.update(studentData);
+    user = existingUser;
+  } else {
+    const unusablePassword = await bcryptjs.hash(crypto.randomBytes(32).toString("hex"), 12);
+    user = await User.create({
+      ...studentData,
+      password: unusablePassword,
+      last_login_at: null
+    });
+  }
+
+  await logAuditEntry(req, {
+    action: "User Created",
+    module: "User Management",
+    resourceId: user.id,
+    description: `New student account created for ${user.email} using verified Facebook sign-in.`,
+    details: {
+      email: user.email,
+      role: "student",
+      campus: registration.campus,
+      program: registration.program
+    }
+  });
+  return completeGoogleAuthentication(
+    req,
+    res,
+    user,
+    registration.rememberMe,
+    existingUser ? "Facebook Account Verified" : "Facebook Registration",
+    "Facebook"
+  );
+};
+
+export const facebookOAuthCallback = async (req, res) => {
+  const flow = req.session.facebookOAuth;
+  delete req.session.facebookOAuth;
+  const redirectTo = flow?.intent === "register" ? "/register" : "/login";
+  const suppliedState = Buffer.from(String(req.query?.state || ""));
+  const expectedState = Buffer.from(String(flow?.state || ""));
+  const isStateValid = expectedState.length > 0 &&
+    suppliedState.length === expectedState.length &&
+    crypto.timingSafeEqual(suppliedState, expectedState);
+
+  try {
+    await saveSession(req);
+  } catch (error) {
+    console.error("[Facebook OAuth] Failed to consume OAuth state:", error);
+    req.flash("error_msg", "Facebook sign-in could not be verified. Please try again.");
+    return res.redirect(redirectTo);
+  }
+
+  if (!flow || !isStateValid || !Number.isFinite(flow.createdAt) || Date.now() - flow.createdAt > 10 * 60 * 1000) {
+    req.flash("error_msg", "Facebook sign-in expired or could not be verified. Please try again.");
+    return res.redirect(redirectTo);
+  }
+  if (req.query?.error) {
+    req.flash("error_msg", "Facebook sign-in was cancelled. You can try again or use manual email.");
+    return res.redirect(redirectTo);
+  }
+
+  const config = getFacebookOAuthConfig();
+  if (!config) {
+    req.flash("error_msg", "Facebook sign-in is not configured yet. Please use manual email or contact the system administrator.");
+    return res.redirect(redirectTo);
+  }
+
+  try {
+    const tokenResponse = await fetch("https://graph.facebook.com/v21.0/oauth/access_token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        code: String(req.query?.code || ""),
+        client_id: config.clientId,
+        client_secret: config.clientSecret,
+        redirect_uri: config.redirectUri
+      }),
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!tokenResponse.ok) throw new Error("Facebook token exchange failed");
+    const tokens = await tokenResponse.json();
+    if (!tokens.access_token) throw new Error("Facebook token response did not include an access token");
+
+    const profileUrl = new URL("https://graph.facebook.com/v21.0/me");
+    profileUrl.search = new URLSearchParams({
+      fields: "id,name,email,picture.type(large)",
+      access_token: tokens.access_token
+    }).toString();
+    const profileResponse = await fetch(profileUrl, { signal: AbortSignal.timeout(10000) });
+    if (!profileResponse.ok) throw new Error("Facebook user profile lookup failed");
+    const identity = await profileResponse.json();
+    if (
+      typeof identity.id !== "string" ||
+      typeof identity.email !== "string" ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identity.email)
+    ) {
+      req.flash("error_msg", "Facebook did not provide an email address. Please use another account or manual registration.");
+      return res.redirect(redirectTo);
+    }
+    if (flow.intent === "register" && flow.registration) {
+      return await registerFacebookStudent(req, res, flow.registration, identity);
+    }
+    if (flow.intent !== "login") {
+      req.flash("error_msg", "This Facebook sign-in request is invalid. Please try again.");
+      return res.redirect("/login");
+    }
+
+    const user = await User.findOne({ where: { email: identity.email.trim().toLowerCase() } });
+    if (!user || !normalizeUserRole(user.role)) {
+      req.flash("error_msg", "No ComLab account was found for this Facebook email. Please register as a student first.");
+      return res.redirect("/login");
+    }
+    const normalizedRole = normalizeUserRole(user.role);
+    if (normalizedRole === "faculty" && await isEntityArchived("faculty-account", user.id)) {
+      req.flash("error_msg", "This Faculty account is archived. Please contact an administrator.");
+      return res.redirect("/login");
+    }
+    await updateSocialProfilePhotoIfDefault(user, identity, "Facebook");
+    return await completeGoogleAuthentication(req, res, user, false, "Facebook Login", "Facebook");
+  } catch (error) {
+    console.error("[Facebook OAuth] Authentication failed:", error);
+    req.flash("error_msg", "Facebook sign-in could not be completed. Please try again or use manual email.");
+    return res.redirect(redirectTo);
+  }
 };
 
 export const googleOAuthCallback = async (req, res) => {
@@ -738,6 +1207,7 @@ export const googleOAuthCallback = async (req, res) => {
       req.flash("error_msg", "This Faculty account is archived. Please contact an administrator.");
       return res.redirect("/login");
     }
+    await updateSocialProfilePhotoIfDefault(user, identity, "Google");
     return await completeGoogleAuthentication(req, res, user, false, "Google Login");
   } catch (error) {
     console.error("[Google OAuth] Authentication failed:", error);

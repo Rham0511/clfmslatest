@@ -6,7 +6,7 @@
   <title>Audit &amp; History | ComLab</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="/css/sidebar.css?v=91">
+  <link rel="stylesheet" href="/css/sidebar.css?v=102">
   <link rel="stylesheet" href="/css/faculty-portal.css?v=5">
   <link rel="stylesheet" href="/css/system-layout.css?v=8">
   <link rel="stylesheet" href="/css/table-readability.css?v=1">
@@ -70,7 +70,7 @@
     .audit-filter-controls {
       display: grid;
       min-width: 0;
-      grid-template-columns: minmax(9rem, 1fr) minmax(11rem, 1.2fr) repeat(2, minmax(7.5rem, .8fr));
+      grid-template-columns: minmax(8rem, .9fr) minmax(9.5rem, 1.15fr) minmax(7.5rem, .85fr) repeat(2, minmax(7rem, .75fr));
       align-items: end;
       gap: .55rem;
     }
@@ -360,7 +360,8 @@
     }
 
     .audit-status-badge--approved,
-    .audit-status-badge--returned {
+    .audit-status-badge--returned,
+    .audit-status-badge--borrowed {
       border-color: rgba(74, 222, 128, .3);
       background: rgba(34, 197, 94, .13);
       color: #86efac;
@@ -370,6 +371,12 @@
       border-color: rgba(251, 113, 133, .32);
       background: rgba(244, 63, 94, .12);
       color: #fda4af;
+    }
+
+    .audit-status-badge--cancelled {
+      border-color: rgba(148, 163, 184, .36);
+      background: rgba(100, 116, 139, .16);
+      color: #cbd5e1;
     }
 
     .audit-details-button {
@@ -464,7 +471,42 @@
     }
 
     .audit-details-content {
-      white-space: pre-line;
+      display: grid;
+      gap: .45rem;
+    }
+
+    .audit-detail-row {
+      display: grid;
+      grid-template-columns: minmax(7rem, .45fr) minmax(0, 1fr);
+      gap: .75rem;
+      border-radius: .65rem;
+      background: rgba(16, 56, 37, .38);
+      padding: .6rem .7rem;
+    }
+
+    .audit-detail-label {
+      color: #86efac;
+      font-size: .75rem;
+      font-weight: 700;
+    }
+
+    .audit-detail-value {
+      margin: 0;
+      color: #e6f5ec;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .audit-details-popover.theme-light .audit-detail-row {
+      background: #f3f8f4;
+    }
+
+    .audit-details-popover.theme-light .audit-detail-label {
+      color: #42634d;
+    }
+
+    .audit-details-popover.theme-light .audit-detail-value {
+      color: #26352b;
     }
 
     .audit-details-close {
@@ -788,6 +830,83 @@
       color: #9f1239 !important;
     }
 
+    html.theme-light body.app-shell.faculty-page .audit-page-content .audit-status-badge--pending {
+      border-color: #e7bd59 !important;
+      background: #fff3cd !important;
+      color: #713f12 !important;
+    }
+
+    html.theme-light body.app-shell.faculty-page .audit-page-content :is(
+      .audit-status-badge--approved,
+      .audit-status-badge--returned,
+      .audit-status-badge--borrowed
+    ) {
+      border-color: #73bd8a !important;
+      background: #dcfce7 !important;
+      color: #14532d !important;
+    }
+
+    html.theme-light body.app-shell.faculty-page .audit-page-content .audit-status-badge--rejected {
+      border-color: #fda4af !important;
+      background: #ffe4e6 !important;
+      color: #9f1239 !important;
+    }
+
+    html.theme-light body.app-shell.faculty-page .audit-page-content .audit-status-badge--cancelled {
+      border-color: #cbd5e1 !important;
+      background: #f1f5f9 !important;
+      color: #334155 !important;
+    }
+
+    html.theme-light body.app-shell.faculty-page #auditHistoryList .audit-status-badge {
+      border: 0 !important;
+      border-radius: 999px !important;
+      background: #e9f8ed !important;
+      color: #14532d !important;
+      box-shadow: inset 0 0 0 1px rgba(20, 83, 45, .12);
+    }
+
+    html.theme-light body.app-shell.faculty-page #auditHistoryList .audit-status-badge--pending {
+      background: #fff3cd !important;
+      color: #713f12 !important;
+      box-shadow: inset 0 0 0 1px rgba(113, 63, 18, .16);
+    }
+
+    html.theme-light body.app-shell.faculty-page #auditHistoryList .audit-status-badge--rejected {
+      background: #ffe4e6 !important;
+      color: #9f1239 !important;
+      box-shadow: inset 0 0 0 1px rgba(159, 18, 57, .14);
+    }
+
+    html.theme-light body.app-shell.faculty-page #auditHistoryList .audit-status-badge--cancelled {
+      background: #f1f5f9 !important;
+      color: #334155 !important;
+      box-shadow: inset 0 0 0 1px rgba(51, 65, 85, .12);
+    }
+
+    html.theme-dark body.app-shell.faculty-page #auditHistoryList .audit-status-badge {
+      border: 0 !important;
+      border-radius: 999px !important;
+      background: #123c27 !important;
+      color: #bbf7d0 !important;
+      box-shadow: inset 0 0 0 1px rgba(187, 247, 208, .15);
+    }
+
+    html.theme-dark body.app-shell.faculty-page #auditHistoryList .audit-status-badge--pending {
+      background: #3b2a0b !important;
+      color: #fde68a !important;
+    }
+
+    html.theme-dark body.app-shell.faculty-page #auditHistoryList .audit-status-badge--rejected {
+      background: #3b1717 !important;
+      color: #fecaca !important;
+    }
+
+    html.theme-dark body.app-shell.faculty-page #auditHistoryList .audit-status-badge--cancelled {
+      background: #273449 !important;
+      color: #cbd5e1 !important;
+    }
+
     body.app-shell.faculty-page .audit-page-content.theme-light .audit-details-button {
       border-color: #cbd8ce;
       background: #ffffff;
@@ -838,6 +957,22 @@
       color: #ffffff;
     }
 
+    html.theme-light body.app-shell.faculty-page .audit-page-content.theme-light #auditPagination button[aria-current="page"] {
+      border-color: #14532d !important;
+      background-color: #166534 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 0 2px #dcfce7, 0 3px 8px rgba(20, 83, 45, .22) !important;
+      font-weight: 800 !important;
+    }
+
+    html.theme-dark body.app-shell.faculty-page .audit-page-content.theme-dark #auditPagination button[aria-current="page"] {
+      border-color: #4ade80 !important;
+      background-color: #15803d !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, .18), 0 3px 8px rgba(0, 0, 0, .24) !important;
+      font-weight: 800 !important;
+    }
+
     body.app-shell.faculty-page .audit-page-content.theme-light .audit-pagination-status {
       color: #66756a;
     }
@@ -860,6 +995,11 @@
     }
 
     @media (max-width: 639px) {
+      .audit-detail-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .2rem;
+      }
+
       .audit-pagination {
         justify-content: center;
         gap: .3rem;
@@ -880,7 +1020,7 @@
       }
 
       .audit-filter-controls {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
       }
 
       .audit-filter-controls.has-action {
@@ -1014,6 +1154,13 @@
           </div>
           <div class="audit-filter-controls">
             <div class="audit-filter-control">
+              <label for="auditSearch">Search records</label>
+              <div class="audit-search-field">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <input id="auditSearch" type="search" autocomplete="off" placeholder="Equipment, user, or activity">
+              </div>
+            </div>
+            <div class="audit-filter-control">
               <label for="auditViewType" class="font-semibold text-emerald-100/80">History type</label>
               <select id="auditViewType" class="w-full rounded-lg border border-emerald-400/20 bg-[#020617] px-3 text-sm text-white">
                 <option value="borrow">Borrow history</option>
@@ -1023,11 +1170,10 @@
               </select>
             </div>
             <div class="audit-filter-control">
-              <label for="auditSearch">Search records</label>
-              <div class="audit-search-field">
-                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-                <input id="auditSearch" type="search" autocomplete="off" placeholder="Equipment, user, or activity">
-              </div>
+              <label for="auditStatusFilter">Status</label>
+              <select id="auditStatusFilter" aria-label="Filter records by status">
+                <option value="">All statuses</option>
+              </select>
             </div>
             <div class="audit-filter-control">
               <label for="auditDateFrom">From</label>
@@ -1056,6 +1202,7 @@
     const currentUserId = Number(currentUser.id || currentUser.userId || 0);
     const viewType = document.getElementById('auditViewType');
     const auditSearch = document.getElementById('auditSearch');
+    const auditStatusFilter = document.getElementById('auditStatusFilter');
     const auditDateFrom = document.getElementById('auditDateFrom');
     const auditDateTo = document.getElementById('auditDateTo');
     const summary = document.getElementById('auditSummary');
@@ -1100,6 +1247,7 @@
       summary.replaceChildren();
       allAuditEntries = [];
       currentAuditEntries = [];
+      updateAuditStatusOptions([]);
       historyList.replaceChildren();
       pagination.hidden = true;
       pagination.replaceChildren();
@@ -1197,7 +1345,7 @@
       auditDetailsTrigger = button;
       const heading = document.createElement('strong');
       heading.id = 'auditDetailsHeading';
-      heading.textContent = 'Details';
+      heading.textContent = 'Activity details';
       const headingRow = document.createElement('div');
       headingRow.className = 'audit-details-heading';
       const closeButton = document.createElement('button');
@@ -1210,7 +1358,20 @@
       const content = document.createElement('div');
       content.id = 'auditDetailsContent';
       content.className = 'audit-details-content';
-      content.textContent = button.dataset.auditDetails || 'No additional details.';
+      const detailItems = JSON.parse(button.dataset.auditDetails || '[]');
+      (detailItems.length ? detailItems : [{ label: 'Details', value: 'No additional details were recorded.' }])
+        .forEach(({ label, value }) => {
+          const row = document.createElement('div');
+          row.className = 'audit-detail-row';
+          const labelElement = document.createElement('span');
+          labelElement.className = 'audit-detail-label';
+          labelElement.textContent = label;
+          const valueElement = document.createElement('p');
+          valueElement.className = 'audit-detail-value';
+          valueElement.textContent = value;
+          row.append(labelElement, valueElement);
+          content.append(row);
+        });
       auditDetailsPopover.setAttribute('aria-describedby', content.id);
       auditDetailsPopover.replaceChildren(headingRow, content);
       const isLightTheme = document.querySelector('.audit-page-content')?.classList.contains('theme-light') || false;
@@ -1225,11 +1386,23 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'audit-details-button';
-      button.dataset.auditDetails = [
-        entry.subtitle,
-        entry.details,
-        entry.isLastBorrower ? 'You were the last borrower.' : ''
-      ].filter(Boolean).join('\n');
+      const detailItems = [
+        { label: 'Activity', value: entry.status || 'Recorded' },
+        { label: entry.actorLabel || 'User', value: entry.actor || '—' },
+        { label: 'Item', value: entry.title || 'Activity' },
+        { label: 'Date & time', value: formatAuditTimestamp(entry.time) },
+        ...(entry.subtitle && entry.actorLabel !== 'Borrower'
+          ? [{ label: 'Summary', value: entry.subtitle }]
+          : []),
+        ...(Array.isArray(entry.detailItems)
+          ? entry.detailItems
+          : entry.details ? [{ label: 'Additional details', value: entry.details }] : []),
+        ...(entry.isLastBorrower
+          ? [{ label: 'Borrower note', value: 'You were the last borrower.' }]
+          : [])
+      ].filter((detail) => detail.value != null && String(detail.value).trim() !== '')
+        .map((detail) => ({ label: String(detail.label), value: String(detail.value) }));
+      button.dataset.auditDetails = JSON.stringify(detailItems);
       button.setAttribute('aria-label', `Show details for ${entry.title || 'this history item'}`);
       button.setAttribute('aria-controls', auditDetailsPopover.id);
       button.setAttribute('aria-expanded', 'false');
@@ -1243,6 +1416,8 @@
       if (normalizedStatus.includes('approved')) return 'audit-status-badge--approved';
       if (normalizedStatus.includes('rejected')) return 'audit-status-badge--rejected';
       if (normalizedStatus.includes('returned')) return 'audit-status-badge--returned';
+      if (normalizedStatus.includes('borrowed')) return 'audit-status-badge--borrowed';
+      if (normalizedStatus.includes('cancelled') || normalizedStatus.includes('canceled')) return 'audit-status-badge--cancelled';
       return '';
     }
 
@@ -1268,10 +1443,12 @@
       previous.disabled = auditCurrentPage === 1;
       pagination.append(previous);
 
-      const maxVisiblePages = 5;
-      let firstPage = Math.max(1, auditCurrentPage - Math.floor(maxVisiblePages / 2));
+      const maxVisiblePages = 3;
+      const firstPage = Math.min(
+        auditCurrentPage,
+        Math.max(1, auditPageCount - maxVisiblePages + 1)
+      );
       const lastPage = Math.min(auditPageCount, firstPage + maxVisiblePages - 1);
-      firstPage = Math.max(1, lastPage - maxVisiblePages + 1);
       for (let page = firstPage; page <= lastPage; page += 1) {
         const pageButton = document.createElement('button');
         pageButton.type = 'button';
@@ -1298,7 +1475,35 @@
     function renderEntries(entries, emptyMessage) {
       allAuditEntries = entries;
       currentAuditEmptyMessage = emptyMessage;
+      updateAuditStatusOptions(entries);
       applyAuditFilters();
+    }
+
+    function normalizeAuditStatus(value) {
+      return String(value || 'Recorded').trim().replaceAll('_', ' ').replace(/\s+/g, ' ').toLocaleLowerCase();
+    }
+
+    function updateAuditStatusOptions(entries) {
+      const selectedStatus = auditStatusFilter.value;
+      const statuses = new Map();
+      entries.forEach((entry) => {
+        const label = String(entry.status || entry.subtitle || 'Recorded').trim().replaceAll('_', ' ').replace(/\s+/g, ' ');
+        const value = normalizeAuditStatus(label);
+        if (value && !statuses.has(value)) statuses.set(value, label);
+      });
+
+      auditStatusFilter.replaceChildren();
+      const allOption = document.createElement('option');
+      allOption.value = '';
+      allOption.textContent = 'All statuses';
+      auditStatusFilter.append(allOption);
+      statuses.forEach((label, value) => {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = label.charAt(0).toLocaleUpperCase() + label.slice(1);
+        auditStatusFilter.append(option);
+      });
+      auditStatusFilter.value = statuses.has(selectedStatus) ? selectedStatus : '';
     }
 
     function getAuditCalendarDay(value) {
@@ -1315,9 +1520,11 @@
 
     function applyAuditFilters() {
       const query = auditSearch.value.trim().toLocaleLowerCase();
+      const selectedStatus = auditStatusFilter.value;
       const fromDate = auditDateFrom.value;
       const toDate = auditDateTo.value;
       currentAuditEntries = allAuditEntries.filter((entry) => {
+        if (selectedStatus && normalizeAuditStatus(entry.status || entry.subtitle) !== selectedStatus) return false;
         const searchableText = [
           entry.title,
           entry.actor,
@@ -1343,9 +1550,9 @@
       const entries = currentAuditEntries;
       historyList.replaceChildren();
       if (!entries.length) {
-        const hasFilters = Boolean(auditSearch.value.trim() || auditDateFrom.value || auditDateTo.value);
+        const hasFilters = Boolean(auditSearch.value.trim() || auditStatusFilter.value || auditDateFrom.value || auditDateTo.value);
         const message = allAuditEntries.length && hasFilters
-          ? 'No history records match your search and date range.'
+          ? 'No history records match your filters.'
           : currentAuditEmptyMessage;
         renderEmptyState(message);
         return;
@@ -1450,6 +1657,7 @@
     });
 
     auditSearch.addEventListener('input', applyAuditFilters);
+    auditStatusFilter.addEventListener('change', applyAuditFilters);
     auditDateFrom.addEventListener('change', applyAuditFilters);
     auditDateTo.addEventListener('change', applyAuditFilters);
 
@@ -1498,17 +1706,35 @@
         return {
           title: event.equipmentName || event.equipmentId || 'Equipment',
           subtitle: `${String(event.eventType || 'activity').replaceAll('_', ' ')} · Borrower: ${event.borrowerName || '—'}`,
+          actorLabel: 'Borrower',
           actor: event.borrowerName || '—',
           time: event.occurredAt,
           status: String(event.eventType || 'Activity').replaceAll('_', ' '),
-          details: [
-            event.equipmentId ? `Item ID: ${event.equipmentId}` : '',
-            event.borrowerCollege ? `College: ${event.borrowerCollege}` : '',
-            event.currentHolders?.length ? `Current holder: ${event.currentHolders.map((holder) => `${holder.name} (${holder.quantity})`).join(', ')}` : 'Not currently borrowed',
-            lastBorrower ? `Last borrower: ${lastBorrower}` : '',
-            event.processedBy ? `Processed by: ${event.processedBy}` : '',
-            event.purpose || ''
-          ].filter(Boolean).join(' · '),
+          detailItems: [
+            { label: 'Item ID', value: event.equipmentId || 'Not recorded' },
+            { label: 'Serial number', value: event.serialNumber },
+            { label: 'Borrower type', value: event.borrowerType || 'Not recorded' },
+            { label: 'College / department', value: event.departmentInfo || event.borrowerCollege },
+            { label: 'Quantity', value: event.quantity ?? 1 },
+            { label: 'Campus', value: event.campus },
+            { label: 'Request status', value: event.status || 'Not recorded' },
+            {
+              label: 'Current holder(s)',
+              value: event.currentHolders?.length
+                ? event.currentHolders.map((holder) => `${holder.name} (${holder.quantity})`).join(', ')
+                : 'Not currently borrowed'
+            },
+            {
+              label: 'Last borrower',
+              value: event.lastBorrower
+                ? `${lastBorrower}${event.lastBorrower.releasedAt ? ` · Released ${formatAuditTimestamp(event.lastBorrower.releasedAt)}` : ''}`
+                : ''
+            },
+            { label: 'Processed by', value: event.processedBy },
+            { label: 'Item condition', value: event.condition },
+            { label: 'Reason / purpose', value: event.purpose || 'No reason provided' },
+            { label: 'Remarks', value: event.remarks }
+          ],
           isLastBorrower: Boolean(lastBorrower && (
             Number(event.lastBorrower?.userId) === currentUserId ||
             (!event.lastBorrower?.userId && currentUser.name &&
@@ -1647,6 +1873,6 @@
   </script>
 
   <script src="/js/student-sidebar-config.js?v=30" defer></script>
-  <script src="/js/sidebar-component.js?v=127" defer></script>
+  <script src="/js/sidebar-component.js?v=138" defer></script>
 </body>
 </html>

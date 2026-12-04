@@ -27,6 +27,7 @@ const requireTechnicianReportRole = (req, res, next) => {
 // Import controllers
 import * as equipmentSetController from '../controllers/equipmentSetController.js';
 import * as inventoryCheckController from '../controllers/inventoryCheckController.js';
+import * as semesterCheckController from '../controllers/semesterCheckController.js';
 import * as usageTrackingController from '../controllers/usageTrackingController.js';
 import * as auditTrailController from '../controllers/auditTrailController.js';
 import * as technicianReportController from '../controllers/technicianReportController.js';
@@ -81,6 +82,28 @@ router.post('/inventory-checks/:id/complete', requireInventoryRole, inventoryChe
 
 // Review inventory check (admin only)
 router.post('/inventory-checks/:id/review', inventoryCheckController.reviewCheck);
+
+// SEMESTER EQUIPMENT CHECK ROUTES
+router.get('/semester-checks/labs', requireInventoryRole, semesterCheckController.listSemesterCheckLabs);
+router.get('/semester-checks', requireInventoryRole, semesterCheckController.listSemesterChecks);
+router.get('/semester-checks/:id', requireInventoryRole, semesterCheckController.getSemesterCheck);
+router.post('/semester-checks', requireInventoryRole, semesterCheckController.createSemesterCheck);
+router.post('/semester-checks/:id/items/:itemId', requireInventoryRole, semesterCheckController.saveSemesterCheckItem);
+router.post('/semester-checks/:id/complete', requireInventoryRole, semesterCheckController.completeSemesterCheck);
+router.use('/semester-checks', (req, res) => {
+    return res.status(404).type('application/json').json({
+        success: false,
+        message: 'Semester check API route not found.'
+    });
+});
+router.use('/semester-checks', (error, req, res, next) => {
+    if (res.headersSent) return next(error);
+    console.error('Semester equipment check API error:', error);
+    return res.status(error.status || 500).type('application/json').json({
+        success: false,
+        message: error.message || 'Unable to process semester equipment check request.'
+    });
+});
 
 // ============================================================================
 // USAGE TRACKING ROUTES

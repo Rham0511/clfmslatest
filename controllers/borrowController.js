@@ -1,4 +1,5 @@
-import { Op } from "sequelize";
+import { Op, QueryTypes } from "sequelize";
+import { sequelize } from "../models/db.js";
 import { BorrowHistory, BorrowRecord } from "../models/borrowRecordModel.js";
 import { Equipment } from "../models/equipmentModel.js";
 import { EquipmentAssignment } from "../models/equipmentAssignmentModel.js";
@@ -6,9 +7,14 @@ import { BorrowRequestAccountability } from "../models/borrowRequestAccountabili
 import { User } from "../models/userModel.js";
 import { MaintenanceRequest } from "../models/maintenanceRequestModel.js";
 import EquipmentAuditTrail from "../models/equipmentAuditTrailModel.js";
+import { formatComputerLabLocation, getLegacyComputerLabNumber } from "../models/computerLabService.js";
 import { logAuditEntry } from "./auditController.js";
 import { getUserAuthContext, isAdminRole, isTechnicianRole, canManageRecord } from "./campusAuthController.js";
 import { getArchivedEntityIds } from "../models/archiveRecords.js";
+import {
+  countTransferredBorrowRecords,
+  getTransferredBorrowerName
+} from "../utils/borrowActivitySummary.js";
 
 function getCampusVariants(campus) {
   const normalizedCampus = String(campus || "").trim();
@@ -214,14 +220,14 @@ async function getChairPoolAvailability(equipment, {
     }
   });
   const selectedAssignment = assignmentByEquipment.get(Number(selectedEquipment.id)) || null;
-  if (!selectedAssignment) {
-    return { selectedEquipment, assignment: null, availableCount: 0 };
-  }
-
-  const accountableFacultyUserId = Number(selectedAssignment.facultyUserId);
+  const accountableFacultyUserId = selectedAssignment
+    ? Number(selectedAssignment.facultyUserId)
+    : null;
   const eligibleRecords = poolRecords.filter((record) =>
     String(record.status || "").trim().toLowerCase() === "serviceable" &&
-    Number(assignmentByEquipment.get(Number(record.id))?.facultyUserId) === accountableFacultyUserId
+    (accountableFacultyUserId === null
+      ? !assignmentByEquipment.has(Number(record.id))
+      : Number(assignmentByEquipment.get(Number(record.id))?.facultyUserId) === accountableFacultyUserId)
   );
   const eligibleIds = eligibleRecords.map((record) => record.id);
   const borrowOptions = {
@@ -314,9 +320,18 @@ function normalizeCampus(campus) {
   return String(campus || "").trim().toLowerCase().replace(/\s*campus\s*$/i, "");
 }
 
+function normalizeBorrowLaboratory(value) {
+  const label = String(value || "").trim();
+  if (!label) return null;
+  const labNumber = getLegacyComputerLabNumber(label);
+  return labNumber ? `COMLAB ${labNumber}` : label;
+}
+
 function isMatchingEquipmentReference(record, equipment) {
   if (!record || !equipment) return false;
-  if (record.equipmentRecordId && Number(record.equipmentRecordId) !== Number(equipment.id)) return false;
+  if (record.equipmentRecordId != null) {
+    return Number(record.equipmentRecordId) === Number(equipment.id);
+  }
   return String(record.equipmentId || "").trim() === String(equipment.equipmentId || "").trim() &&
     String(record.equipmentName || "").trim() === String(equipment.name || "").trim() &&
     normalizeCampus(record.campus) === normalizeCampus(equipment.campus);
@@ -328,6 +343,14 @@ function buildEquipmentDisplay(record, equipment) {
     equipmentReferenceStatus: resolved ? "resolved" : "unresolved",
     equipmentDisplayName: resolved ? record.equipmentName : "Equipment record unavailable",
     originalEquipmentId: record.equipmentId || null,
+    equipmentCategory: resolved ? equipment.category || null : null,
+    equipmentAssetNumber: resolved ? equipment.assetNumber || null : null,
+    equipmentManufacturer: resolved ? equipment.manufacturer || null : null,
+    equipmentModel: resolved ? equipment.model || null : null,
+    equipmentInventoryStatus: resolved ? equipment.status || null : null,
+    laboratoryRoom: normalizeBorrowLaboratory(
+      (resolved ? equipment.laboratoryRoom : null) || record.laboratoryRoom
+    ),
     serialNumber: record.serialNumber || (resolved ? equipment.serialNumber : null) || null
   };
 }
@@ -694,6 +717,37 @@ async function logEquipmentBorrowAudit(req, { equipment, actionType, description
   });
 }
 
+export const getBorrowActivitySummary = async (req, res) => {
+  try {
+    const scope = await getBorrowAccessScope(req);
+    if (!scope.authenticated) return res.status(401).json({ error: "Please log in to view borrow activity." });
+    const strictWhere = getStrictBorrowWhere(scope);
+    if (!strictWhere) return res.status(403).json({ error: "User campus is not assigned." });
+
+    const records = await BorrowRecord.findAll({
+      where: strictWhere,
+      attributes: ["id", "status", "remarks"]
+    });
+    const archivedBorrowRecordIds = new Set(await getArchivedEntityIds("borrow-record"));
+    const archivedBorrowRequestIds = new Set(await getArchivedEntityIds("borrow-request"));
+    const visibleRecords = records.filter((record) =>
+      !archivedBorrowRecordIds.has(String(record.id)) &&
+      !archivedBorrowRequestIds.has(String(record.id))
+    );
+    res.json({
+      totalBorrowed: visibleRecords.length,
+      borrowed: visibleRecords.filter(isCurrentBorrowRecord).length,
+      returned: visibleRecords.filter((record) =>
+        String(record.status || "").trim().toLowerCase() === "returned"
+      ).length,
+      takenOver: countTransferredBorrowRecords(visibleRecords)
+    });
+  } catch (error) {
+    console.error("Failed to load borrow activity summary.", error);
+    res.status(500).json({ error: "Failed to load borrow activity summary." });
+  }
+};
+
 export const listBorrowRecords = async (req, res) => {
   try {
     const scope = await getBorrowAccessScope(req);
@@ -819,9 +873,50 @@ export const listBorrowRecords = async (req, res) => {
       .map((assignment) => Number(assignment.equipmentRecordId)));
 
     const equipmentIds = [...new Set(visibleRecords.map((record) => record.equipmentId).filter(Boolean))];
-    const equipment = equipmentIds.length
-      ? await Equipment.findAll({ where: { equipmentId: { [Op.in]: equipmentIds } } })
+    const linkedEquipmentRecordIds = [...new Set(visibleRecords
+      .map((record) => Number(record.equipmentRecordId || 0))
+      .filter((id) => Number.isInteger(id) && id > 0))];
+    const equipmentFilters = [
+      ...(equipmentIds.length ? [{ equipmentId: { [Op.in]: equipmentIds } }] : []),
+      ...(linkedEquipmentRecordIds.length ? [{ id: { [Op.in]: linkedEquipmentRecordIds } }] : [])
+    ];
+    let equipment = equipmentFilters.length
+      ? await Equipment.findAll({ where: { [Op.or]: equipmentFilters } })
       : [];
+    const equipmentSetIds = [...new Set(equipment
+      .map((item) => String(item.setId || "").trim())
+      .filter(Boolean))];
+    const equipmentSets = equipmentSetIds.length
+      ? await sequelize.query(
+          "SELECT setId, COALESCE(computerLabId, laboratoryId) AS computerLabId, location FROM equipment_sets WHERE setId IN (:equipmentSetIds)",
+          { replacements: { equipmentSetIds }, type: QueryTypes.SELECT }
+        )
+      : [];
+    const equipmentSetById = new Map(equipmentSets.map((set) => [String(set.setId), set]));
+    const computerLabIds = [...new Set([
+      ...equipment.map((item) => Number(item.computerLabId || 0)),
+      ...equipmentSets.map((set) => Number(set.computerLabId || 0))
+    ].filter((id) => Number.isInteger(id) && id > 0))];
+    const computerLabs = computerLabIds.length
+      ? await sequelize.query(
+          "SELECT id, name, roomNumber FROM computer_labs WHERE id IN (:computerLabIds)",
+          { replacements: { computerLabIds }, type: QueryTypes.SELECT }
+        )
+      : [];
+    const laboratoryById = new Map(computerLabs.map((lab) => [
+      Number(lab.id),
+      normalizeBorrowLaboratory(formatComputerLabLocation(lab))
+    ]));
+    equipment = equipment.map((item) => {
+      const values = item.toJSON ? item.toJSON() : item;
+      const set = equipmentSetById.get(String(values.setId || ""));
+      return {
+        ...values,
+        laboratoryRoom: laboratoryById.get(Number(values.computerLabId || 0)) ||
+          laboratoryById.get(Number(set?.computerLabId || 0)) ||
+          normalizeBorrowLaboratory(values.laboratoryRoom || set?.location)
+      };
+    });
     if (isFacultyRole(scope.role)) {
       visibleRecords = visibleRecords.filter((record) => {
         const identity = identityByRecord.get(String(record.id));
@@ -845,7 +940,7 @@ export const listBorrowRecords = async (req, res) => {
         const isRequester = Number(identity?.requesterUserId) === Number(scope.userId) ||
           (String(scope.role || "").toLowerCase() === "student" && !identity && visibleRecords.includes(record));
         const isBorrowed = isCurrentBorrowRecord(record);
-        const takenOverByMatch = String(record.remarks || "").match(/^Transferred to (.+?) via QR handoff/);
+        const takenOverBy = getTransferredBorrowerName(record.remarks);
         const currentAssignment = currentAssignmentByEquipment.get(Number(record.equipmentRecordId));
         const requester = userById.get(Number(identity?.requesterUserId));
         const requesterRole = String(requester?.role || record.borrowerType || "").toLowerCase();
@@ -858,8 +953,9 @@ export const listBorrowRecords = async (req, res) => {
         const isLastFacultyBorrower = isBorrowed &&
           isRequester &&
           isFacultyRole(scope.role) &&
-          currentFacultyEquipmentIds.has(Number(record.equipmentRecordId)) &&
-          Number(currentAssignment?.facultyUserId) === Number(scope.userId);
+          (identity?.accountableFacultyUserId == null ||
+            (currentFacultyEquipmentIds.has(Number(record.equipmentRecordId)) &&
+              Number(currentAssignment?.facultyUserId) === Number(scope.userId)));
         const canApprove = String(record.status || "").toLowerCase() === "pending" &&
           getBorrowRecordEffectiveStatus(record.toJSON ? record.toJSON() : record) !== "Overdue" &&
           (isAdminRole(scope.role) ||
@@ -901,7 +997,7 @@ export const listBorrowRecords = async (req, res) => {
           returnRequestRemarks: returnRequest?.remarks || null,
           takenOverFrom: takenOverFromByRecord.get(String(record.id)) || null,
           wasTakenOver: takenOverFromByRecord.has(String(record.id)),
-          takenOverBy: takenOverByMatch?.[1] || null,
+          takenOverBy,
           isMyRequest: isRequester,
           isLastBorrower: isLastFacultyBorrower,
           canReturnStudentBorrow,
@@ -1023,9 +1119,6 @@ const createBorrowRecordHandler = async (req, res, { studentQrHandoff = false } 
         where: { equipmentRecordId: equipment.id, unassignedAt: null },
         order: [["assignedAt", "DESC"]]
       });
-      if (!accountability) {
-        return res.status(409).json({ error: "This equipment has no accountable faculty assignment and cannot be borrowed." });
-      }
     }
 
     const normalizedEquipmentType = String(equipmentType || '').trim().toLowerCase();
@@ -1142,7 +1235,6 @@ const createBorrowRecordHandler = async (req, res, { studentQrHandoff = false } 
               transaction,
               lock: transaction.LOCK.UPDATE
             });
-        if (!accountability) return { unassigned: true };
       }
 
       const activeBorrowRecords = chairRequest ? [] : await BorrowRecord.findAll({
@@ -1211,9 +1303,6 @@ const createBorrowRecordHandler = async (req, res, { studentQrHandoff = false } 
     if (result.unavailable) {
       return res.status(409).json({ error: "Equipment is no longer available for borrowing." });
     }
-    if (result.unassigned) {
-      return res.status(409).json({ error: "This equipment has no accountable Faculty member assigned yet." });
-    }
     if (result.alreadyBorrowed) {
       return res.status(409).json({ error: "You already have this equipment borrowed. Use My Requests to mark it as returned." });
     }
@@ -1243,7 +1332,9 @@ const createBorrowRecordHandler = async (req, res, { studentQrHandoff = false } 
       expectedReturnTime: record.expectedReturnTime,
       purpose,
       remarks: facultyRequest || studentRequest
-        ? `Borrow request submitted for approval by accountable Faculty member ${accountability.facultyUserId}.`
+        ? (accountability
+          ? `Borrow request submitted for approval by accountable Faculty member ${accountability.facultyUserId}.`
+          : "Borrow request submitted for administrator approval because no active faculty accountability assignment exists.")
         : "Borrow request submitted and pending staff approval",
       processedBy: null,
       eventType: "pending"
@@ -1352,13 +1443,6 @@ export const createFacultyQrBorrowRecord = async (req, res) => {
     if (!Number.isInteger(requestedQuantity) || requestedQuantity < 1) {
       return res.status(400).json({ error: "Chair quantity must be a whole number greater than zero." });
     }
-    const currentAssignment = await EquipmentAssignment.findOne({
-      where: { equipmentRecordId: equipment.id, unassignedAt: null },
-      order: [["assignedAt", "DESC"], ["id", "DESC"]]
-    });
-    if (!currentAssignment) {
-      return res.status(409).json({ error: "This equipment has no accountable faculty assignment and cannot be borrowed." });
-    }
     if (isUnavailableForBorrowing(equipment.status)) {
       return res.status(409).json({ error: getUnavailableReason(equipment.status) });
     }
@@ -1461,7 +1545,6 @@ export const createFacultyQrBorrowRecord = async (req, res) => {
             transaction,
             lock: transaction.LOCK.UPDATE
           });
-      if (!currentAssignments.length) return { unassigned: true };
       const previousAccountable = currentAssignments.length
         ? await User.findByPk(currentAssignments[0].facultyUserId, {
             attributes: ["id", "name", "email"],
@@ -1546,9 +1629,6 @@ export const createFacultyQrBorrowRecord = async (req, res) => {
     });
 
     if (result.notFound) return res.status(404).json({ error: "Equipment is no longer available in your campus." });
-    if (result.unassigned) {
-      return res.status(409).json({ error: "This equipment has no accountable faculty assignment and cannot be borrowed." });
-    }
     if (result.unavailable) {
       return res.status(409).json({
         error: chairRequest
@@ -2045,7 +2125,7 @@ export const requestBorrowReturn = async (req, res) => {
 
       const identity = await BorrowRequestAccountability.findByPk(record.id, { transaction });
       if (!identity || Number(identity.requesterUserId) !== Number(scope.userId)) return { notRequester: true };
-      if (isFacultyRole(scope.role)) {
+      if (isFacultyRole(scope.role) && identity.accountableFacultyUserId != null) {
         const currentAccountability = equipment
           ? await EquipmentAssignment.findOne({
               where: {
@@ -2809,7 +2889,7 @@ export const returnBorrowRecord = async (req, res) => {
           description: remarks || `Equipment returned in ${condition.toLowerCase()} condition during borrow record ${record.id}`,
           category: "Equipment Damage",
           priority: condition === "Damaged" ? "High" : "Low",
-          status: "Pending",
+          status: "In Review",
           campus: record.campus,
           dateReported: returnedAt,
           reportedBy: null

@@ -14,7 +14,8 @@
     #app-dialog-actions button[data-dialog-cancel]{border-color:rgba(167,197,180,.28);background:transparent;color:#d1fae5}
     #app-dialog-actions button:hover{filter:brightness(1.12);transform:translateY(-1px)}
     #app-dialog-actions button:focus-visible{outline:3px solid rgba(110,231,183,.4);outline-offset:2px}
-    html.theme-light #app-dialog{border-color:#dce5df;background:#fff!important;background-image:none!important;color:#1e293b;opacity:1!important;box-shadow:0 24px 64px rgba(15,23,42,.2),0 0 0 1px rgba(15,23,42,.03)}
+    html.theme-light #app-dialog-backdrop{background:rgba(226,232,228,.72)}
+    html.theme-light #app-dialog{border-color:#cbded2;background:#fff!important;background-image:none!important;color:#1e293b;opacity:1!important;box-shadow:0 24px 64px rgba(22,76,47,.20),0 0 0 1px rgba(22,76,47,.03)}
     html.theme-light #app-dialog-icon{border-color:#bbf7d0;background:#ecfdf3;color:#15803d}
     html.theme-light #app-dialog-eyebrow{color:#15803d}
     html.theme-light #app-dialog-title{color:#14231b}
@@ -22,6 +23,7 @@
     html.theme-light #app-dialog-input{border-color:#cbd5e1;background:#fff;color:#1e293b}
     html.theme-light #app-dialog-actions{border-top-color:#e5e7eb;background:#f8faf9}
     html.theme-light #app-dialog-actions button[data-dialog-cancel]{border-color:#cbd5e1;background:#fff;color:#334155}
+    html.theme-dark #app-dialog-backdrop{background:rgba(2,18,11,.48)}
     @keyframes app-dialog-enter{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
     @media(max-width:480px){#app-dialog-backdrop{padding:16px}#app-dialog{border-radius:17px}#app-dialog-header{padding:20px 20px 14px}#app-dialog-content{padding:0 20px 20px}#app-dialog-input{width:calc(100% - 40px);margin:0 20px 18px}#app-dialog-actions{padding:14px 20px 18px}}
     @media(prefers-reduced-motion:reduce){#app-dialog{animation:none}#app-dialog-actions button{transition:none}}

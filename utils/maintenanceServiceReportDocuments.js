@@ -142,7 +142,7 @@ function compactEquipmentArea(value, campusName = '') {
     return [part];
   });
   if (entireArea) segments.unshift('Entire laboratory area');
-  return segments.map((part) => part.replace(/\s+-\s+/g, ' — ')).join(' · ') || (entireArea ? 'Entire laboratory area' : 'N/A');
+  return segments.map((part) => part.replace(/\s+-\s+/g, ', ')).join(' · ') || (entireArea ? 'Entire laboratory area' : 'N/A');
 }
 
 function normalizeCampusName(value) {
@@ -434,7 +434,7 @@ function createServiceRows(data) {
     ['Parts or materials used', data.details.partsMaterialsUsed || 'N/A'],
     ['Work performed', data.details.workPerformed || 'N/A'],
     ['Outcome and verification', data.details.outcomeVerification || 'N/A'],
-    ['Time (start - end)', timeSummary],
+    ['Time and duration', timeSummary],
     ['Recommended follow-up', data.recommendations]
   ];
 }
@@ -652,7 +652,7 @@ export function createMaintenanceServicePdf(report) {
       drawCenteredText('MAINTENANCE SERVICE REPORT', y, { size: 16, bold: true, color: DARK_GREEN });
       y -= 19;
     } else {
-      drawText(`MAINTENANCE SERVICE REPORT - ${data.reportId}`, PDF_MARGIN, y - 8, { size: 9, bold: true, color: DARK_GREEN });
+      drawText(`MAINTENANCE SERVICE REPORT | ${data.reportId}`, PDF_MARGIN, y - 8, { size: 9, bold: true, color: DARK_GREEN });
       y -= 22;
       drawLine(PDF_MARGIN, y, PDF_PAGE_WIDTH - PDF_MARGIN, y, { color: BORDER_GREEN, width: 0.5 });
       y -= 15;

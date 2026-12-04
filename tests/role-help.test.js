@@ -1,4 +1,4 @@
-import test from 'node:test';
+import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   generateRoleHelpAnswer,
@@ -7,6 +7,10 @@ import {
   normalizeHelpRole,
   RoleHelpAIError
 } from '../utils/roleHelp.js';
+
+beforeEach(() => {
+  delete process.env.GEMINI_API_KEY;
+});
 
 test('normalizes supported ComLab roles', () => {
   assert.equal(normalizeHelpRole('super_admin'), 'admin');
@@ -66,6 +70,79 @@ test('sends role instructions and prior chat context to Groq', async () => {
   assert.equal(body.model, 'openai/gpt-oss-20b');
   assert.match(body.messages[0].content, /student/);
   assert.deepEqual(body.messages.map(({ role }) => role), ['system', 'user', 'assistant', 'user']);
+});
+
+test('uses Gemini when the Groq role-help request fails', async () => {
+  const answer = await generateRoleHelpAnswer(
+    'student',
+    [{ sender: 'user', content: 'How do I use my PC station?' }],
+    'How do I end the session?',
+    {
+      apiKey: 'test-groq-key',
+      geminiApiKey: 'test-gemini-key',
+      fetchImpl: async (url, options) => {
+        if (url.includes('api.groq.com')) return { ok: false, status: 401 };
+        assert.match(url, /generativelanguage\.googleapis\.com/);
+        assert.equal(options.headers['x-goog-api-key'], 'test-gemini-key');
+        const request = JSON.parse(options.body);
+        assert.match(request.systemInstruction.parts[0].text, /student/);
+        assert.deepEqual(request.contents.map(({ role }) => role), ['user', 'user']);
+        return {
+          ok: true,
+          json: async () => ({
+            candidates: [{
+              content: { parts: [{ text: 'Scan the station QR code again.' }] }
+            }]
+          })
+        };
+      }
+    }
+  );
+  assert.equal(answer, 'Scan the station QR code again.');
+});
+
+test('uses Groq with Gemini fallback for every signed-in role', async () => {
+  const roles = [
+    ['technician', 'technician'],
+    ['faculty', 'faculty'],
+    ['student', 'student'],
+    ['admin', 'administrator']
+  ];
+
+  for (const [role, label] of roles) {
+    const answer = await generateRoleHelpAnswer(role, [], 'What can I do?', {
+      apiKey: 'test-groq-key',
+      geminiApiKey: 'test-gemini-key',
+      fetchImpl: async (url, options) => {
+        if (url.includes('api.groq.com')) return { ok: false, status: 401 };
+        assert.match(url, /generativelanguage\.googleapis\.com/);
+        const request = JSON.parse(options.body);
+        assert.match(request.systemInstruction.parts[0].text, new RegExp(`signed-in user is a ${label}`));
+        return {
+          ok: true,
+          json: async () => ({
+            candidates: [{
+              content: { parts: [{ text: `Role help for ${label}.` }] }
+            }]
+          })
+        };
+      }
+    });
+    assert.equal(answer, `Role help for ${label}.`);
+  }
+});
+
+test('reports Gemini failure instead of returning a canned role-help answer', async () => {
+  await assert.rejects(
+    generateRoleHelpAnswer('student', [], 'Help me', {
+      apiKey: 'test-groq-key',
+      geminiApiKey: 'test-gemini-key',
+      fetchImpl: async (url) => ({ ok: false, status: 429 })
+    }),
+    (error) => error instanceof RoleHelpAIError
+      && error.status === 503
+      && error.code === 'AI_RATE_LIMITED'
+  );
 });
 
 test('reports an explicit configuration error when the API key is missing', async () => {

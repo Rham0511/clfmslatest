@@ -1,11 +1,16 @@
 // PC Sets Table with Expandable Rows - Integrated Equipment Inventory
 
-const PC_SETS_ROWS_PER_PAGE = 8;
+const PC_SETS_ROWS_PER_PAGE = 7;
 let currentPCSetsPage = 1;
 let currentPCSetRows = [];
 let currentPCSetUnassigned = {};
 let activePCSetActionsMenu = null;
 let activePCSetActionsTrigger = null;
+let lastPCSetsRowsPerPage = getPCSetsRowsPerPage();
+
+function getPCSetsRowsPerPage() {
+    return window.innerWidth <= 767 ? 7 : PC_SETS_ROWS_PER_PAGE;
+}
 
 function escapePCSetHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, (character) => ({
@@ -86,7 +91,15 @@ document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closePCSetActionsMenu();
 });
 
-window.addEventListener('resize', closePCSetActionsMenu);
+window.addEventListener('resize', () => {
+    closePCSetActionsMenu();
+    const rowsPerPage = getPCSetsRowsPerPage();
+    if (rowsPerPage === lastPCSetsRowsPerPage) return;
+    lastPCSetsRowsPerPage = rowsPerPage;
+    if (!document.getElementById('equipmentTableSection')?.classList.contains('pc-sets-view')) return;
+    currentPCSetsPage = 1;
+    renderPCSetsTable(currentPCSetRows, currentPCSetUnassigned);
+});
 window.addEventListener('scroll', closePCSetActionsMenu, true);
 
 async function openPCStationQr(setId) {
@@ -170,7 +183,7 @@ function getCategoryIcon(component) {
     return 'fas fa-cube';
 }
 
-async function loadPCSetsTable() {
+async function loadPCSetsTable({ preservePage = false } = {}) {
     try {
         const response = await fetch('/api/equipment-sets', { cache: 'no-store' });
         const data = await response.json().catch(() => ({}));
@@ -184,7 +197,7 @@ async function loadPCSetsTable() {
         });
 
         if (response.ok && data.success) {
-            currentPCSetsPage = 1;
+            if (!preservePage) currentPCSetsPage = 1;
             renderPCSetsTable(scopeToSelectedFilters(Array.isArray(data.sets) ? data.sets : []), data.unassigned || {});
             window.refreshInventorySummaryCards?.();
             return;
@@ -196,7 +209,7 @@ async function loadPCSetsTable() {
         if (!fallbackResponse.ok) throw new Error('Failed to fetch PC sets');
 
         const fallbackSets = await fallbackResponse.json();
-        currentPCSetsPage = 1;
+        if (!preservePage) currentPCSetsPage = 1;
         renderPCSetsTable(scopeToSelectedFilters((Array.isArray(fallbackSets) ? fallbackSets : []).map((set) => ({
             ...set,
             setName: set.setName || set.setId,
@@ -210,13 +223,26 @@ async function loadPCSetsTable() {
         window.refreshInventorySummaryCards?.();
     } catch (error) {
         console.error('Error loading PC sets:', error);
-        currentPCSetsPage = 1;
+        if (!preservePage) currentPCSetsPage = 1;
         renderPCSetsTable([]);
     }
 }
 
+async function refreshPCSetComponentView(setId) {
+    const expandedRow = document.getElementById(`expanded-${setId}`);
+    const shouldReopen = expandedRow && !expandedRow.classList.contains('hidden');
+    await loadPCSetsTable({ preservePage: true });
+
+    if (shouldReopen && document.getElementById(`expanded-${setId}`)) {
+        await togglePCSetExpand(setId);
+    }
+}
+
+window.refreshPCSetComponentView = refreshPCSetComponentView;
+
 function goToPCSetPage(page) {
-    const totalPages = Math.max(1, Math.ceil(currentPCSetRows.length / PC_SETS_ROWS_PER_PAGE));
+    const rowsPerPage = getPCSetsRowsPerPage();
+    const totalPages = Math.max(1, Math.ceil(currentPCSetRows.length / rowsPerPage));
     const requestedPage = Number(page);
     if (!Number.isInteger(requestedPage) || requestedPage < 1 || requestedPage > totalPages) return;
 
@@ -236,15 +262,16 @@ function renderPCSetsTable(sets, unassigned = {}) {
 
     currentPCSetRows = Array.isArray(sets) ? sets : [];
     currentPCSetUnassigned = unassigned || {};
-    const totalPages = Math.max(1, Math.ceil(currentPCSetRows.length / PC_SETS_ROWS_PER_PAGE));
+    const rowsPerPage = getPCSetsRowsPerPage();
+    const totalPages = Math.max(1, Math.ceil(currentPCSetRows.length / rowsPerPage));
     currentPCSetsPage = Math.min(currentPCSetsPage, totalPages);
-    const startIndex = currentPCSetRows.length ? (currentPCSetsPage - 1) * PC_SETS_ROWS_PER_PAGE : 0;
-    const pageSets = currentPCSetRows.slice(startIndex, startIndex + PC_SETS_ROWS_PER_PAGE);
+    const startIndex = currentPCSetRows.length ? (currentPCSetsPage - 1) * rowsPerPage : 0;
+    const pageSets = currentPCSetRows.slice(startIndex, startIndex + rowsPerPage);
 
     if (paginationInfo) {
         paginationInfo.hidden = true;
         const firstItem = currentPCSetRows.length ? startIndex + 1 : 0;
-        const lastItem = Math.min(startIndex + PC_SETS_ROWS_PER_PAGE, currentPCSetRows.length);
+        const lastItem = Math.min(startIndex + rowsPerPage, currentPCSetRows.length);
         paginationInfo.textContent = currentPCSetRows.length
             ? `Showing ${firstItem}-${lastItem} of ${currentPCSetRows.length} PC stations`
             : 'Showing 0 of 0 PC stations';
@@ -260,9 +287,9 @@ function renderPCSetsTable(sets, unassigned = {}) {
                 return `<button type="button" onclick="goToPCSetPage(${page})" class="flex h-10 min-w-10 items-center justify-center rounded-lg border px-3 text-sm font-semibold transition ${isActive ? 'border-emerald-500 bg-emerald-600 text-white' : 'border-emerald-800/50 bg-emerald-950/40 text-emerald-200 hover:bg-emerald-900/60'}" ${isActive ? 'aria-current="page"' : ''} aria-label="Page ${page}">${page}</button>`;
             }).join('');
             pagination.innerHTML = `
-                <button type="button" onclick="goToPCSetPage(${currentPCSetsPage - 1})" class="rounded-lg border border-emerald-800/50 bg-emerald-950/40 px-4 py-2 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-900/60 disabled:cursor-not-allowed disabled:opacity-40" ${currentPCSetsPage === 1 ? 'disabled' : ''} aria-label="Previous page">PREV</button>
+                <button type="button" onclick="goToPCSetPage(${currentPCSetsPage - 1})" class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-emerald-800/50 bg-emerald-950/40 text-emerald-200 transition hover:bg-emerald-900/60 disabled:cursor-not-allowed disabled:opacity-40" ${currentPCSetsPage === 1 ? 'disabled' : ''} aria-label="Previous page" title="Previous page"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
                 ${pageButtons}
-                <button type="button" onclick="goToPCSetPage(${currentPCSetsPage + 1})" class="rounded-lg border border-emerald-800/50 bg-emerald-950/40 px-4 py-2 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-900/60 disabled:cursor-not-allowed disabled:opacity-40" ${currentPCSetsPage === totalPages ? 'disabled' : ''} aria-label="Next page">NEXT</button>
+                <button type="button" onclick="goToPCSetPage(${currentPCSetsPage + 1})" class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-emerald-800/50 bg-emerald-950/40 text-emerald-200 transition hover:bg-emerald-900/60 disabled:cursor-not-allowed disabled:opacity-40" ${currentPCSetsPage === totalPages ? 'disabled' : ''} aria-label="Next page" title="Next page"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
             `;
         }
     }
@@ -275,7 +302,7 @@ function renderPCSetsTable(sets, unassigned = {}) {
         <th class="px-3 py-3 text-left text-sm font-bold text-white uppercase">Lab / Location</th>
         <th class="px-3 py-3 text-left text-sm font-bold text-white uppercase">Equipment Count</th>
         <th class="px-3 py-3 text-left text-sm font-bold text-white uppercase">Availability</th>
-        <th class="px-3 py-3 text-left text-sm font-bold text-white uppercase">Actions</th>
+        <th class="px-3 py-3 text-center text-sm font-bold text-white uppercase">Actions</th>
     `;
     
     if (currentPCSetRows.length === 0) {
@@ -530,19 +557,33 @@ async function loadPCSetComponents(setId) {
                                         <td style="padding:10px 12px;font-size:0.9rem;font-family:monospace;color:#d1fae5;">${escapePCSetHtml(comp.serialNumber || '—')}</td>
                                         <td style="padding:10px 12px;">${conditionBadge}</td>
                                         <td style="padding:10px 12px;text-align:right;">
-                                            ${!isMissing
-                                                ? `<div style="display:flex;justify-content:flex-end;gap:6px;">
-                                                        <button onclick="openReplaceComponentModal('${comp.equipmentId}', '${String(comp.name || '').replace(/'/g, "\\'")}', '${setId}')"
-                                                                style="background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.25);color:#c4b5fd;padding:2px 7px;border-radius:5px;font-size:0.64rem;font-weight:600;cursor:pointer;">
-                                                                <i class="fas fa-right-left" style="margin-right:4px;"></i>Replace
-                                                        </button>
-                                                        <button onclick="removeComponentFromSetInline('${setId}', '${String(comp.equipmentId || comp.id).replace(/'/g, "\\'")}')"
-                                                                style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:#fca5a5;padding:2px 7px;border-radius:5px;font-size:0.64rem;font-weight:600;cursor:pointer;">
-                                                                <i class="fas fa-times" style="margin-right:4px;"></i>Remove
-                                                        </button>
-                                                   </div>`
-                                                : `<span style="font-size:0.7rem;color:rgba(251,191,36,.4);font-style:italic;">Locked</span>`
-                                            }
+                                            <div style="display:flex;justify-content:flex-end;gap:6px;">
+                                                <button type="button"
+                                                        onclick="openPCSetComponentEditor(this)"
+                                                        data-equipment-id="${escapePCSetHtml(comp.equipmentId || comp.id)}"
+                                                        data-name="${escapePCSetHtml(comp.name)}"
+                                                        data-campus="${escapePCSetHtml(comp.campus)}"
+                                                        data-status="${escapePCSetHtml(comp.status)}"
+                                                        data-laboratory-room="${escapePCSetHtml(comp.laboratoryRoom)}"
+                                                        data-serial-number="${escapePCSetHtml(comp.serialNumber)}"
+                                                        data-set-id="${escapePCSetHtml(setId)}"
+                                                        aria-label="Edit ${escapePCSetHtml(comp.name)} details"
+                                                        title="Edit component details"
+                                                        style="background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.25);color:#6ee7b7;padding:3px 7px;border-radius:5px;font-size:0.72rem;font-weight:600;cursor:pointer;">
+                                                    <i class="fas fa-pen-to-square" aria-hidden="true"></i>
+                                                </button>
+                                                ${!isMissing
+                                                    ? `<button onclick="openReplaceComponentModal('${comp.equipmentId}', '${String(comp.name || '').replace(/'/g, "\\'")}', '${setId}')"
+                                                            style="background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.25);color:#c4b5fd;padding:2px 7px;border-radius:5px;font-size:0.64rem;font-weight:600;cursor:pointer;">
+                                                            <i class="fas fa-right-left" style="margin-right:4px;"></i>Replace
+                                                    </button>
+                                                    <button onclick="removeComponentFromSetInline('${setId}', '${String(comp.equipmentId || comp.id).replace(/'/g, "\\'")}')"
+                                                            style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:#fca5a5;padding:2px 7px;border-radius:5px;font-size:0.64rem;font-weight:600;cursor:pointer;">
+                                                            <i class="fas fa-times" style="margin-right:4px;"></i>Remove
+                                                    </button>`
+                                                    : `<span style="font-size:0.7rem;color:rgba(251,191,36,.4);font-style:italic;">Locked</span>`
+                                                }
+                                            </div>
                                         </td>
                                     </tr>`;
                             }).join('')}
@@ -560,6 +601,18 @@ async function loadPCSetComponents(setId) {
             </div>
         `;
     }
+}
+
+function openPCSetComponentEditor(button) {
+    if (typeof editEquipment !== 'function') {
+        console.error('Equipment edit form is not available.');
+        return;
+    }
+
+    const { equipmentId, name, campus, status, laboratoryRoom, serialNumber, setId } = button.dataset;
+    editEquipment(equipmentId, name || '', campus || '', status || '', laboratoryRoom || '', serialNumber || '', setId || '');
+    const editModal = document.getElementById('editModal');
+    if (editModal) editModal.dataset.pcSetId = setId || '';
 }
 
 function openReplaceComponentModal(equipmentId, name, currentSetId) {
@@ -852,7 +905,7 @@ async function saveSelectedComponentsInline(setId) {
             } else {
                 await loadPCSetComponents(setId);
             }
-            alert(data.message);
+            await window.appDialogs.alert(data.message || `${equipmentIds.length} component(s) added to the PC set successfully.`);
         } else {
             alert(data.message || data.error || 'Failed to add components');
         }

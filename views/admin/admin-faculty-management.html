@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Faculty at Your Campus | ComLab</title>
   <meta name="app-hide-page-title" content="true">
-  <link rel="stylesheet" href="/css/sidebar.css?v=91">
-  <link rel="stylesheet" href="/css/system-layout.css?v=8">
+  <link rel="stylesheet" href="/css/sidebar.css?v=102">
+  <link rel="stylesheet" href="/css/system-layout.css?v=9">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     body {
@@ -592,6 +592,6 @@
       loadFaculty().catch((error) => { list.innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`; document.getElementById('facultyCount').textContent = 'Unable to load accounts'; });
     })();
   </script>
-  <script src="/js/sidebar-component.js?v=127" defer></script>
+  <script src="/js/sidebar-component.js?v=138" defer></script>
 </body>
 </html>

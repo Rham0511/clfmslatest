@@ -5,6 +5,7 @@ import { BorrowRecord } from "../models/borrowRecordModel.js";
 import { getArchivedEntityIds } from "../models/archiveRecords.js";
 import { User } from "../models/userModel.js";
 import { getUserAuthContext, isAdminRole, isTechnicianRole } from "./campusAuthController.js";
+import { classifyEquipmentAvailability } from "../utils/equipmentAvailability.js";
 
 function getCampusVariants(campus) {
   const normalizedCampus = String(campus || "").trim();
@@ -38,7 +39,8 @@ function isMatchingEquipmentReference(record, equipment) {
 
 function isCurrentlyBorrowed(record, now = new Date()) {
   const status = String(record?.status || "").trim().toLowerCase();
-  if (status !== "approved" && status !== "borrowed") return false;
+  if (status === "borrowed") return true;
+  if (status !== "approved") return false;
 
   const start = parseRecordDate(record, "borrowDate", "borrowStartTime", "00:00");
   if (!record?.expectedReturnDate) return !start || start <= now;
@@ -147,13 +149,16 @@ export const listEquipmentAvailability = async (req, res) => {
       const currentlyBorrowed = !unavailable && itemRecords.some((record) => isCurrentlyBorrowed(record, now));
       const assignment = assignmentByEquipment.get(Number(item.id));
       const hasCurrentAccountability = Boolean(assignment);
-      const availability = unavailable
-        ? "UNAVAILABLE"
-        : currentlyBorrowed
-          ? "BORROWED"
-          : hasCurrentAccountability
-            ? "AVAILABLE"
-            : "UNAVAILABLE";
+      const hasPendingRequest = itemRecords.some((record) =>
+        ["pending", "approved"].includes(String(record.status || "").trim().toLowerCase())
+      );
+      const { availability, availabilityReason } = classifyEquipmentAvailability({
+        status,
+        nonBorrowable,
+        currentlyBorrowed,
+        hasPendingRequest,
+        quantity: item.quantity ?? item.availableQuantity
+      });
       return {
         databaseId: item.id,
         equipmentId: item.equipmentId,
@@ -164,15 +169,7 @@ export const listEquipmentAvailability = async (req, res) => {
         campus: item.campus,
         status,
         availability,
-        availabilityReason: nonBorrowable
-          ? "Air conditioners/AC units, CBT equipment, and cabinets cannot be borrowed"
-          : unavailable
-            ? "Equipment condition/status does not allow borrowing"
-          : currentlyBorrowed
-            ? "Currently borrowed"
-            : hasCurrentAccountability
-              ? "Ready to borrow"
-              : "No current MR Faculty assignment",
+        availabilityReason,
         hasCurrentAccountability,
         timesBorrowed: itemRecords.length
       };

@@ -29,15 +29,24 @@ import { User } from "../models/userModel.js";
 import { Equipment } from "../models/equipmentModel.js";
 import { recalculateSetStatus } from "./equipmentController.js";
 import { logAuditEntry } from "./auditController.js";
-import { getUserCampusFromSession, canManageRecord } from "./campusAuthController.js";
+import { getUserCampusFromSession, getUserAuthContext, canManageRecord } from "./campusAuthController.js";
 import EquipmentAuditTrail from "../models/equipmentAuditTrailModel.js";
 import { getArchivedEntityIds } from "../models/archiveRecords.js";
+
+const normalizeRoleName = (role) => String(role || "")
+  .trim()
+  .toLowerCase()
+  .replace(/[\s_-]+/g, "");
+
+const isTechnicianRole = (role) => ["technician", "laboratorytechnician", "labtechnician"]
+  .includes(normalizeRoleName(role));
 
 const normalizeStatus = (status) => {
   const normalized = (status || "").toString().trim();
   if (!normalized) return "Pending";
 
   const value = normalized.toLowerCase();
+  if (["in review", "in-review", "under review", "review"].includes(value)) return "In Review";
   if (["pending", "new"].includes(value)) return "Pending";
   if (["under repair", "in progress", "in-progress", "repair", "working"].includes(value)) return "In Progress";
   if (["fixed", "resolved", "done", "complete"].includes(value)) return "Resolved";
@@ -99,11 +108,11 @@ const ensureMaintenanceRequestColumns = async () => {
         await queryInterface.changeColumn("maintenance_requests", "status", {
           type: DataTypes.STRING,
           allowNull: false,
-          defaultValue: "Pending"
+          defaultValue: "In Review"
         });
       } catch (changeError) {
         try {
-          await sequelize.query('ALTER TABLE maintenance_requests MODIFY COLUMN status VARCHAR(255) NOT NULL DEFAULT "Pending"');
+          await sequelize.query('ALTER TABLE maintenance_requests MODIFY COLUMN status VARCHAR(255) NOT NULL DEFAULT "In Review"');
         } catch (sqlError) {
           console.warn("Status column could not be altered via SQL fallback:", sqlError.message);
         }
@@ -413,7 +422,7 @@ export const createMaintenanceRequest = async (req, res) => {
       description: resolvedDescription,
       category: reportCategory,
       priority: reportPriority,
-      status: "Pending",
+      status: "In Review",
       dateReported: new Date()
     });
 
@@ -639,7 +648,7 @@ export const getAllMaintenanceRequests = async (req, res) => {
         {
           model: User,
           as: "reporter",
-          attributes: ["id", "name", "email", "role", "program", "year", "section", "college", "photo"]
+          attributes: ["id", "name", "email", "role", "program", "year", "section", "year_section", "college", "photo"]
         },
         {
           model: User,
@@ -672,24 +681,32 @@ export const getAllMaintenanceRequests = async (req, res) => {
     });
 
     const fallbackReporterIds = [...new Set(filtered
-      .filter((record) => (
-        !record.reporter?.program ||
-        !record.reporter?.year ||
-        !record.reporter?.section ||
-        !record.reporter?.college
-      ))
       .flatMap((record) => [record.student_id, record.reportedBy])
       .map(Number)
       .filter((id) => Number.isInteger(id) && id > 0))];
-    const fallbackReporters = fallbackReporterIds.length
+    const fallbackReporterNames = [...new Set(filtered
+      .map((record) => String(record.student_name || record.reporter?.name || '').trim())
+      .filter(Boolean))];
+    const fallbackWhere = fallbackReporterIds.length && fallbackReporterNames.length
+      ? { [Op.or]: [{ id: { [Op.in]: fallbackReporterIds } }, { name: { [Op.in]: fallbackReporterNames } }] }
+      : fallbackReporterIds.length
+        ? { id: { [Op.in]: fallbackReporterIds } }
+        : fallbackReporterNames.length
+          ? { name: { [Op.in]: fallbackReporterNames } }
+          : null;
+    const fallbackReporters = fallbackWhere
       ? await User.findAll({
-          where: { id: { [Op.in]: fallbackReporterIds } },
-          attributes: ["id", "name", "email", "role", "program", "year", "section", "college", "photo"]
+          where: fallbackWhere,
+          attributes: ["id", "name", "email", "role", "program", "year", "section", "year_section", "college", "photo"]
         })
       : [];
     const fallbackReportersById = new Map(fallbackReporters.map((reporter) => {
       const data = reporter.toJSON();
       return [Number(data.id), data];
+    }));
+    const fallbackReportersByName = new Map(fallbackReporters.map((reporter) => {
+      const data = reporter.toJSON();
+      return [String(data.name || '').trim().toLowerCase(), data];
     }));
 
     const equipmentLaboratories = await getEquipmentLaboratoryContexts(
@@ -704,6 +721,7 @@ export const getAllMaintenanceRequests = async (req, res) => {
       const linkedReporter = data.reporter || null;
       const studentReporter = fallbackReportersById.get(Number(data.reportedBy)) ||
         fallbackReportersById.get(Number(data.student_id)) ||
+        fallbackReportersByName.get(String(data.student_name || linkedReporter?.name || '').trim().toLowerCase()) ||
         null;
       const reporter = linkedReporter || studentReporter;
       const normalizedStatus = normalizeStatus(data.status);
@@ -726,6 +744,7 @@ export const getAllMaintenanceRequests = async (req, res) => {
         reporterProgram: linkedReporter?.program || studentReporter?.program || null,
         reporterYear: linkedReporter?.year || studentReporter?.year || null,
         reporterSection: linkedReporter?.section || studentReporter?.section || null,
+        reporterYearSection: linkedReporter?.year_section || studentReporter?.year_section || null,
         reporterCollege: linkedReporter?.college || studentReporter?.college || null,
         technicianName: data.technician?.name || null,
         technicianEmail: data.technician?.email || null,
@@ -821,8 +840,9 @@ export const getMaintenanceRequestById = async (req, res) => {
 };
 
 export const updateMaintenanceStatus = async (req, res) => {
-  const role = String(req.session?.userRole || "").toLowerCase();
-  if (!req.session?.userId || !["admin", "technician"].includes(role)) {
+  const authContext = await getUserAuthContext(req);
+  const role = normalizeRoleName(authContext.role);
+  if (!req.session?.userId || !["admin", "administrator", "superadmin", "centraladmin", "systemadmin"].includes(role) && !isTechnicianRole(role)) {
     return res.status(403).json({ error: "Only Admin or Technician may update maintenance request status." });
   }
 
@@ -834,7 +854,7 @@ export const updateMaintenanceStatus = async (req, res) => {
   }
 
   const normalizedStatus = normalizeStatus(status);
-  const validStatuses = ["Pending", "In Progress", "Resolved", "Rejected"];
+  const validStatuses = ["In Review", "Pending", "In Progress", "Resolved", "Rejected"];
   if (!validStatuses.includes(normalizedStatus)) {
     return res.status(400).json({ error: "Invalid status value." });
   }
@@ -851,20 +871,45 @@ export const updateMaintenanceStatus = async (req, res) => {
       return res.status(404).json({ error: "Maintenance request not found." });
     }
 
+    if (normalizeStatus(maintenance.status) === "In Review" && normalizedStatus !== "In Review") {
+      if (!isTechnicianRole(role)) {
+        return res.status(403).json({ error: "Only a technician can verify a report under review." });
+      }
+      if (!["Pending", "Rejected"].includes(normalizedStatus)) {
+        return res.status(400).json({ error: "Verify the report before starting or resolving repairs." });
+      }
+    }
+
     const userCampus = await getUserCampusFromSession(req);
     if (!userCampus) {
       return res.status(403).json({ error: "Unauthorized: User campus not found." });
     }
 
+    const maintenanceEquipment = await Equipment.findOne({
+      where: {
+        equipmentId: {
+          [Op.in]: [...new Set([
+            maintenance.equipmentId,
+            maintenance.equipment_id
+          ].map((value) => String(value || "").trim()).filter(Boolean))]
+        }
+      }
+    });
+    const maintenanceCampus = String(
+      maintenance.campus || maintenanceEquipment?.campus || ""
+    ).trim();
+
     // User can only update maintenance requests from their own campus
-    if (!canManageRecord(userCampus, maintenance.campus)) {
+    if (!maintenanceCampus || !canManageRecord(userCampus, maintenanceCampus)) {
       return res.status(403).json({ error: "You do not have permission to update maintenance requests from another campus." });
     }
 
     const updateData = { status: normalizedStatus };
 
     if (normalizedStatus === "Resolved") {
-      updateData.dateResolved = new Date();
+      updateData.dateResolved = normalizeStatus(maintenance.status) === "Resolved"
+        ? maintenance.dateResolved || null
+        : new Date();
       updateData.resolvedBy = resolvedBy || req.session?.user?.name || req.session?.userName || "Technician";
     }
 
@@ -898,7 +943,7 @@ export const updateMaintenanceStatus = async (req, res) => {
         ? await Equipment.findOne({
             where: {
               equipmentId: { [Op.in]: equipmentIdentifiers },
-              campus: { [Op.in]: getCampusVariants(maintenance.campus) }
+              campus: { [Op.in]: getCampusVariants(maintenanceCampus) }
             }
           })
         : null;
@@ -907,7 +952,7 @@ export const updateMaintenanceStatus = async (req, res) => {
         const activeReports = await MaintenanceRequest.findAll({
           where: {
             id: { [Op.ne]: maintenance.id, [Op.notIn]: await getArchivedEntityIds("maintenance-report") },
-            campus: { [Op.in]: getCampusVariants(maintenance.campus) },
+            campus: { [Op.in]: getCampusVariants(maintenanceCampus) },
             [Op.or]: [
               { equipmentId: equipment.equipmentId },
               { equipment_id: equipment.equipmentId }
@@ -1000,7 +1045,7 @@ export const assignTechnician = async (req, res) => {
 
     await maintenance.update({
       assignedTo,
-      status: "In Progress"
+      status: normalizeStatus(maintenance.status) === "In Review" ? "In Review" : "In Progress"
     });
     await logAuditEntry(req, {
       action: "Technician Assigned",
@@ -1053,6 +1098,7 @@ export const getMaintenanceSummary = async (req, res) => {
 
     const counts = {
       totalRequests: uniqueList.length,
+      inReviewRequests: uniqueList.filter((request) => normalizeStatus(request.status) === "In Review").length,
       pendingRequests: uniqueList.filter((request) => normalizeStatus(request.status) === "Pending").length,
       inProgressRequests: uniqueList.filter((request) => normalizeStatus(request.status) === "In Progress").length,
       resolvedRequests: uniqueList.filter((request) => normalizeStatus(request.status) === "Resolved").length
@@ -1112,7 +1158,7 @@ export const deleteMaintenanceRequest = async (req, res) => {
     await ensureMaintenanceTables();
     const user = await User.findByPk(req.session.userId, { attributes: ["id", "role"] });
     if (String(user?.role || "").trim().toLowerCase() !== "student") {
-      return res.status(403).json({ error: "Only students can delete their own pending issue reports." });
+      return res.status(403).json({ error: "Only students can delete their own unverified issue reports." });
     }
 
     const archivedIds = await getArchivedEntityIds("maintenance-report");
@@ -1126,8 +1172,8 @@ export const deleteMaintenanceRequest = async (req, res) => {
     const ownsReport = Number(maintenance.reportedBy) === Number(user.id) ||
       Number(maintenance.student_id) === Number(user.id);
     if (!ownsReport) return res.status(403).json({ error: "You can delete only your own issue reports." });
-    if (normalizeStatus(maintenance.status) !== "Pending" || maintenance.assignedTo) {
-      return res.status(409).json({ error: "Only unassigned pending reports can be deleted. Cancel or archive the report when its status allows." });
+    if (!["In Review", "Pending"].includes(normalizeStatus(maintenance.status)) || maintenance.assignedTo) {
+      return res.status(409).json({ error: "Only unassigned reports under review or pending can be deleted." });
     }
 
     const reportId = String(maintenance.id);
@@ -1136,20 +1182,20 @@ export const deleteMaintenanceRequest = async (req, res) => {
       where: {
         id: maintenance.id,
         assignedTo: null,
-        status: { [Op.in]: ["Pending", "New", "pending", "new"] }
+        status: { [Op.in]: ["In Review", "in review", "under review", "Pending", "New", "pending", "new"] }
       }
     });
     if (!deletedCount) {
-      return res.status(409).json({ error: "This report is no longer an unassigned pending report and cannot be deleted." });
+      return res.status(409).json({ error: "This report is no longer an unassigned report under review or pending and cannot be deleted." });
     }
     await logAuditEntry(req, {
       action: "Maintenance Request Deleted",
       module: "Maintenance Monitoring",
       resourceId: reportId,
-      description: `Student deleted pending issue report ${reportId} for equipment ${equipmentId}.`
+      description: `Student deleted unverified issue report ${reportId} for equipment ${equipmentId}.`
     });
 
-    return res.json({ success: true, message: "Pending issue report deleted." });
+    return res.json({ success: true, message: "Unverified issue report deleted." });
   } catch (error) {
     console.error("Failed to delete student maintenance request:", error);
     return res.status(500).json({ error: "Failed to delete issue report." });
@@ -1177,8 +1223,8 @@ export const cancelStudentMaintenanceRequest = async (req, res) => {
     const ownsReport = Number(maintenance.reportedBy) === Number(user.id) ||
       Number(maintenance.student_id) === Number(user.id);
     if (!ownsReport) return res.status(403).json({ error: "You can cancel only your own issue reports." });
-    if (normalizeStatus(maintenance.status) !== "Pending" || maintenance.assignedTo) {
-      return res.status(409).json({ error: "Only unassigned pending reports can be cancelled." });
+    if (!["In Review", "Pending"].includes(normalizeStatus(maintenance.status)) || maintenance.assignedTo) {
+      return res.status(409).json({ error: "Only unassigned reports under review or pending can be cancelled." });
     }
 
     const [updatedCount] = await MaintenanceRequest.update(
@@ -1187,18 +1233,18 @@ export const cancelStudentMaintenanceRequest = async (req, res) => {
         where: {
           id: maintenance.id,
           assignedTo: null,
-          status: { [Op.in]: ["Pending", "New", "pending", "new"] }
+          status: { [Op.in]: ["In Review", "in review", "under review", "Pending", "New", "pending", "new"] }
         }
       }
     );
     if (!updatedCount) {
-      return res.status(409).json({ error: "This report is no longer an unassigned pending report and cannot be cancelled." });
+      return res.status(409).json({ error: "This report is no longer an unassigned report under review or pending and cannot be cancelled." });
     }
     await logAuditEntry(req, {
       action: "Maintenance Request Cancelled",
       module: "Maintenance Monitoring",
       resourceId: maintenance.id,
-      description: `Student cancelled pending issue report ${maintenance.id} for equipment ${maintenance.equipmentId || maintenance.equipment_id || "unknown equipment"}.`
+      description: `Student cancelled unverified issue report ${maintenance.id} for equipment ${maintenance.equipmentId || maintenance.equipment_id || "unknown equipment"}.`
     });
 
     return res.json({ success: true, message: "Issue report cancelled." });

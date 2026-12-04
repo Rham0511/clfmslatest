@@ -31,7 +31,7 @@
     min-height: 100vh;
     min-height: 100dvh;
     background: url('/images/MinSU_Bongabong_enhanced.jpg') center / cover no-repeat;
-    filter: saturate(1.35) contrast(1.1) brightness(0.96);
+    filter: saturate(1.25) contrast(1.08) brightness(0.98);
     isolation: isolate;
   }
 
@@ -40,7 +40,7 @@
     inset: 0;
     z-index: -1;
     content: '';
-    background: linear-gradient(135deg, rgba(3, 16, 12, 0.58) 0%, rgba(2, 10, 22, 0.66) 100%);
+    background: linear-gradient(90deg, rgba(1, 20, 13, 0.68) 0%, rgba(1, 20, 13, 0.42) 58%, rgba(1, 20, 13, 0.2) 100%);
   }
 
   .login-shell {
@@ -208,10 +208,12 @@
     letter-spacing: -0.035em;
     line-height: 1.08;
     text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+    text-wrap: balance;
   }
 
   .login-headline-highlight {
     display: block;
+    text-wrap: balance;
     background: linear-gradient(135deg, #4ade80 0%, #10b981 55%, #059669 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -232,7 +234,7 @@
     width: 100%;
     max-width: 440px;
     justify-self: end;
-    padding: clamp(1.1rem, 2vh, 1.5rem) clamp(1.2rem, 2vw, 1.75rem);
+    padding: clamp(.9rem, 1.8vh, 1.35rem) clamp(1.2rem, 2vw, 1.75rem);
     border: 1px solid rgba(52, 211, 153, 0.35);
     border-radius: 1.5rem;
     background: linear-gradient(165deg,
@@ -256,6 +258,17 @@
     margin: 0 auto 0.5rem;
     object-fit: contain;
     filter: drop-shadow(0 0 18px rgba(16, 185, 129, 0.5));
+  }
+
+  .login-university-logo {
+    display: block;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: 0 auto .35rem;
+    border: 1px solid rgba(52, 211, 153, .38);
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 16px rgba(16, 185, 129, .2);
   }
 
   .login-card-heading {
@@ -303,16 +316,13 @@
     gap: .65rem;
   }
 
-  .login-field label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+  .login-field > label {
+    display: block;
+    margin: 0 0 .35rem .15rem;
+    color: #e2f5e9;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .01em;
   }
 
   .login-field input {
@@ -330,13 +340,30 @@
   }
 
   .login-field input::placeholder {
-    color: rgba(167, 243, 208, .45);
+    color: rgba(209, 250, 229, .72);
   }
 
   .login-field input:focus {
     border-color: #34d399;
     background: rgba(2, 40, 20, 0.8);
     box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+  }
+
+  .login-field input[aria-invalid="true"] {
+    border-color: #f87171;
+    box-shadow: 0 0 0 3px rgba(248, 113, 113, .16);
+  }
+
+  .login-field-message {
+    margin: .35rem .15rem 0;
+    color: #fecaca;
+    font-size: .75rem;
+    line-height: 1.4;
+  }
+
+  .login-field-message[hidden],
+  .login-caps-warning[hidden] {
+    display: none;
   }
 
   .login-field input:-webkit-autofill,
@@ -424,13 +451,45 @@
     background: #34d399;
   }
 
+  .login-submit:disabled {
+    cursor: wait;
+    opacity: .8;
+    transform: none;
+  }
+
+  .login-submit-content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+  }
+
+  .login-submit-spinner {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid rgba(2, 6, 23, .3);
+    border-top-color: #020617;
+    border-radius: 50%;
+    animation: loginSpinner .7s linear infinite;
+  }
+
+  @keyframes loginSpinner {
+    to { transform: rotate(360deg); }
+  }
+
+  .login-caps-warning {
+    margin: .35rem .15rem 0;
+    color: #fde68a;
+    font-size: .75rem;
+  }
+
   .login-links {
     display: grid;
     gap: .65rem;
     margin-top: 1rem;
     padding-top: .85rem;
     border-top: 1px solid rgba(167, 243, 208, .12);
-    color: #cbd5e1;
+    color: #e2e8f0;
     font-size: .78rem;
     text-align: center;
   }
@@ -574,8 +633,9 @@
     }
 
     .login-intro h1 {
+      max-width: 18ch;
       font-size: clamp(1.8rem, 7vw, 2.7rem);
-      line-height: 1.08;
+      line-height: 1.05;
     }
 
     .login-intro p:last-child {
@@ -647,10 +707,11 @@
     }
 
     .login-intro h1 {
-      font-size: clamp(1.7rem, 8vw, 2.4rem);
+      font-size: clamp(1.8rem, 7.6vw, 2.35rem);
     }
 
     .login-intro p:last-child {
+      max-width: 34rem;
       font-size: .88rem;
       line-height: 1.5;
     }
@@ -734,6 +795,28 @@
     background: #111614;
   }
 
+  .login-card {
+    animation: loginCardIn .45s ease-out both;
+  }
+
+  @keyframes loginCardIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .login-card,
+    .login-submit-spinner {
+      animation: none;
+    }
+  }
+
   .login-header {
     border-bottom-color: #303833;
     background: #111614;
@@ -781,10 +864,10 @@
     padding: clamp(1.25rem, 4vw, 1.75rem);
     border: 1px solid #343C37;
     border-radius: 1.25rem;
-    background: #1C2420;
+    background: rgba(28, 36, 32, .94);
     box-shadow: 0 16px 36px rgba(0, 0, 0, .22);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
 
   .login-logo {
@@ -824,7 +907,7 @@
   }
 
   .login-field input::placeholder {
-    color: #87918A;
+    color: #B5C0B8;
   }
 
   .login-field input:focus {
@@ -951,6 +1034,78 @@
     object-fit: contain;
   }
 
+  .social-auth-buttons {
+    display: grid;
+    gap: .65rem;
+  }
+
+  .social-auth-button {
+    display: flex;
+    width: 100%;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: .75rem;
+    padding: .65rem 1rem;
+    border-radius: .45rem;
+    font-size: .92rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+  }
+
+  .facebook-auth-button {
+    border: 1px solid #D8DEDA;
+    background: #FFFFFF;
+    color: #202124;
+  }
+
+  .facebook-auth-button:hover,
+  .facebook-auth-button:focus-visible {
+    border-color: #C7D0CA;
+    background: #F8FAF9;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+    outline: none;
+  }
+
+  .facebook-auth-button:active {
+    transform: translateY(1px);
+  }
+
+  .facebook-auth-button:focus-visible {
+    outline: 3px solid rgba(147, 197, 253, .8);
+    outline-offset: 3px;
+  }
+
+  .facebook-auth-mark {
+    display: block;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: 0 0 1.5rem;
+  }
+
+  .facebook-auth-button:disabled {
+    border-color: #3A433D;
+    background: #17211B;
+    color: #A5AEA8;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .facebook-auth-button[aria-busy="true"] {
+    cursor: progress;
+    opacity: .76;
+    pointer-events: none;
+  }
+
+  .facebook-auth-button:disabled .facebook-auth-mark {
+    filter: grayscale(1);
+    opacity: .65;
+  }
+
   .google-auth-note {
     margin: .35rem 0 0;
     color: #A5AEA8;
@@ -963,7 +1118,7 @@
     margin-top: .75rem;
     padding-top: .75rem;
     border-top-color: #343C37;
-    color: #A5AEA8;
+    color: #D3DDD6;
   }
 
   .login-links .login-link-row {
@@ -976,8 +1131,13 @@
   }
 
   .login-links .login-home-link {
-    color: #A5AEA8;
+    color: #86efac;
     font-weight: 500;
+  }
+
+  .login-links a {
+    color: #86efac;
+    font-weight: 750;
   }
 
   @media (max-width: 640px) {
@@ -1010,7 +1170,7 @@
     }
 
     .login-hero::before {
-      background: linear-gradient(135deg, rgba(3, 16, 12, .58) 0%, rgba(2, 10, 22, .72) 100%);
+      background: linear-gradient(90deg, rgba(1, 20, 13, .7) 0%, rgba(1, 20, 13, .44) 58%, rgba(1, 20, 13, .22) 100%);
     }
 
     .login-main {
@@ -1031,13 +1191,13 @@
 
     .login-headline {
       font-size: clamp(2.4rem, 4.2vw, 3.8rem);
-      text-shadow: 0 4px 24px rgba(0, 0, 0, .5);
+      text-shadow: 0 3px 14px rgba(0, 0, 0, .82), 0 8px 30px rgba(0, 0, 0, .55);
     }
 
     .login-headline-highlight {
       background: linear-gradient(135deg, #4ade80 0%, #10b981 55%, #059669 100%);
       background-clip: text;
-      filter: drop-shadow(0 4px 18px rgba(16, 185, 129, .35));
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .78)) drop-shadow(0 4px 16px rgba(0, 0, 0, .5));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -1094,7 +1254,8 @@
           </section>
 
           <section class="login-card" aria-labelledby="loginTitle">
-            <img src="/images/ccs-logo.png" alt="CCS Logo" class="login-logo" />
+            <img src="/images/minsu-logo.png.jpg" alt="Mindoro State University" class="login-university-logo" />
+            <img src="/images/ccs-logo.png" alt="CCS College of Computer Studies" class="login-logo" />
             <div class="login-card-heading">
               <h2 id="loginTitle">Sign In to ComLab</h2>
               <p>Login to continue to ComLab and access your dashboard.</p>
@@ -1114,17 +1275,18 @@
               <button class="login-submit" id="scanPcStationButton" type="button">Scan PC station</button>
             {{/if}}
 
-            <form class="login-form" autocomplete="off" method="POST" action="/login">
+            <form class="login-form" autocomplete="on" method="POST" action="/login">
               <input type="hidden" name="pending_station" value="{{pendingPcStationToken}}" />
               <div class="login-field">
                 <label for="email">Email Address</label>
-                <input id="email" autocomplete="off" type="email" name="email" placeholder="you@example.com" required />
+                <input id="email" autocomplete="email" type="email" name="email" placeholder="you@example.com" aria-describedby="loginEmailMessage" required />
+                <p id="loginEmailMessage" class="login-field-message" role="status" aria-live="polite" hidden></p>
               </div>
 
               <div class="login-field">
                 <label for="password">Password</label>
                 <div class="login-password-control">
-                  <input id="password" autocomplete="off" type="password" name="password" placeholder="Enter your password" required />
+                  <input id="password" autocomplete="current-password" type="password" name="password" placeholder="Enter your password" aria-describedby="loginCapsLockWarning" required />
                   <button class="login-password-toggle" type="button" aria-label="Show password" aria-pressed="false">
                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                       <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
@@ -1133,6 +1295,7 @@
                     </svg>
                   </button>
                 </div>
+                <p id="loginCapsLockWarning" class="login-caps-warning" role="status" aria-live="polite" hidden>Caps Lock is on.</p>
               </div>
 
               <div class="login-options">
@@ -1142,22 +1305,58 @@
                 </label>
                 <a class="login-forgot-inline" href="/forgot-password">Forgot password?</a>
               </div>
-              <button class="login-submit" type="submit">Sign in</button>
+              <button class="login-submit" type="submit">
+                <span class="login-submit-content">
+                  <span class="login-submit-spinner" aria-hidden="true" hidden></span>
+                  <span class="login-submit-label">Sign in</span>
+                </span>
+              </button>
             </form>
 
             <div class="auth-divider" aria-hidden="true"><span>or</span></div>
-            {{#if googleAuthAvailable}}
-              <a class="google-auth-button" href="/auth/google?intent=login">
-                <img class="google-auth-mark" src="/images/google-g.svg" alt="" aria-hidden="true" />
-                <span>Continue with Google</span>
-              </a>
-            {{else}}
-              <button class="google-auth-button" type="button" aria-disabled="true" disabled>
-                <img class="google-auth-mark" src="/images/google-g.svg" alt="" aria-hidden="true" />
-                <span>Google sign-in unavailable</span>
-              </button>
-              <p class="google-auth-note">Google sign-in needs server OAuth configuration. Manual email sign-in is still available.</p>
+            <div class="social-auth-buttons">
+              {{#if googleAuthAvailable}}
+                <a class="social-auth-button google-auth-button" href="/auth/google?intent=login">
+                  <img class="google-auth-mark" src="/images/google-g.svg" alt="" aria-hidden="true" />
+                  <span>Continue with Google</span>
+                </a>
+              {{else}}
+                <button class="social-auth-button google-auth-button" type="button" aria-disabled="true" disabled>
+                  <img class="google-auth-mark" src="/images/google-g.svg" alt="" aria-hidden="true" />
+                  <span>Google sign-in unavailable</span>
+                </button>
+              {{/if}}
+              {{#if facebookAuthAvailable}}
+                <a
+                  class="social-auth-button facebook-auth-button"
+                  href="/auth/facebook"
+                  data-facebook-sdk-login
+                  data-facebook-app-id="{{facebookSdkAppId}}"
+                  data-facebook-sdk-state="{{facebookSdkState}}"
+                  aria-describedby="facebookSdkError"
+                >
+                <svg class="facebook-auth-mark" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3h2.8v8h3.4z" fill="#0866FF"></path>
+                </svg>
+                  <span>Continue with Facebook</span>
+                </a>
+              {{else}}
+                <button class="social-auth-button facebook-auth-button" type="button" aria-disabled="true" disabled>
+                <svg class="facebook-auth-mark" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3h2.8v8h3.4z" fill="#0866FF"></path>
+                </svg>
+                  <span>Facebook sign-in unavailable</span>
+                </button>
+              {{/if}}
+            </div>
+            {{#if facebookAuthAvailable}}
+              <p id="facebookSdkError" class="login-message error" role="alert" hidden></p>
             {{/if}}
+            {{#unless googleAuthAvailable}}
+              {{#unless facebookAuthAvailable}}
+                <p class="google-auth-note">Social sign-in needs server OAuth configuration. Manual email sign-in is still available.</p>
+              {{/unless}}
+            {{/unless}}
 
             <div class="login-links">
               <div class="login-link-row">
@@ -1167,14 +1366,14 @@
                   <p>Don't have an account? <a href="/register">Sign up</a></p>
                 {{/if}}
               </div>
-              <p><a class="login-home-link" href="/">&larr; Back to ComLab</a></p>
+              <p><a class="login-home-link" href="/">&larr; Back to Home</a></p>
             </div>
           </section>
         </div>
       </main>
     </div>
   </section>
-<script src="/js/qr-scanner-button.js?v=12" defer></script>
+<script src="/js/qr-scanner-button.js?v=15" defer></script>
 <script>
   const scanPcStationButton = document.getElementById('scanPcStationButton');
   scanPcStationButton?.addEventListener('click', () => {
@@ -1238,6 +1437,64 @@
 
   const passwordInput = document.getElementById('password');
   const passwordToggle = document.querySelector('.login-password-toggle');
+  const loginForm = document.querySelector('.login-form');
+  const loginEmail = document.getElementById('email');
+  const loginEmailMessage = document.getElementById('loginEmailMessage');
+  const loginCapsLockWarning = document.getElementById('loginCapsLockWarning');
+  const loginSubmitButton = loginForm?.querySelector('.login-submit[type="submit"]');
+  const loginSubmitLabel = loginSubmitButton?.querySelector('.login-submit-label');
+  const loginSubmitSpinner = loginSubmitButton?.querySelector('.login-submit-spinner');
+
+  const updateLoginEmailFeedback = (showRequired = false) => {
+    if (!loginEmail || !loginEmailMessage) return;
+    let message = '';
+    if (loginEmail.validity.valueMissing && showRequired) {
+      message = 'Email address is required.';
+    } else if (loginEmail.validity.typeMismatch) {
+      message = 'Enter a valid email address.';
+    }
+    loginEmailMessage.textContent = message;
+    loginEmailMessage.hidden = !message;
+    if (message) loginEmail.setAttribute('aria-invalid', 'true');
+    else loginEmail.removeAttribute('aria-invalid');
+  };
+
+  loginEmail?.addEventListener('blur', () => updateLoginEmailFeedback(true));
+  loginEmail?.addEventListener('input', () => updateLoginEmailFeedback(loginEmail.dataset.touched === 'true'));
+  loginEmail?.addEventListener('blur', () => {
+    loginEmail.dataset.touched = 'true';
+  });
+
+  const updateCapsLockWarning = (event) => {
+    if (loginCapsLockWarning) {
+      loginCapsLockWarning.hidden = !event.getModifierState('CapsLock');
+    }
+  };
+  passwordInput?.addEventListener('keydown', updateCapsLockWarning);
+  passwordInput?.addEventListener('keyup', updateCapsLockWarning);
+  passwordInput?.addEventListener('blur', () => {
+    if (loginCapsLockWarning) loginCapsLockWarning.hidden = true;
+  });
+
+  loginForm?.addEventListener('submit', () => {
+    updateLoginEmailFeedback(true);
+    if (!loginForm.checkValidity()) return;
+    if (loginSubmitButton) {
+      loginSubmitButton.disabled = true;
+      loginSubmitButton.setAttribute('aria-busy', 'true');
+    }
+    if (loginSubmitLabel) loginSubmitLabel.textContent = 'Signing in…';
+    if (loginSubmitSpinner) loginSubmitSpinner.hidden = false;
+  });
+
+  window.addEventListener('pageshow', () => {
+    if (loginSubmitButton) {
+      loginSubmitButton.disabled = false;
+      loginSubmitButton.removeAttribute('aria-busy');
+    }
+    if (loginSubmitLabel) loginSubmitLabel.textContent = 'Sign in';
+    if (loginSubmitSpinner) loginSubmitSpinner.hidden = true;
+  });
 
   passwordToggle?.addEventListener('click', () => {
     const isVisible = passwordInput.type === 'text';
@@ -1246,5 +1503,91 @@
     passwordToggle.setAttribute('aria-pressed', String(!isVisible));
     passwordToggle.querySelector('.login-password-eye-slash').hidden = !isVisible;
   });
+
+  const facebookSdkButton = document.querySelector('[data-facebook-sdk-login]');
+  const facebookSdkError = document.getElementById('facebookSdkError');
+  if (facebookSdkButton) {
+    let facebookSdkReady = false;
+    let facebookLoginPending = false;
+    const defaultButtonLabel = facebookSdkButton.querySelector('span')?.textContent || 'Continue with Facebook';
+    const setFacebookButtonBusy = (busy) => {
+      facebookLoginPending = busy;
+      facebookSdkButton.setAttribute('aria-busy', String(busy));
+      facebookSdkButton.classList.toggle('is-loading', busy);
+      const label = facebookSdkButton.querySelector('span');
+      if (label) label.textContent = busy ? 'Connecting to Facebook…' : defaultButtonLabel;
+    };
+    const showFacebookSdkError = (message) => {
+      if (!facebookSdkError) return;
+      facebookSdkError.textContent = message;
+      facebookSdkError.hidden = false;
+    };
+    const submitFacebookAccessToken = async (accessToken) => {
+      try {
+        const response = await fetch('/auth/facebook/sdk-login', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            accessToken,
+            state: facebookSdkButton.dataset.facebookSdkState
+          })
+        });
+        if (!response.headers.get('content-type')?.includes('application/json')) {
+          window.location.assign(facebookSdkButton.href);
+          return;
+        }
+        const result = await response.json();
+        if (!response.ok) {
+          if (typeof result.state === 'string') {
+            facebookSdkButton.dataset.facebookSdkState = result.state;
+          }
+          throw new Error(result.error || 'Facebook sign-in could not be completed. Please try again.');
+        }
+        const destination = new URL(result.redirect, window.location.origin);
+        if (destination.origin !== window.location.origin || !destination.pathname.startsWith('/')) {
+          throw new Error('Facebook returned an invalid sign-in destination.');
+        }
+        window.location.assign(`${destination.pathname}${destination.search}${destination.hash}`);
+      } catch (error) {
+        setFacebookButtonBusy(false);
+        showFacebookSdkError(error instanceof Error ? error.message : 'Facebook sign-in could not be completed. Please try again.');
+      }
+    };
+    const handleFacebookLogin = (response) => {
+      const accessToken = response?.authResponse?.accessToken;
+      if (!accessToken) {
+        setFacebookButtonBusy(false);
+        return;
+      }
+      submitFacebookAccessToken(accessToken);
+    };
+
+    window.fbAsyncInit = () => {
+      window.FB.init({
+        appId: facebookSdkButton.dataset.facebookAppId,
+        cookie: true,
+        xfbml: false,
+        version: 'v21.0'
+      });
+      facebookSdkReady = true;
+    };
+    facebookSdkButton.addEventListener('click', (event) => {
+      if (!facebookSdkReady || facebookLoginPending) return;
+      event.preventDefault();
+      if (facebookSdkError) facebookSdkError.hidden = true;
+      setFacebookButtonBusy(true);
+      window.FB.getLoginStatus((status) => {
+        if (status.status === 'connected' && status.authResponse?.accessToken) {
+          handleFacebookLogin(status);
+          return;
+        }
+        window.FB.login(handleFacebookLogin, { scope: 'email,public_profile' });
+      }, true);
+    });
+  }
 </script>
+{{#if facebookAuthAvailable}}
+  <script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
+{{/if}}
 {{> footer }}

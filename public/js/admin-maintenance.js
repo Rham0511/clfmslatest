@@ -32,7 +32,6 @@
   };
   let activeEquipmentLocationTrigger = null;
   const equipmentLocationHideTimers = new WeakMap();
-
   if (!tableBody) return; // not on this page
 
   const getEquipmentLocationTooltip = (trigger) =>
@@ -210,6 +209,7 @@
     const scopedRequests = currentRequests.filter((request) => getReporterRole(request) === activeReporterRole);
     const counts = {
       All: scopedRequests.length,
+      'In Review': scopedRequests.filter((request) => request.status === 'In Review').length,
       Pending: scopedRequests.filter((request) => (request.status || 'Pending') === 'Pending').length,
       'In Progress': scopedRequests.filter((request) => request.status === 'In Progress').length,
       Resolved: scopedRequests.filter((request) => request.status === 'Resolved').length,
@@ -239,7 +239,7 @@
       currentRequests = [];
       updateMaintenanceCounts();
       setMessage(assignMessage, 'Failed to load maintenance requests', true);
-      tableBody.innerHTML = '<tr><td colspan="6" class="maintenance-empty-row">Unable to load reports. Please refresh and try again.</td></tr>';
+      tableBody.innerHTML = '<tr><td colspan="5" class="maintenance-empty-row">Unable to load reports. Please refresh and try again.</td></tr>';
       renderPaginationControls([]);
       return false;
     }
@@ -437,7 +437,7 @@
   const renderTable = (rows) => {
     hideEquipmentLocationTooltip(activeEquipmentLocationTrigger, true);
     if (!rows.length) {
-      tableBody.innerHTML = '<tr><td colspan="6" class="maintenance-empty-row">No maintenance reports match your filters. Try changing the search or filters.</td></tr>';
+      tableBody.innerHTML = '<tr><td colspan="5" class="maintenance-empty-row">No maintenance reports match your filters. Try changing the search or filters.</td></tr>';
       renderPaginationControls(rows);
       return;
     }
@@ -464,8 +464,6 @@
       const equipmentLocation = String(r.laboratoryRoom || r.equipmentLocation || '').trim();
       const equipmentDetails = [equipmentId, equipmentLocation].filter(Boolean).join(' · ');
       const equipmentTooltip = equipmentDetails ? `${equipmentName} · ${equipmentDetails}` : equipmentName;
-      const issueTitle = getIssueTitle(r);
-      const issueDescription = String(r.description || '').trim();
       const reporterName = String(r.reporterName || 'Unknown Reporter');
       const reporterInitials = reporterName
         .split(/\s+/)
@@ -479,13 +477,12 @@
         : `<span class="maintenance-reporter-avatar" aria-hidden="true">${escapeHtml(reporterInitials)}</span>`;
       const reportedDateTime = hasValidDate ? reportedDate.toISOString() : '';
       return `
-        <tr class="maintenance-report-row" data-maintenance-details="${escapeHtml(String(r.id ?? ''))}" title="Open report details">
+        <tr class="maintenance-report-row" data-maintenance-details="${escapeHtml(String(r.id ?? ''))}" tabindex="0" title="Open report details">
+          <td class="px-4 py-3" data-label="Reported by"><div class="maintenance-reporter">${reporterAvatar}<span class="maintenance-reporter-copy"><span class="maintenance-reporter-name" title="${escapeHtml(reporterName)}">${escapeHtml(reporterName)}</span>${r.reporterEmail ? `<span class="maintenance-reporter-email" title="${escapeHtml(String(r.reporterEmail))}">${escapeHtml(String(r.reporterEmail))}</span>` : ''}</span></div></td>
           <td class="px-4 py-3" data-label="Equipment"><div class="maintenance-equipment-cell"><span class="maintenance-equipment-item group relative inline-flex items-center" title="${escapeHtml(equipmentLocation || equipmentTooltip)}" aria-label="${escapeHtml(equipmentTooltip)}" tabindex="${equipmentLocation ? '0' : '-1'}"><span class="maintenance-equipment-name">${escapeHtml(equipmentName)}</span>${equipmentId ? `<span class="maintenance-equipment-id">${escapeHtml(equipmentId)}</span>` : ''}${equipmentLocation ? `<span class="maintenance-equipment-location-tooltip opacity-0 invisible transition-all duration-150 group-hover:opacity-100 group-hover:visible" popover="manual" role="tooltip" aria-hidden="true">${escapeHtml(equipmentLocation)}</span>` : ''}</span></div></td>
-          <td class="px-4 py-3" data-label="Issue"><span class="maintenance-issue-title" title="${escapeHtml(issueTitle)}">${escapeHtml(issueTitle)}</span>${issueDescription ? `<span class="maintenance-issue-description" title="${escapeHtml(issueDescription)}">${escapeHtml(issueDescription)}</span>` : '<span class="maintenance-issue-description">No additional details provided.</span>'}</td>
-          <td class="px-4 py-3" data-label="Reported by"><div class="maintenance-reporter">${reporterAvatar}<span class="maintenance-reporter-copy"><span class="maintenance-reporter-name">${escapeHtml(reporterName)}</span>${r.reporterEmail ? `<span class="maintenance-reporter-email" title="${escapeHtml(String(r.reporterEmail))}">${escapeHtml(String(r.reporterEmail))}</span>` : ''}</span></div></td>
-          <td class="px-4 py-3" data-label="Status"><span class="status-badge ${statusClass}">${escapeHtml(currentStatus)}</span></td>
           <td class="px-4 py-3" data-label="Date reported"><span class="maintenance-reported-date">${reportedDateTime ? `<time datetime="${escapeHtml(reportedDateTime)}"><span class="maintenance-date-label">${escapeHtml(dateLabel)}</span><span class="maintenance-time-label">${escapeHtml(timeLabel)}</span></time>` : `<time><span class="maintenance-date-label">${escapeHtml(dateTimeLabel)}</span></time>`}</span></td>
-          <td class="px-4 py-3" data-label="Action"><button type="button" class="maintenance-details-button" aria-label="View details for ${escapeHtml(equipmentName)} report" title="View details"><i class="fas fa-eye" aria-hidden="true"></i></button></td>
+          <td class="px-4 py-3" data-label="Status"><span class="status-badge ${statusClass}">${escapeHtml(currentStatus)}</span></td>
+          <td class="px-4 py-3" data-label="Action"><button type="button" class="maintenance-details-button" aria-label="View details for ${escapeHtml(equipmentName)} report" title="View details">View</button></td>
         </tr>
       `;
     }).join('\n');
@@ -504,6 +501,7 @@
 
   const getStatusBadgeClass = (status) => {
     switch (status) {
+      case 'In Review': return 'status-in-review';
       case 'Pending': return 'status-pending';
       case 'In Progress': return 'status-in-progress';
       case 'Resolved': return 'status-resolved';
@@ -575,10 +573,7 @@
     refreshIcon?.classList.add('fa-spin');
 
     try {
-      const [, requestsLoaded] = await Promise.all([
-        fetchSummary(),
-        fetchRequests()
-      ]);
+      const [, requestsLoaded] = await Promise.all([fetchSummary(), fetchRequests()]);
       const updatedLabel = document.getElementById('maintenanceLastUpdated');
       if (updatedLabel) {
         updatedLabel.textContent = requestsLoaded
@@ -743,21 +738,21 @@
       .join('') || 'U';
     const reporterPhoto = String(request.reporterPhoto || request.reporter?.photo || request.reporterPhotoUrl || '').trim();
     const fields = [
+      ['Reported issue', getIssueTitle(request)],
+      ['Additional details', request.description || 'No additional details provided.'],
       ['Report ID', request.id ? `#${request.id}` : 'Not available'],
       ['Equipment', request.equipmentName || 'Unknown Equipment'],
       ['Equipment ID', request.equipmentId || 'Not linked'],
       ['Location', request.laboratoryRoom || request.equipmentLocation || request.campus || 'Not specified'],
-      ['Reported issue', getIssueTitle(request)],
-      ['Additional details', request.description || 'No additional details provided.'],
       ['Reported by', reporterName],
       ['Reporter email', request.reporterEmail || 'Not available'],
       ['Reporter type', getReporterRole(request) === 'faculty' ? 'Faculty' : 'Student'],
-      ['Current status', request.status || 'Pending'],
       ['Priority', request.priority || 'Not set'],
       ['Date reported', dateLabel],
       ['Assigned technician', request.technicianName || 'Unassigned'],
       ['Equipment condition', request.equipmentStatus || 'Not available']
     ];
+    const wideDetailLabels = new Set(['Reported issue', 'Additional details', 'Date reported']);
     detailsModalBody.innerHTML = fields.map(([label, value]) => {
       if (label === 'Reported by') {
         const photoMarkup = reporterPhoto
@@ -771,7 +766,7 @@
         `;
       }
       return `
-        <div class="maintenance-detail-item${label === 'Additional details' ? ' maintenance-detail-item-wide' : ''}">
+        <div class="maintenance-detail-item${wideDetailLabels.has(label) ? ' maintenance-detail-item-wide' : ''}">
           <span>${escapeHtml(label)}</span>
           <strong>${escapeHtml(String(value))}</strong>
         </div>
@@ -799,6 +794,14 @@
   tableBody.addEventListener('click', event => {
     const trigger = event.target.closest('[data-maintenance-details]');
     if (!trigger) return;
+    const request = currentRequests.find(item => String(item.id) === String(trigger.dataset.maintenanceDetails));
+    if (request) openMaintenanceDetails(request, trigger);
+  });
+
+  tableBody.addEventListener('keydown', event => {
+    const trigger = event.target.closest('[data-maintenance-details]');
+    if (!['Enter', ' '].includes(event.key) || !trigger || event.target !== trigger) return;
+    event.preventDefault();
     const request = currentRequests.find(item => String(item.id) === String(trigger.dataset.maintenanceDetails));
     if (request) openMaintenanceDetails(request, trigger);
   });

@@ -1,0 +1,140 @@
+/* Technician portal readability: applies consistently to dashboard and linked pages. */
+html body.app-shell.technician-portal {
+  font-size: 17px;
+}
+
+html body.app-shell.technician-portal :is(
+  main,
+  .main-container,
+  .page-content,
+  .technician-profile-content,
+  .technician-profile-card,
+  .page-section
+) {
+  font-size: 1rem;
+}
+
+html body.app-shell.technician-portal :is(
+  p,
+  td,
+  th,
+  label,
+  input,
+  select,
+  textarea,
+  button,
+  a,
+  li,
+  dd,
+  dt,
+  small
+) {
+  font-size: max(1em, 0.9rem);
+  line-height: 1.5;
+}
+
+html body.app-shell.technician-portal :is(
+  .system-dashboard-heading h1,
+  h1
+) {
+  font-size: clamp(1.75rem, 2.8vw, 2.35rem) !important;
+  line-height: 1.18;
+}
+
+html body.app-shell.technician-portal :is(
+  h2,
+  .tech-section-title,
+  .technician-profile-details h2
+) {
+  font-size: clamp(1.25rem, 2vw, 1.55rem) !important;
+  line-height: 1.25;
+}
+
+html body.app-shell.technician-portal :is(
+  h3,
+  .tech-card h3,
+  .technician-profile-name
+) {
+  font-size: clamp(1.1rem, 1.6vw, 1.35rem) !important;
+  line-height: 1.3;
+}
+
+html body.app-shell.technician-portal :is(
+  h4,
+  .tech-summary-card h4
+) {
+  font-size: 1.05rem !important;
+  line-height: 1.35;
+}
+
+html body.app-shell.technician-portal :is(
+  .system-profile-badge-name,
+  .technician-profile-value,
+  .compact-maintenance-report-action,
+  .action-btn,
+  .technician-borrow-action-btn,
+  .recent-reports-link,
+  .accomplishment-count-pill
+) {
+  font-size: 0.95rem !important;
+}
+
+html body.app-shell.technician-portal :is(
+  .system-profile-badge-role,
+  .technician-profile-role,
+  .technician-profile-overline,
+  .technician-profile-label,
+  .tech-summary-card p:first-child,
+  .tech-badge,
+  .dashboard-kpi-label,
+  .recent-reports-caption
+) {
+  font-size: 0.78rem !important;
+}
+
+html body.app-shell.technician-portal :is(
+  .action-btn,
+  .compact-maintenance-report-action,
+  .technician-borrow-action-btn,
+  button
+) {
+  min-height: 2.45rem;
+}
+
+html body.app-shell.technician-portal :is(input, select, textarea) {
+  min-height: 2.75rem;
+  font-size: 0.95rem !important;
+}
+
+html body.app-shell.technician-portal table {
+  font-size: 0.92rem;
+}
+
+html body.app-shell.technician-portal :is(table th, table td) {
+  line-height: 1.45;
+}
+
+html body.app-shell.technician-portal {
+  --sidebar-width: 300px;
+}
+
+html body.app-shell.technician-portal .sidebar :is(.nav-link, .nav-item, .sidebar-link, button, a) {
+  font-size: 0.95rem !important;
+  line-height: 1.35;
+}
+
+@media (max-width: 1024px) {
+  html body.app-shell.technician-portal {
+    font-size: 16px;
+  }
+
+  html body.app-shell.technician-portal :is(
+    .system-dashboard-heading,
+    .technician-profile-card,
+    .tech-card,
+    .page-section,
+    .panel
+  ) {
+    padding: 1rem !important;
+  }
+}

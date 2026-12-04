@@ -67,7 +67,7 @@ const escapeHtml = (value) => String(value)
   .replace(/\"/g, "&quot;")
   .replace(/'/g, "&#39;");
 
-const normalizeAttendanceYear = (value) => {
+export const normalizeAttendanceYear = (value) => {
   const normalized = String(value || "").trim().toLocaleLowerCase().replace(/[\s._-]+/g, "");
   const yearAliases = {
     "1": "1st Year", "1st": "1st Year", "1styear": "1st Year", "first": "1st Year", "firstyear": "1st Year",
@@ -78,7 +78,7 @@ const normalizeAttendanceYear = (value) => {
   return yearAliases[normalized] || null;
 };
 
-const normalizeAttendanceSection = (value) => String(value || "").trim().replace(/\s+/g, " ").toLocaleUpperCase();
+export const normalizeAttendanceSection = (value) => String(value || "").trim().replace(/\s+/g, " ").toLocaleUpperCase();
 
 const getAttendanceCohortError = (student, schedule) => {
   const scheduledYear = normalizeAttendanceYear(schedule?.yearLevel);

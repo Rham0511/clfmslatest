@@ -6,7 +6,7 @@
     <title>Report Equipment Issue | ComLab</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/css/sidebar.css?v=94">
+    <link rel="stylesheet" href="/css/sidebar.css?v=102">
     <style>
         :root { --bg: #020617; --bg-secondary: #07111f; }
         body {
@@ -659,8 +659,8 @@
                         <label class="radio-card flex items-start gap-3" id="methodCard1">
                             <input type="radio" name="reportMethod" value="by-equipment" onchange="onMethodChange()" style="margin-top:2px;accent-color:#22c55e;">
                             <div>
-                                <p class="text-sm font-semibold text-white">Equipment ID</p>
-                                <p class="text-xs text-slate-400 mt-0.5">Enter equipment ID directly</p>
+                                <p class="text-sm font-semibold text-white">Equipment</p>
+                                <p class="text-xs text-slate-400 mt-0.5">Find equipment by name or ID</p>
                             </div>
                         </label>
                         <label class="radio-card flex items-start gap-3" id="methodCard2">
@@ -673,12 +673,12 @@
                     </div>
                 </div>
 
-                <!-- STEP 2a: Equipment ID Entry -->
+                <!-- STEP 2a: Equipment Entry -->
                 <div id="equipmentIdPanel" style="display:none;" class="mb-5">
-                    <label class="text-sm font-semibold text-emerald-400 block mb-2">Equipment ID</label>
+                    <label class="text-sm font-semibold text-emerald-400 block mb-2">Find Equipment</label>
                     <div class="flex gap-2">
                         <div class="relative min-w-0 flex-1">
-                            <input id="equipmentInput" class="form-input" placeholder="e.g. KBD-PC-001" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="equipmentSuggestions" />
+                            <input id="equipmentInput" class="form-input" placeholder="Search by item name or ID" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="equipmentSuggestions" />
                             <div id="equipmentSuggestions" class="equipment-suggestion-list" role="listbox" style="display:none;"></div>
                         </div>
                         <button onclick="searchEquipment()" class="btn-primary" style="border-radius:0.875rem;padding:0.875rem 1.2rem;">
@@ -999,12 +999,14 @@
                 document.getElementById('pcEntireSummary').style.display = '';
                 document.getElementById('submitBtn').disabled = pcSetComponents.length === 0;
                 currentEquipmentId = 'ENTIRE_SET:' + document.getElementById('pcStationSelect').value;
+                window.dispatchEvent(new Event('public-report-pc-target-confirmed'));
             }
         }
 
         function onPCComponentSelect() {
             currentEquipmentId = document.getElementById('pcComponentSelect').value;
             document.getElementById('submitBtn').disabled = !currentEquipmentId;
+            if (currentEquipmentId) window.dispatchEvent(new Event('public-report-pc-target-confirmed'));
         }
 
         async function getEquipmentCatalog() {
@@ -1065,16 +1067,14 @@
                 const equipment = await getEquipmentCatalog();
                 if (input.value.trim().toLocaleLowerCase() !== query) return;
 
-                const matches = equipment.filter(item => {
-                    const equipmentId = String(item.equipmentId || '').toLocaleLowerCase();
-                    return equipmentId.includes(query);
-                }).slice(0, 8);
+                const matchResult = window.ComlabEquipmentMatcher.search(equipment, query);
+                const matches = (matchResult.exactMatches.length ? matchResult.exactMatches : matchResult.matches).slice(0, 8);
 
                 suggestions.replaceChildren();
                 if (!matches.length) {
                     const emptyMessage = document.createElement('p');
                     emptyMessage.className = 'px-3 py-2 text-xs text-slate-400';
-                    emptyMessage.textContent = 'No matching equipment found.';
+                    emptyMessage.textContent = 'No matching equipment found. Try the item name, asset ID, or serial number.';
                     suggestions.appendChild(emptyMessage);
                 } else {
                     matches.forEach(item => {
@@ -1146,6 +1146,9 @@
                 status.textContent = data.attendanceMessage || 'Equipment verified';
                 status.className = 'mt-2 text-xs text-emerald-400';
                 document.getElementById('submitBtn').disabled = false;
+                window.dispatchEvent(new CustomEvent('public-report-equipment-verified', {
+                    detail: { equipmentId: eq.equipmentId || eqId }
+                }));
 
             } catch(err) {
                 if (requestId !== equipmentValidationRequest || document.getElementById('equipmentInput').value.trim() !== eqId) return;
@@ -1240,6 +1243,7 @@
                 }
 
                 showStatus(successMessage, statusType);
+                window.dispatchEvent(new Event('public-report-report-submitted'));
             } catch(err) {
                 console.error('Submit error:', err);
                 const errorMsg = err.message || 'Unknown error occurred';
@@ -1264,6 +1268,35 @@
         const equipmentInput = document.getElementById('equipmentInput');
         const equipmentSuggestions = document.getElementById('equipmentSuggestions');
         equipmentInput.addEventListener('input', showEquipmentSuggestions);
+        window.addEventListener('public-report-draft-equipment-search', async event => {
+            const query = String(event.detail?.query || '').trim();
+            if (!query) return;
+
+            try {
+                const equipment = await getEquipmentCatalog();
+                if (equipmentInput.value.trim() !== query) return;
+                const matchResult = window.ComlabEquipmentMatcher.search(
+                    equipment,
+                    query,
+                    event.detail?.location || ''
+                );
+                if (matchResult.uniqueMatch) {
+                    selectEquipmentSuggestion(matchResult.uniqueMatch.equipmentId);
+                    return;
+                }
+                if (matchResult.exactMatches.length > 1) {
+                    const status = document.getElementById('searchStatus');
+                    status.textContent = 'More than one item matches. Choose the correct equipment below to submit your report.';
+                    status.className = 'mt-2 text-xs text-amber-400';
+                    status.style.display = '';
+                }
+            } catch (error) {
+                const status = document.getElementById('searchStatus');
+                status.textContent = error.message || 'Unable to search equipment.';
+                status.className = 'mt-2 text-xs text-red-400';
+                status.style.display = '';
+            }
+        });
         equipmentSuggestions.addEventListener('click', event => {
             const option = event.target.closest('[data-equipment-id]');
             if (option) selectEquipmentSuggestion(option.dataset.equipmentId);
@@ -1286,7 +1319,9 @@
             }
         });
     </script>
+    <script src="/js/report-equipment-matcher.js?v=1" defer></script>
+    <script src="/js/public-report-draft.js?v=6" defer></script>
     <script src="/js/student-sidebar-config.js?v=32" defer></script>
-    <script src="/js/sidebar-component.js?v=127" defer></script>
+    <script src="/js/sidebar-component.js?v=138" defer></script>
 </body>
 </html>

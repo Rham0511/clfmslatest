@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Computer Labs | ComLab Admin</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="/css/sidebar.css?v=91">
-  <link rel="stylesheet" href="/css/system-layout.css?v=8">
+  <link rel="stylesheet" href="/css/sidebar.css?v=102">
+  <link rel="stylesheet" href="/css/system-layout.css?v=9">
   <style>
     :root { color-scheme: light dark; }
     body.app-shell {
@@ -70,7 +70,7 @@
       max-width: min(100%, 25rem);
       min-width: 0;
       align-items: center;
-      gap: .75rem;
+      gap: .6rem;
       margin: 0;
       padding: 0;
       overflow-x: auto;
@@ -81,14 +81,15 @@
       scrollbar-width: none;
     }
     .labs-page-tabs::-webkit-scrollbar { display: none; }
+    .labs-page-tabs { margin-left: 1rem; }
     .labs-context-bar {
       display: flex;
       width: 100%;
-      min-height: 2.2rem;
+      min-height: 2rem;
       align-items: center;
       justify-content: flex-start;
-      gap: .55rem;
-      margin: 0 0 .55rem;
+      gap: .45rem;
+      margin: 0 0 .45rem;
     }
     .labs-page-tab {
       display: inline-flex;
@@ -96,21 +97,21 @@
       flex: 0 0 auto;
       align-items: center;
       justify-content: center;
-      gap: .625rem;
+      gap: .5rem;
       border: 1px solid rgba(74, 222, 128, .35);
       border-radius: 999px;
       background: #062618;
-      padding: .625rem 1.25rem;
+      padding: .5rem 1rem;
       color: #d9eee1;
       font: inherit;
-      font-size: .875rem;
+      font-size: .9rem;
       font-weight: 600;
       line-height: 1.15;
       white-space: nowrap;
       cursor: pointer;
       transition: color .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease;
     }
-    .labs-page-tab i { color: #a7f3d0; font-size: 1rem; transition: color .15s ease; }
+    .labs-page-tab i { color: #a7f3d0; font-size: 1.05rem; transition: color .15s ease; }
     .labs-page-tab:hover { border-color: #4ade80; color: #fff; background: #0b3b26; transform: translateY(-1px); }
     .labs-page-tab:hover i { color: var(--accent); }
     .labs-page-tab[aria-selected="true"] {
@@ -127,6 +128,67 @@
     }
     html.theme-light body.app-shell .labs-page-tab:not([aria-selected="true"]) i { color: #15803d; }
     html.theme-light body.app-shell .labs-page-tab:not([aria-selected="true"]):hover { background: #e2f3e8; }
+    #computerLabsTab.labs-page-tab,
+    #laboratorySchedulesTab.labs-page-tab {
+      box-sizing: border-box;
+      min-height: 2.25rem;
+      align-items: center;
+      justify-content: center;
+      gap: .35rem;
+      padding: .3rem .65rem !important;
+      border: 1px solid #246341 !important;
+      border-radius: .7rem;
+      background: #103b28 !important;
+      color: #d9eee1 !important;
+      font-size: .74rem;
+      line-height: 1.1 !important;
+    }
+    #computerLabsTab.labs-page-tab i,
+    #laboratorySchedulesTab.labs-page-tab i {
+      display: inline-flex;
+      width: .85rem;
+      height: .85rem;
+      flex: 0 0 .85rem;
+      align-items: center;
+      justify-content: center;
+      font-size: .82rem;
+      line-height: 1 !important;
+    }
+    #computerLabsTab.labs-page-tab:hover:not([aria-selected="true"]),
+    #laboratorySchedulesTab.labs-page-tab:hover:not([aria-selected="true"]) {
+      border-color: #4ade80 !important;
+      background: #174c32 !important;
+      color: #fff !important;
+    }
+    #computerLabsTab.labs-page-tab[aria-selected="true"],
+    #laboratorySchedulesTab.labs-page-tab[aria-selected="true"] {
+      border-color: #087f46 !important;
+      background: #087f46 !important;
+      color: #fff !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 3px 10px rgba(0,0,0,.16) !important;
+    }
+    #computerLabsTab.labs-page-tab[aria-selected="true"] i,
+    #laboratorySchedulesTab.labs-page-tab[aria-selected="true"] i { color: #fff !important; }
+    html.theme-light body.app-shell #computerLabsTab.labs-page-tab:not([aria-selected="true"]),
+    html.theme-light body.app-shell #laboratorySchedulesTab.labs-page-tab:not([aria-selected="true"]) {
+      border-color: #a8cfb4 !important;
+      background: #f0fdf4 !important;
+      color: #166534 !important;
+    }
+    html.theme-light body.app-shell #computerLabsTab.labs-page-tab:not([aria-selected="true"]) i,
+    html.theme-light body.app-shell #laboratorySchedulesTab.labs-page-tab:not([aria-selected="true"]) i { color: #15803d !important; }
+    html.theme-light body.app-shell #computerLabsTab.labs-page-tab:hover:not([aria-selected="true"]),
+    html.theme-light body.app-shell #laboratorySchedulesTab.labs-page-tab:hover:not([aria-selected="true"]) {
+      border-color: #16a34a !important;
+      background: #e2f3e8 !important;
+      color: #14532d !important;
+    }
+    html.theme-light body.app-shell #computerLabsTab.labs-page-tab[aria-selected="true"],
+    html.theme-light body.app-shell #laboratorySchedulesTab.labs-page-tab[aria-selected="true"] {
+      border-color: #15803d !important;
+      background: #15803d !important;
+      color: #fff !important;
+    }
     .labs-page-tab:active { transform: translateY(0); }
     .labs-page-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .labs-tab-panel[hidden] { display: none !important; }
@@ -143,6 +205,12 @@
       background: transparent;
       box-shadow: none;
     }
+    html.theme-light body.app-shell.computer-labs-admin-page .schedule-tab-panel {
+      background: #fff !important;
+    }
+    html.theme-light body.app-shell.computer-labs-admin-page .schedule-tab-frame {
+      background: #fff !important;
+    }
     .schedule-tab-frame {
       display: block;
       width: 100%;
@@ -153,14 +221,14 @@
       background: transparent;
     }
     @media (max-width: 640px) {
-      .labs-page-tabs { max-width: 100%; gap: .75rem; }
-      .computer-labs-page .labs-page-tab { min-height: 2.75rem; padding: .625rem 1.25rem; font-size: .875rem; }
+      .labs-page-tabs { max-width: 100%; gap: .6rem; }
+      .computer-labs-page .labs-page-tab { min-height: 2.75rem; padding: .5rem .9rem; font-size: .85rem; }
       .schedule-tab-panel { border-radius: 0; }
     }
     @media (min-width: 640px) {
-      .labs-page-tabs { gap: 1rem; }
-      .labs-page-tab { min-height: 3rem; gap: .75rem; padding: .75rem 1.5rem; font-size: 1rem; }
-      .labs-page-tab i { font-size: 1.25rem; }
+      .labs-page-tabs { gap: .7rem; }
+      .labs-page-tab { min-height: 2.75rem; gap: .5rem; padding: .5rem 1rem; font-size: .9rem; }
+      .labs-page-tab i { font-size: 1.05rem; }
     }
     .labs-header-actions { display: flex; align-items: center; gap: .45rem; }
     .labs-header-actions .comlab-notification-button { order: 1; }
@@ -194,6 +262,19 @@
       html body.app-shell.computer-labs-admin-page .page-heading .header-actions,
       html body.app-shell.computer-labs-admin-page .comlab-slim-page-header .header-actions {
         margin-left: auto !important;
+      }
+    }
+    @media (max-width: 767px) {
+      html body.app-shell.computer-labs-admin-page .page-heading .comlab-page-heading-title {
+        display: block !important;
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+        font-size: clamp(.9rem, 4vw, 1rem) !important;
+        line-height: 1.2 !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
       }
     }
     .labs-overview {
@@ -402,37 +483,42 @@
     .secondary-button .button-label { display: none; }
     #refreshLabs.secondary-button { width: 2.75rem; height: 2.75rem; padding: .45rem !important; font-size: .875rem !important; }
     .lab-list {
-      display: grid;
-      min-height: 0;
-      align-content: start;
-      gap: .65rem;
-      overflow: visible;
-      padding: .08rem .04rem;
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
     }
-    .lab-card {
-      position: relative;
-      z-index: 0;
-      display: flex;
+    body.app-shell.system-layout-page.computer-labs-admin-page table.lab-list thead th {
+      padding: .55rem .85rem;
+      border-bottom: 1px solid var(--line) !important;
+      background: color-mix(in srgb, var(--surface) 76%, var(--soft)) !important;
+      color: var(--muted) !important;
+      font-size: .68rem !important;
+      font-weight: 750 !important;
+      letter-spacing: .075em !important;
+      text-align: left;
+      text-transform: uppercase;
+    }
+    .lab-list thead th:first-child { width: 42%; }
+    .lab-list thead th:nth-child(2) { width: 24%; }
+    .lab-list thead th:last-child { width: 5rem; text-align: center; }
+    .lab-list tbody tr { transition: background .15s ease; }
+    .lab-list tbody td {
       min-width: 0;
-      align-items: center;
-      gap: .62rem;
-      padding: 1rem;
-      border: 1px solid var(--line);
-      border-radius: .72rem;
-      background: var(--surface);
-      transition: transform .16s, border-color .16s, box-shadow .16s;
+      padding: .65rem .85rem;
+      color: var(--text);
+      vertical-align: middle;
     }
-    .lab-card[hidden] { display: none; }
-    .lab-card.menu-open { z-index: 4; }
-    .lab-card:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 42%, var(--line)); box-shadow: 0 8px 20px rgba(0, 0, 0, .09); }
-    .lab-card.has-no-equipment { border-color: rgba(217, 119, 6, .38); }
-    body.app-shell .lab-card.has-no-equipment { background: color-mix(in srgb, var(--surface) 91%, #f59e0b 9%); }
-    html.theme-light body.app-shell .lab-card.has-no-equipment { border-color: #efc78e; background: #fffaf1; }
+    .lab-list tbody tr:hover td { background: color-mix(in srgb, var(--soft) 72%, transparent); }
+    .lab-list tbody tr.has-no-equipment td { background: color-mix(in srgb, var(--surface) 92%, #f59e0b 8%); }
+    html.theme-light body.app-shell .lab-list tbody tr.has-no-equipment td { background: #fffaf1; }
+    .lab-list tbody tr[hidden] { display: none; }
+    .lab-name-cell { display: flex; min-width: 0; align-items: center; gap: .7rem; }
     .lab-icon {
       display: grid;
-      width: 2.6rem;
-      height: 2.6rem;
-      flex: 0 0 2.6rem;
+      width: 2.25rem;
+      height: 2.25rem;
+      flex: 0 0 2.25rem;
       place-items: center;
       border: 1px solid var(--line);
       border-radius: .65rem;
@@ -440,14 +526,15 @@
       color: var(--accent);
       font-size: .95rem;
     }
-    .lab-card-copy { display: flex; min-width: 0; flex: 1 1 auto; align-items: center; gap: .8rem; }
-    .lab-card h3 { min-width: 5rem; max-width: 42%; margin: 0; overflow: hidden; color: var(--text); font-size: 1rem; font-weight: 700; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
-    .lab-card-meta { display: flex; min-width: 0; flex: 1 1 auto; align-items: center; gap: .65rem; }
+    .lab-list h3 { min-width: 0; margin: 0; overflow: hidden; color: var(--text); font-size: .88rem; font-weight: 750; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
     .lab-room-meta {
+      display: inline-flex;
       min-width: 0;
+      align-items: center;
+      gap: .4rem;
       overflow: hidden;
       color: var(--muted);
-      font-size: .875rem;
+      font-size: .78rem;
       font-weight: 500;
       line-height: 1.3;
       text-overflow: ellipsis;
@@ -457,19 +544,22 @@
       display: inline-flex;
       min-width: 0;
       align-items: center;
-      flex: 0 0 auto;
-      padding: .25rem .5rem;
+      gap: .35rem;
+      padding: .23rem .48rem;
       border: 1px solid var(--line);
       border-radius: 999px;
       background: var(--soft);
       color: var(--label);
-      font-size: .75rem;
-      font-weight: 600;
+      font-size: .7rem;
+      font-weight: 700;
       line-height: 1.2;
+      white-space: nowrap;
     }
+    .lab-equipment-count i { font-size: .67rem; }
     .lab-equipment-count.is-zero { border-color: #edc68d; background: #fff1d9; color: #8a4c0a; }
     html:not(.theme-light) body.app-shell .lab-equipment-count.is-zero { border-color: rgba(245, 158, 11, .3); background: rgba(245, 158, 11, .13); color: #fbbf24; }
-    .lab-actions { position: relative; flex: 0 0 auto; margin-left: auto; align-self: center; }
+    .lab-actions { position: relative; display: flex; justify-content: center; }
+    .lab-card.menu-open { position: relative; z-index: 4; }
     .lab-menu-trigger {
       display: grid;
       width: 2.15rem;
@@ -560,45 +650,72 @@
     @media(max-width: 768px) { .main-container { margin-left: 0; padding: .85rem; } }
     @media(max-width: 560px) {
       .labs-overview { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
-      .overview-stat { align-items: flex-start; flex-direction: column; gap: .5rem; padding: .8rem; }
-      .overview-stat-icon { width: 2.2rem; height: 2.2rem; flex-basis: 2.2rem; border-radius: .58rem; font-size: .85rem; }
-      .overview-stat-copy span { font-size: .75rem; letter-spacing: .055em; }
-      .overview-stat-copy strong { font-size: 1.5rem; }
-      .panel { padding: 1rem; border-radius: .85rem; }
-      .labs-panel .panel-heading { align-items: flex-start; }
-      .list-count { padding: .3rem .5rem; font-size: .75rem; }
+      .overview-stat { min-height: 3.1rem; align-items: center; flex-direction: row; gap: .4rem; padding: .45rem .5rem; border-radius: .72rem; }
+      .overview-stat::after { right: -.45rem; bottom: -.95rem; width: 2.7rem; height: 2.7rem; }
+      .overview-stat-icon { width: 1.7rem; height: 1.7rem; flex-basis: 1.7rem; border-radius: .5rem; font-size: .72rem; }
+      .overview-stat-copy { gap: 0; }
+      .overview-stat-copy span { font-size: .59rem; letter-spacing: .025em; line-height: 1.15; }
+      .overview-stat-copy strong { font-size: 1.05rem; line-height: 1; }
+      .panel { padding: .75rem; border-radius: .75rem; }
+      .labs-panel .panel-heading { align-items: center; gap: .45rem; margin-bottom: .6rem; }
+      .panel-heading-icon { width: 1.85rem; height: 1.85rem; flex-basis: 1.85rem; border-radius: .58rem; }
+      .panel h2 { font-size: .95rem; }
+      .list-count { padding: .25rem .42rem; font-size: .68rem; }
       .lab-toolbar { align-items: center; gap: .45rem; }
-      .lab-search-wrap input { min-height: 2.75rem; font-size: .875rem; }
+      .lab-search-wrap input { min-height: 2.5rem; font-size: .82rem; }
       .secondary-button .button-label { display: none; }
-      .secondary-button { width: 2.75rem; min-height: 2.75rem; padding: .5rem !important; }
-      .add-lab-trigger { min-height: 2.75rem; padding: .58rem .7rem !important; font-size: .875rem !important; }
-      .lab-card { gap: .65rem; padding: 1rem; }
-      .lab-icon { width: 2.35rem; height: 2.35rem; flex-basis: 2.35rem; border-radius: .65rem; }
-      .lab-card-copy { display: block; }
-      .lab-card h3 { max-width: 100%; margin-bottom: .25rem; font-size: 1rem; }
-      .lab-room-meta { font-size: .875rem; }
-      .lab-equipment-count { font-size: .75rem; }
+      .secondary-button { width: 2.5rem; min-height: 2.5rem; padding: .45rem !important; }
+      .add-lab-trigger { min-height: 2.5rem; padding: .5rem .62rem !important; font-size: .82rem !important; }
+      .lab-icon { width: 2rem; height: 2rem; flex-basis: 2rem; border-radius: .58rem; }
+      .lab-equipment-count { font-size: .68rem; }
     }
     @media(max-width: 480px) {
       .lab-toolbar { flex-wrap: wrap; }
       .lab-search-wrap { width: 100%; max-width: none; flex: 1 1 100%; }
     }
     @media(min-width: 640px) {
-      .overview-stat { padding: 1.25rem 1.5rem; }
-      .overview-stat-copy span { font-size: .875rem; }
-      .overview-stat-copy strong { font-size: 1.875rem; }
-      .overview-stat-icon { width: 3rem; height: 3rem; flex-basis: 3rem; font-size: 1.1rem; }
-      .panel { padding: 1.25rem; }
-      .panel h2 { font-size: 1.25rem; font-weight: 700; }
-      .panel-kicker { font-size: .75rem; }
-      .list-count { font-size: .875rem; font-weight: 600; }
-      .lab-search-wrap input { min-height: 3rem; font-size: .9375rem; }
-      .add-lab-trigger { min-height: 3rem; font-size: .9375rem !important; }
-      #refreshLabs.secondary-button { width: 3rem; height: 3rem; font-size: .9375rem !important; }
-      .lab-card { padding: 1.25rem; }
-      .lab-card h3 { font-size: 1.125rem; }
-      .lab-room-meta { font-size: .9375rem; }
-      .lab-equipment-count { font-size: .875rem; }
+      .labs-overview { gap: .6rem; margin-bottom: .7rem; }
+      .overview-stat { gap: .65rem; padding: .8rem 1rem; }
+      .overview-stat-copy span { font-size: .7rem; }
+      .overview-stat-copy strong { font-size: 1.55rem; }
+      .overview-stat-icon { width: 2.5rem; height: 2.5rem; flex-basis: 2.5rem; font-size: .95rem; }
+      .panel { padding: .9rem; }
+      .panel-heading, .labs-panel .panel-heading { gap: .55rem; margin-bottom: .75rem; }
+      .panel-heading-icon { width: 2rem; height: 2rem; flex-basis: 2rem; }
+      .panel h2 { font-size: 1.08rem; font-weight: 700; }
+      .panel-kicker { font-size: .7rem; }
+      .list-count { padding: .25rem .45rem; font-size: .72rem; font-weight: 600; }
+      .lab-toolbar { gap: .5rem; margin-bottom: .65rem; }
+      .lab-search-wrap input { min-height: 2.45rem; padding-left: 2.05rem; font-size: .8rem; }
+      .add-lab-trigger { min-height: 2.45rem; padding: .5rem .7rem !important; font-size: .78rem !important; }
+      #refreshLabs.secondary-button { width: 2.4rem; height: 2.4rem; min-height: 2.4rem; padding: .4rem !important; font-size: .8rem !important; }
+      .lab-list tbody td { padding: .7rem .9rem; }
+      .lab-name-cell { gap: .75rem; }
+      .lab-equipment-count { padding: .2rem .42rem; font-size: .7rem; }
+      .lab-menu-trigger { width: 1.9rem; height: 1.9rem; min-height: 1.9rem !important; }
+    }
+    @media(max-width: 640px) {
+      .lab-list,
+      .lab-list tbody { display: block; }
+      .lab-list thead { display: none; }
+      .lab-list tbody tr {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: .35rem .7rem;
+        padding: .7rem;
+        border-top: 1px solid var(--line);
+      }
+      .lab-list tbody tr:first-child { border-top: 0; }
+      .lab-list tbody td { padding: 0; }
+      .lab-list tbody td.lab-name-column { grid-column: 1; grid-row: 1; }
+      .lab-list tbody td.lab-room-column { grid-column: 1; grid-row: 2; }
+      .lab-list tbody td.lab-equipment-column { grid-column: 2; grid-row: 2; align-self: center; }
+      .lab-list tbody td.lab-actions-column { position: absolute; top: .65rem; right: .65rem; }
+      .lab-list tbody tr.has-no-equipment td { background: transparent; }
+      html.theme-light body.app-shell .lab-list tbody tr.has-no-equipment td { background: transparent; }
+      .lab-name-cell { padding-right: 2.5rem; }
+      .lab-room-meta { font-size: .75rem; }
     }
     @media(prefers-reduced-motion: reduce) {
       .computer-labs-page *, .overview-stat, .lab-card, .submit { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -637,13 +754,20 @@
             <button class="secondary-button" id="refreshLabs" type="button" aria-label="Refresh computer lab list" title="Refresh list"><i class="fa-solid fa-rotate" aria-hidden="true"></i><span class="button-label">Refresh</span></button>
           </div>
           <p id="formNotice" class="notice" role="status" aria-live="polite"></p>
-          <div id="labList" class="lab-list" role="region" aria-label="Computer lab list" aria-live="polite" aria-busy="true"><div class="empty"><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i><span>Loading computer labs…</span></div></div>
+          <table class="lab-list" aria-label="Computer lab list">
+            <thead id="labTableHeader" hidden>
+              <tr><th scope="col">Computer lab</th><th scope="col">Room / location</th><th scope="col">Linked equipment</th><th scope="col">Actions</th></tr>
+            </thead>
+            <tbody id="labList" aria-live="polite" aria-busy="true">
+              <tr><td colspan="4"><div class="empty"><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i><span>Loading computer labs…</span></div></td></tr>
+            </tbody>
+          </table>
           <div id="labFilterEmpty" class="empty" hidden><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>No labs match your search.</span></div>
         </section>
       </div>
       </section>
       <section id="laboratorySchedulesTabPanel" class="labs-tab-panel schedule-tab-panel" role="tabpanel" aria-labelledby="laboratorySchedulesTab" data-labs-panel="schedules" hidden>
-        <iframe id="laboratorySchedulesFrame" class="schedule-tab-frame" title="Laboratory schedules" data-src="/page/laboratory-schedules?embedded=standalone-v2&amp;ui=transparent-1" loading="lazy"></iframe>
+        <iframe id="laboratorySchedulesFrame" class="schedule-tab-frame" title="Laboratory schedules" data-src="/page/laboratory-schedules?embedded=standalone-v2&amp;ui=light-bg-7" loading="lazy"></iframe>
       </section>
     </div>
   </main>
@@ -728,6 +852,7 @@
     const addDialog = document.getElementById('addLabDialog');
     const addNotice = document.getElementById('addLabNotice');
     const labList = document.getElementById('labList');
+    const labTableHeader = document.getElementById('labTableHeader');
     const labSearch = document.getElementById('labSearch');
     const labCount = document.getElementById('labCount');
     const filterEmpty = document.getElementById('labFilterEmpty');
@@ -761,6 +886,8 @@
       target.className = 'notice error';
     };
     const setEmptyState = (iconClass, message, retry = false) => {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td'); cell.colSpan = 4;
       const empty = document.createElement('div'); empty.className = 'empty';
       const icon = document.createElement('i'); icon.className = iconClass; icon.setAttribute('aria-hidden', 'true');
       const text = document.createElement('span'); text.textContent = message;
@@ -770,7 +897,7 @@
         button.innerHTML = '<i class="fa-solid fa-rotate" aria-hidden="true"></i> Try again';
         empty.append(button);
       }
-      labList.replaceChildren(empty);
+      cell.append(empty); row.append(cell); labList.replaceChildren(row);
     };
     const refreshOverview = () => {
       const uniqueRooms = new Set();
@@ -813,38 +940,47 @@
       currentLabs = data;
       labsById.clear();
       labList.replaceChildren();
+      labTableHeader.hidden = currentLabs.length === 0;
       if (!currentLabs.length) {
         setEmptyState('fa-solid fa-building-circle-xmark', 'No computer labs have been added at this campus yet. Add one using Add Computer Lab.');
         refreshOverview(); applyLabSearch(); return;
       }
       currentLabs.forEach((lab) => {
-        const card = document.createElement('article'); card.className = 'lab-card';
-        const icon = document.createElement('div'); icon.className = 'lab-icon'; icon.innerHTML = '<i class="fa-solid fa-desktop"></i>';
-        const details = document.createElement('div'); details.className = 'lab-card-copy';
+        const card = document.createElement('tr'); card.className = 'lab-card';
+        const nameCell = document.createElement('td'); nameCell.className = 'lab-name-column';
+        const name = document.createElement('div'); name.className = 'lab-name-cell';
+        const icon = document.createElement('span'); icon.className = 'lab-icon'; icon.innerHTML = '<i class="fa-solid fa-desktop" aria-hidden="true"></i>';
         const title = document.createElement('h3'); title.textContent = lab.name;
+        name.append(icon, title); nameCell.append(name);
         const rooms = Array.isArray(lab.roomNumbers) && lab.roomNumbers.length ? lab.roomNumbers.join(', ') : 'Not specified';
         const equipmentCount = Math.max(0, Number(lab.equipmentCount) || 0);
-        const metadata = document.createElement('div'); metadata.className = 'lab-card-meta';
-        const roomMeta = document.createElement('span'); roomMeta.className = 'lab-room-meta'; roomMeta.textContent = rooms; roomMeta.title = rooms;
+        const roomCell = document.createElement('td'); roomCell.className = 'lab-room-column';
+        const roomMeta = document.createElement('span'); roomMeta.className = 'lab-room-meta'; roomMeta.title = rooms;
+        const roomIcon = document.createElement('i'); roomIcon.className = 'fa-solid fa-location-dot'; roomIcon.setAttribute('aria-hidden', 'true');
+        roomMeta.append(roomIcon, document.createTextNode(rooms));
+        roomCell.append(roomMeta);
+        const equipmentCell = document.createElement('td'); equipmentCell.className = 'lab-equipment-column';
         const equipmentMeta = document.createElement('span'); equipmentMeta.className = 'lab-equipment-count';
-        equipmentMeta.textContent = `${equipmentCount.toLocaleString()} equipment`;
+        const equipmentMetaIcon = document.createElement('i'); equipmentMetaIcon.className = 'fa-solid fa-desktop'; equipmentMetaIcon.setAttribute('aria-hidden', 'true');
+        equipmentMeta.append(equipmentMetaIcon, document.createTextNode(`${equipmentCount.toLocaleString()} equipment`));
         if (equipmentCount === 0) {
           card.classList.add('has-no-equipment');
           equipmentMeta.classList.add('is-zero');
           equipmentMeta.title = 'No equipment is linked to this lab';
         }
-        metadata.append(roomMeta, equipmentMeta);
-        details.append(title, metadata);
+        equipmentCell.append(equipmentMeta);
         const searchText = [lab.name, rooms].join(' ').toLocaleLowerCase();
         card.dataset.searchText = searchText;
         labsById.set(String(lab.id), lab);
+        const actionsCell = document.createElement('td'); actionsCell.className = 'lab-actions-column';
         const actions = document.createElement('div'); actions.className = 'lab-actions';
         const trigger = document.createElement('button'); trigger.className = 'lab-menu-trigger'; trigger.type = 'button'; trigger.dataset.labMenu = lab.id; trigger.setAttribute('aria-label', `Actions for ${lab.name}`); trigger.setAttribute('aria-haspopup', 'menu'); trigger.setAttribute('aria-expanded', 'false');
         trigger.innerHTML = '<i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>';
         const menu = document.createElement('div'); menu.className = 'lab-action-menu'; menu.dataset.labMenuPanel = lab.id; menu.setAttribute('role', 'menu'); menu.hidden = true;
         const editButton = document.createElement('button'); editButton.type = 'button'; editButton.dataset.labAction = 'edit'; editButton.dataset.labId = lab.id; editButton.setAttribute('role', 'menuitem'); editButton.innerHTML = '<i class="fa-solid fa-pen-to-square" aria-hidden="true"></i><span>Edit details</span>';
         const archiveButton = document.createElement('button'); archiveButton.type = 'button'; archiveButton.dataset.labAction = 'archive'; archiveButton.dataset.labId = lab.id; archiveButton.setAttribute('role', 'menuitem'); archiveButton.innerHTML = '<i class="fa-solid fa-box-archive" aria-hidden="true"></i><span>Archive lab</span>';
-        menu.append(editButton, archiveButton); actions.append(trigger, menu); card.append(icon, details, actions); labList.append(card);
+        menu.append(editButton, archiveButton); actions.append(trigger, menu); actionsCell.append(actions);
+        card.append(nameCell, roomCell, equipmentCell, actionsCell); labList.append(card);
       });
       refreshOverview(); applyLabSearch();
     };
@@ -1047,6 +1183,6 @@
       labList.querySelectorAll('.lab-card.menu-open').forEach((card) => card.classList.remove('menu-open'));
     });
   </script>
-  <script src="/js/sidebar-component.js?v=127" defer></script>
+  <script src="/js/sidebar-component.js?v=138" defer></script>
 </body>
 </html>

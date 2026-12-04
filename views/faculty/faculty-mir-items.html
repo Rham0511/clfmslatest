@@ -6,7 +6,7 @@
   <title>My MR Items | ComLab Faculty</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="/css/sidebar.css?v=91">
+  <link rel="stylesheet" href="/css/sidebar.css?v=102">
   <link rel="stylesheet" href="/css/faculty-portal.css?v=5">
   <link rel="stylesheet" href="/css/system-layout.css?v=8">
   <style>
@@ -20,6 +20,7 @@
       --mir-text: var(--app-text, #e6f5ec);
       --mir-muted: var(--app-text-secondary, #a7c5b4);
       --mir-accent: var(--app-accent, #16a36a);
+      --mir-grid-border: color-mix(in srgb, var(--mir-border) 38%, transparent);
       --mir-status-text: #86efac;
       --mir-warning: #fcd34d;
     }
@@ -61,6 +62,7 @@
     }
 
     .mir-table-panel {
+      margin-inline: .75rem;
       overflow: hidden;
       border: 1px solid var(--mir-border);
       border-radius: 1.25rem;
@@ -182,7 +184,9 @@
     .mir-table-scroll {
       width: 100%;
       min-width: 0;
-      overflow-x: auto;
+      max-height: min(65vh, 720px);
+      overflow: auto;
+      overscroll-behavior: contain;
     }
 
     .mir-table-scroll::-webkit-scrollbar {
@@ -220,15 +224,16 @@
       position: sticky;
       top: 0;
       z-index: 2;
-      border-bottom: 1px solid var(--mir-border);
+      border-bottom: 1px solid var(--mir-grid-border);
       background: var(--app-table-header-bg, #071a13);
       color: var(--mir-text);
       padding: .25rem .4rem;
       white-space: normal;
     }
 
-    .mir-table th + th {
-      border-left: 1px solid var(--mir-border);
+    .mir-table th + th,
+    .mir-table td + td {
+      border-left: 1px solid var(--mir-grid-border);
     }
 
     .mir-table th[aria-sort="ascending"],
@@ -275,7 +280,7 @@
     }
 
     .mir-table td {
-      border-bottom: 1px solid var(--mir-border);
+      border-bottom: 1px solid var(--mir-grid-border);
       padding: .8rem .65rem;
       overflow-wrap: anywhere;
       color: var(--mir-text);
@@ -316,7 +321,7 @@
 
     body.app-shell.system-layout-page .mir-table thead th {
       padding: .35rem .3rem !important;
-      border-color: var(--mir-border) !important;
+      border-color: var(--mir-grid-border) !important;
       background: var(--app-table-header-bg, #071a13) !important;
       color: var(--mir-text) !important;
       font-size: .75rem !important;
@@ -352,11 +357,15 @@
 
     body.app-shell.system-layout-page .mir-table tbody td {
       padding: .65rem .45rem !important;
-      border-color: var(--mir-border) !important;
+      border-color: var(--mir-grid-border) !important;
       color: var(--mir-text) !important;
       font-size: .84rem !important;
       line-height: 1.45 !important;
       overflow-wrap: anywhere !important;
+    }
+
+    html.theme-light body.app-shell.system-layout-page .mir-table :is(th, td) {
+      border-color: var(--mir-grid-border) !important;
     }
 
     .mir-item-name {
@@ -372,6 +381,20 @@
       color: var(--mir-muted);
       font-size: .68rem;
       font-weight: 600;
+    }
+
+    body.app-shell.system-layout-page .mir-table tbody .mir-location-lab {
+      display: block;
+      color: var(--mir-text);
+      font-weight: 700;
+    }
+
+    body.app-shell.system-layout-page .mir-table tbody .mir-location-room {
+      display: block;
+      margin-top: .08rem;
+      color: var(--mir-muted) !important;
+      font-size: .68rem !important;
+      line-height: 1.25;
     }
 
     .mir-pill {
@@ -394,6 +417,28 @@
       border-color: var(--mir-border);
       background: var(--app-nav-active-bg, #0d3525);
       color: var(--mir-status-text);
+    }
+
+    .mir-issued-by {
+      display: inline-flex;
+      max-width: 100%;
+      align-items: center;
+      border: 1px solid color-mix(in srgb, var(--mir-accent) 28%, var(--mir-border));
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--mir-accent) 10%, var(--mir-panel));
+      padding: .3rem .58rem;
+      color: var(--mir-status-text);
+      font-size: .72rem;
+      font-weight: 700;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .mir-issued-by.is-unavailable {
+      border-color: var(--mir-border);
+      background: var(--app-input-bg, var(--mir-panel));
+      color: var(--mir-muted);
+      font-weight: 600;
     }
 
     .mir-condition-note {
@@ -550,6 +595,14 @@
       padding: 1.15rem 1.25rem;
     }
 
+    .mir-modal-kicker {
+      color: var(--mir-accent);
+    }
+
+    .mir-modal-title {
+      color: var(--mir-text);
+    }
+
     .mir-modal-close {
       display: grid;
       width: 2.25rem;
@@ -575,6 +628,18 @@
     .mir-history-event {
       border-left: 2px solid var(--mir-accent);
       padding: .1rem 0 .25rem 1rem;
+    }
+
+    .mir-history-title {
+      color: var(--mir-text);
+    }
+
+    .mir-history-meta {
+      color: var(--mir-muted);
+    }
+
+    .mir-history-detail {
+      color: var(--mir-text);
     }
 
     .mir-history-event + .mir-history-event {
@@ -604,8 +669,46 @@
       background: var(--mir-toolbar);
     }
 
-    .mir-table-footer > span {
-      color: var(--mir-muted) !important;
+    .mir-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .3rem;
+    }
+
+    .mir-page-button {
+      min-width: 2.15rem;
+      min-height: 2.15rem;
+      border: 1px solid var(--mir-grid-border);
+      border-radius: .55rem;
+      background: var(--mir-panel);
+      padding: .35rem .6rem;
+      color: var(--mir-text);
+      font-size: .78rem;
+      font-weight: 700;
+      transition: border-color .16s ease, background .16s ease, color .16s ease;
+    }
+
+    .mir-page-button:not(:disabled):hover,
+    .mir-page-button[aria-current="page"] {
+      border-color: var(--mir-accent);
+      background: color-mix(in srgb, var(--mir-accent) 14%, var(--mir-panel));
+      color: var(--mir-status-text);
+    }
+
+    .mir-page-button:disabled {
+      cursor: not-allowed;
+      opacity: .42;
+    }
+
+    .mir-page-ellipsis {
+      padding-inline: .2rem;
+      color: var(--mir-muted);
+      font-size: .8rem;
+    }
+
+    html body.faculty-mir-items-page.app-shell.system-layout-page .mir-table :is(th, td) {
+      border: 0 !important;
     }
 
     @keyframes mirMenuIn {
@@ -681,70 +784,17 @@
     }
 
     @media (max-width: 760px) {
-      .mir-table-scroll {
-        overflow: visible;
+      body.app-shell.system-layout-page .mir-table {
+        min-width: 760px !important;
       }
 
-      body.app-shell.system-layout-page .mir-table,
-      body.app-shell.system-layout-page .mir-table tbody {
-        display: block !important;
-        width: 100% !important;
+      .mir-table-footer {
+        justify-content: center;
       }
 
-      body.app-shell.system-layout-page .mir-table thead {
-        display: none !important;
-      }
-
-      body.app-shell.system-layout-page .mir-table tbody tr.mir-data-row {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        margin: 0 .65rem .75rem;
-        overflow: hidden;
-        border: 1px solid var(--mir-border);
-        border-radius: .9rem;
-        background: var(--mir-panel);
-        box-shadow: 0 8px 20px rgba(0, 0, 0, .14);
-      }
-
-      body.app-shell.system-layout-page .mir-table tbody tr.mir-data-row td {
-        display: grid !important;
-        min-width: 0;
-        grid-template-columns: minmax(0, 1fr);
-        align-content: start;
-        gap: .28rem;
-        border-bottom: 1px solid var(--mir-border);
-        padding: .65rem .7rem !important;
-        text-align: left;
-        color: var(--mir-text);
-      }
-
-      body.app-shell.system-layout-page .mir-table tbody tr.mir-data-row td:first-child {
-        grid-column: 1 / -1;
-      }
-
-      body.app-shell.system-layout-page .mir-table tbody tr.mir-data-row td::before {
-        content: attr(data-label);
-        color: var(--mir-muted);
-        font-size: .66rem;
-        font-weight: 800;
-        letter-spacing: .045em;
-        line-height: 1.2;
-        text-transform: uppercase;
-      }
-
-      body.app-shell.system-layout-page .mir-table tbody tr.mir-data-row td:last-child {
-        grid-column: 2;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-      }
-
-      body.app-shell.system-layout-page .mir-table tbody tr.mir-empty-row {
-        display: block !important;
-      }
-
-      body.app-shell.system-layout-page .mir-table tbody tr.mir-empty-row td {
-        display: block !important;
-        padding: 2rem 1rem !important;
+      .mir-pagination {
+        order: 2;
+        width: 100%;
       }
     }
 
@@ -823,7 +873,7 @@
                   <th scope="col" aria-sort="none"><button class="mir-sort-button" type="button" data-sort="location" aria-label="Sort by location">Location <i class="fas fa-sort text-[10px]" aria-hidden="true"></i></button></th>
                   <th scope="col" aria-sort="none"><button class="mir-sort-button" type="button" data-sort="status" aria-label="Sort by status">Status <i class="fas fa-sort text-[10px]" aria-hidden="true"></i></button></th>
                   <th scope="col" aria-sort="descending"><button class="mir-sort-button" type="button" data-sort="assignedAt">MR date <i class="fas fa-sort-down text-[10px]" aria-hidden="true"></i></button></th>
-                  <th scope="col" aria-sort="none"><button class="mir-sort-button" type="button" data-sort="assignedBy">Issued by <i class="fas fa-sort text-[10px]" aria-hidden="true"></i></button></th>
+                  <th scope="col">Issued by</th>
                   <th scope="col" class="mir-actions-heading">Actions</th>
               </tr>
             </thead>
@@ -834,7 +884,7 @@
         </div>
         <div class="mir-table-footer flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3">
           <p id="mirResultCount" class="mir-summary" aria-live="polite"><i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i>Loading your MR items...</p>
-          <span class="text-[.68rem] font-semibold uppercase tracking-[.12em] text-slate-600">MR accountability</span>
+          <nav id="mirPagination" class="mir-pagination" aria-label="MR items pagination"></nav>
         </div>
       </section>
     </main>
@@ -861,6 +911,8 @@
       items: [],
       sortKey: 'assignedAt',
       sortDirection: 'descending',
+      page: 1,
+      pageSize: 10,
       returnFocus: null,
       activeMenu: null,
       activeTrigger: null
@@ -870,6 +922,7 @@
     const mirCategory = document.getElementById('mirCategory');
     const clearMirSearch = document.getElementById('clearMirSearch');
     const mirResultCount = document.getElementById('mirResultCount');
+    const mirPagination = document.getElementById('mirPagination');
     const mirActionModal = document.getElementById('mirActionModal');
     const mirModalTitle = document.getElementById('mirModalTitle');
     const mirModalBody = document.getElementById('mirModalBody');
@@ -927,11 +980,43 @@
     function normalizeComLabLocation(value) {
       const location = String(value || '').trim();
       const match = location.match(/^lab\s*([12])$/i);
-      return match ? `COMLAB${match[1]}` : location;
+      return match ? `COMLAB ${match[1]}` : location;
     }
 
     function itemLocation(item) {
       return normalizeComLabLocation(item.laboratoryRoom || item.location || item.campus || '');
+    }
+
+    function getMirLocationParts(item) {
+      const location = itemLocation(item);
+      const match = location.match(/^(.*?)\s*[—–-]\s*(room\b.*)$/i);
+      if (!match) return { laboratory: normalizeComLabLocation(location), room: '' };
+      return {
+        laboratory: normalizeComLabLocation(match[1]),
+        room: match[2].trim()
+      };
+    }
+
+    function createMirLocationCell(item) {
+      const cell = document.createElement('td');
+      cell.className = 'mir-location-cell';
+      const { laboratory, room } = getMirLocationParts(item);
+      if (!laboratory) {
+        cell.textContent = '—';
+        return cell;
+      }
+
+      const laboratoryElement = document.createElement('span');
+      laboratoryElement.className = 'mir-location-lab';
+      laboratoryElement.textContent = laboratory;
+      cell.append(laboratoryElement);
+      if (room) {
+        const roomElement = document.createElement('span');
+        roomElement.className = 'mir-location-room';
+        roomElement.textContent = room;
+        cell.append(roomElement);
+      }
+      return cell;
     }
 
     function itemCondition(item) {
@@ -1098,7 +1183,7 @@
         .filter((item) => !category || String(item.category || '').toLocaleLowerCase() === category)
         .filter((item) => !query || [
           item.name, item.equipmentId, item.category, item.serialNumber, itemLocation(item),
-          itemCondition(item), item.assignedAt, item.assignedBy
+          itemCondition(item), item.assignedAt, 'Supply Office'
         ].some((value) => String(value || '').toLocaleLowerCase().includes(query)))
         .sort((first, second) => {
           const firstValue = valueForSort(first, mirState.sortKey);
@@ -1125,9 +1210,59 @@
       row.append(cell);
     }
 
+    function renderMirPagination(totalItems) {
+      const pageCount = Math.ceil(totalItems / mirState.pageSize);
+      mirState.page = Math.min(mirState.page, Math.max(pageCount, 1));
+      mirPagination.replaceChildren();
+
+      const addButton = (label, page, { disabled = false, ariaLabel = label } = {}) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'mir-page-button';
+        button.textContent = label;
+        button.dataset.page = String(page);
+        button.disabled = disabled || pageCount <= 1;
+        button.setAttribute('aria-label', ariaLabel);
+        if (page === mirState.page && label === String(page)) button.setAttribute('aria-current', 'page');
+        mirPagination.append(button);
+      };
+
+      addButton('Previous', mirState.page - 1, {
+        disabled: mirState.page <= 1,
+        ariaLabel: 'Go to previous page'
+      });
+
+      const visiblePages = new Set([1]);
+      if (pageCount > 1) visiblePages.add(pageCount);
+      for (let page = Math.max(1, mirState.page - 2); page <= Math.min(pageCount, mirState.page + 2); page += 1) {
+        visiblePages.add(page);
+      }
+      let previousPage = 0;
+      [...visiblePages].sort((first, second) => first - second).forEach((page) => {
+        if (previousPage && page - previousPage > 1) {
+          const ellipsis = document.createElement('span');
+          ellipsis.className = 'mir-page-ellipsis';
+          ellipsis.textContent = '…';
+          ellipsis.setAttribute('aria-hidden', 'true');
+          mirPagination.append(ellipsis);
+        }
+        addButton(String(page), page, { disabled: page === mirState.page });
+        previousPage = page;
+      });
+
+      addButton('Next', mirState.page + 1, {
+        disabled: mirState.page >= pageCount,
+        ariaLabel: 'Go to next page'
+      });
+    }
+
     function renderMirItems() {
       closeActionMenus();
-      const items = visibleMirItems();
+      const filteredItems = visibleMirItems();
+      const pageCount = Math.ceil(filteredItems.length / mirState.pageSize);
+      mirState.page = Math.min(mirState.page, Math.max(pageCount, 1));
+      const startIndex = (mirState.page - 1) * mirState.pageSize;
+      const items = filteredItems.slice(startIndex, startIndex + mirState.pageSize);
       mirRows.replaceChildren();
 
       if (!items.length) {
@@ -1168,7 +1303,7 @@
           }
           row.append(nameCell);
           addMirCell(row, item.serialNumber);
-          addMirCell(row, itemLocation(item));
+          row.append(createMirLocationCell(item));
           const conditionCell = document.createElement('td');
           const condition = document.createElement('span');
           condition.className = 'mir-pill mir-pill--status';
@@ -1187,8 +1322,8 @@
           addMirCell(row, formatMirDate(item.assignedAt));
           const assignerCell = document.createElement('td');
           const assigner = document.createElement('span');
-          assigner.className = 'mir-pill';
-          assigner.textContent = displayValue(item.assignedBy);
+          assigner.className = 'mir-issued-by';
+          assigner.textContent = 'Supply Office';
           assignerCell.append(assigner);
           row.append(assignerCell);
 
@@ -1239,11 +1374,16 @@
       }
 
       const total = mirState.items.length;
+      const visibleStart = filteredItems.length ? startIndex + 1 : 0;
+      const visibleEnd = Math.min(startIndex + items.length, filteredItems.length);
       mirResultCount.replaceChildren();
       const resultIcon = document.createElement('i');
       resultIcon.className = 'fas fa-circle text-[7px]';
       resultIcon.setAttribute('aria-hidden', 'true');
-      mirResultCount.append(resultIcon, document.createTextNode(`Showing ${items.length} of ${total} MR item${total === 1 ? '' : 's'}`));
+      const rangeText = `Showing ${visibleStart}–${visibleEnd} of ${filteredItems.length} MR item${filteredItems.length === 1 ? '' : 's'}`;
+      const totalText = filteredItems.length === total ? '' : ` · ${total} total`;
+      mirResultCount.append(resultIcon, document.createTextNode(`${rangeText}${totalText}`));
+      renderMirPagination(filteredItems.length);
       clearMirSearch.classList.toggle('hidden', !mirSearch.value);
     }
 
@@ -1265,12 +1405,28 @@
       });
     }
 
-    mirSearch.addEventListener('input', renderMirItems);
-    mirCategory.addEventListener('change', renderMirItems);
+    mirSearch.addEventListener('input', () => {
+      mirState.page = 1;
+      renderMirItems();
+    });
+    mirCategory.addEventListener('change', () => {
+      mirState.page = 1;
+      renderMirItems();
+    });
     clearMirSearch.addEventListener('click', () => {
       mirSearch.value = '';
       mirSearch.focus();
+      mirState.page = 1;
       renderMirItems();
+    });
+    mirPagination.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-page]');
+      if (!button || button.disabled) return;
+      const page = Number(button.dataset.page);
+      if (!Number.isSafeInteger(page) || page < 1) return;
+      mirState.page = page;
+      renderMirItems();
+      mirRows.closest('.mir-table-scroll')?.scrollTo({ top: 0, behavior: 'smooth' });
     });
     mirSortButtons.forEach((button) => {
       button.addEventListener('click', () => {
@@ -1279,6 +1435,7 @@
           ? (mirState.sortDirection === 'ascending' ? 'descending' : 'ascending')
           : ['location', 'status'].includes(key) ? 'descending' : 'ascending';
         mirState.sortKey = key;
+        mirState.page = 1;
         updateSortIndicators();
         renderMirItems();
       });
@@ -1360,6 +1517,6 @@
     loadMirItems();
   </script>
   <script src="/js/student-sidebar-config.js?v=30" defer></script>
-  <script src="/js/sidebar-component.js?v=127" defer></script>
+  <script src="/js/sidebar-component.js?v=138" defer></script>
 </body>
 </html>

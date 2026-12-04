@@ -1,4 +1,3 @@
-import { Op } from "sequelize";
 import { User } from "../models/userModel.js";
 import { UserNotification, ensureUserNotificationTable } from "../models/userNotificationModel.js";
 import { getNotificationSourceKey, syncCurrentUserNotifications } from "../utils/userNotifications.js";
@@ -72,23 +71,6 @@ export const markUserNotificationRead = async (req, res) => {
   } catch (error) {
     console.error("Failed to mark user notification as read.", error);
     return res.status(500).json({ error: "Failed to update notification." });
-  }
-};
-
-export const markAllUserNotificationsRead = async (req, res) => {
-  const userId = getUserId(req);
-  if (!userId) return res.status(401).json({ error: "Please log in to update notifications." });
-
-  try {
-    await ensureUserNotificationTable();
-    const [updatedCount] = await UserNotification.update(
-      { readAt: new Date() },
-      { where: { recipientUserId: userId, readAt: { [Op.is]: null }, hiddenAt: null, deletedAt: null } }
-    );
-    return res.json({ success: true, updatedCount });
-  } catch (error) {
-    console.error("Failed to mark all user notifications as read.", error);
-    return res.status(500).json({ error: "Failed to update notifications." });
   }
 };
 

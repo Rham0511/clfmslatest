@@ -104,6 +104,7 @@ html body.laboratory-schedules-page .schedule-calendar-scroll {
   overflow-x: auto;
   overflow-y: auto !important;
   overscroll-behavior: contain;
+  scroll-behavior: smooth;
   scrollbar-gutter: stable both-edges;
   scrollbar-width: thin;
   scrollbar-color: #318451 #071910;
@@ -409,7 +410,931 @@ html body.laboratory-schedules-page .schedule-calendar-empty.is-error::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html body.laboratory-schedules-page .schedule-calendar-scroll {
+    scroll-behavior: auto !important;
+  }
+
   html body.laboratory-schedules-page .schedule-calendar-empty.is-loading::before {
     animation-duration: 2.5s;
+  }
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-manager-icon {
+  border-color: #cfe3d3;
+  background: linear-gradient(145deg, #e1f3e5, #cce8d3);
+  color: #18733b;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+
+html.theme-light body.laboratory-schedules-page .main-container,
+html.theme-light body.laboratory-schedules-page .page-content {
+  background: #f4f7f5 !important;
+}
+
+html.theme-light body.laboratory-schedules-page.schedule-embedded,
+html.theme-light body.laboratory-schedules-page.schedule-embedded .main-container,
+html.theme-light body.laboratory-schedules-page.schedule-embedded .page-content,
+html.theme-light body.laboratory-schedules-page.schedule-embedded .schedule-manager-card {
+  background: #fff !important;
+  background-image: none !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page.schedule-embedded,
+html.theme-light body.app-shell.laboratory-schedules-page.schedule-embedded > .main-container.theme-light,
+html.theme-light body.app-shell.laboratory-schedules-page.schedule-embedded > .main-container.theme-light > .page-content {
+  background: #fff !important;
+  background-color: #fff !important;
+  background-image: none !important;
+}
+
+/* The shared light-theme :is() card rule contains IDs, so this reset must outrank it. */
+html body.app-shell.laboratory-schedules-page.schedule-embedded > .main-container > .page-content > .schedule-manager-card.card:not(#systemAuditPanel) {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+
+html.theme-light body.laboratory-schedules-page:not(.schedule-embedded) .schedule-manager-card {
+  border-color: #dce5df !important;
+  background: #ffffff !important;
+  box-shadow: 0 8px 24px rgba(31, 55, 37, .07) !important;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-manager-eyebrow,
+html.theme-light body.laboratory-schedules-page .schedule-manager-hours i {
+  color: #267343;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-manager-heading .schedule-manager-title,
+html.theme-light body.laboratory-schedules-page .schedule-manager-title {
+  color: #1d3325;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-manager-description {
+  color: #5b6b60;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-manager-hours {
+  border-color: #d7e5d9;
+  background: #f5faf6;
+  color: #506356;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-toolbar {
+  border-color: #d9e5db;
+  background: #f1f7f2;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-filter-group,
+html.theme-light body.laboratory-schedules-page .schedule-count {
+  color: #48604f;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-filter {
+  border-color: #cad9cd;
+  background-color: #fff;
+  color: #26392c;
+  color-scheme: light;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-filter:focus-visible,
+html.theme-light body.laboratory-schedules-page .schedule-lab-filter:focus-visible {
+  outline: 2px solid #27834a;
+  outline-offset: 2px;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-lab-filters {
+  border-color: #d0ded3;
+  background: #e7f0e9;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-lab-filter {
+  color: #4b5e50;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-lab-filter:hover,
+html.theme-light body.laboratory-schedules-page .schedule-lab-filter.is-active {
+  border-color: #c2dfca;
+  background: #d9ecde;
+  color: #155e32;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75);
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-calendar-scroll {
+  border-color: #cedbd1;
+  background: #fff;
+  box-shadow: 0 5px 16px rgba(30, 55, 37, .08);
+  scrollbar-color: #9ab8a1 #fff !important;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-calendar-scroll::-webkit-scrollbar-track {
+  border-color: #fff !important;
+  background: #fff !important;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-calendar-scroll::-webkit-scrollbar-thumb {
+  border-color: #fff !important;
+  background: #9ab8a1 !important;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-calendar-scroll::-webkit-scrollbar-thumb:hover {
+  background: #6f9c79 !important;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-calendar-header {
+  border-bottom-color: #d5e0d7;
+  background: linear-gradient(180deg, #f1f6f2, #e7efe9);
+  box-shadow: 0 3px 8px rgba(30, 55, 37, .06);
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-calendar-header .schedule-calendar-day-heading:first-child {
+  background: #e8f1ea;
+  box-shadow: 1px 0 #d5e0d7;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-calendar-day-heading {
+  border-left-color: #d7e2d9;
+  color: #3c5142;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-calendar-day-heading.is-today {
+  background: #def0e2;
+  color: #176536;
+  box-shadow: inset 0 -2px #4b9b61;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-calendar-time {
+  border-top-color: #e4ebe5;
+  background: #f3f7f4;
+  color: #526357;
+  box-shadow: 1px 0 #d9e3dc;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-day-column {
+  border-left-color: #e0e8e2;
+  background-color: #fff;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--schedule-row-height, 40px) - 1px),
+    #e8eee9 calc(var(--schedule-row-height, 40px) - 1px),
+    #e8eee9 var(--schedule-row-height, 40px)
+  ) !important;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-day-column:nth-of-type(even) {
+  background-color: #f9fbf9;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-day-column.is-today {
+  background-color: #f0f8f1;
+  box-shadow: inset 1px 0 #d1e8d6, inset -1px 0 #d1e8d6;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-event {
+  box-shadow: 0 3px 8px rgba(31, 41, 55, .15), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-event:hover,
+html.theme-light body.laboratory-schedules-page .schedule-event:focus-visible {
+  outline-color: #176536;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-calendar-empty {
+  border-color: #d3e2d6;
+  background: #f7faf7;
+  color: #526357;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-calendar-empty.is-error {
+  border-color: #efb8b8;
+  background: #fff7f7;
+  color: #9f2424;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-calendar-empty.is-error::before {
+  background: #fee2e2;
+  color: #b42323;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-toolbar .schedule-manager-button {
+  border-color: #15803d !important;
+  background: linear-gradient(135deg, #16a34a, #15803d) !important;
+  color: #fff !important;
+  box-shadow: 0 5px 12px rgba(21, 128, 61, .2);
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-toolbar .schedule-manager-button:hover:not(:disabled) {
+  border-color: #166534 !important;
+  background: linear-gradient(135deg, #15803d, #166534) !important;
+  box-shadow: 0 7px 16px rgba(21, 128, 61, .26);
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-lab-filter.is-active {
+  border-color: #15803d;
+  background: #15803d;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(21, 128, 61, .18);
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-lab-filter:not(.is-active):hover {
+  border-color: #c2dfca;
+  background: #f4faf5;
+  color: #155e32;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-count {
+  padding: .35rem .65rem;
+  border: 1px solid #d5e3d8;
+  border-radius: 999px;
+  background: #fff;
+}
+
+html body.laboratory-schedules-page .schedule-overview-grid {
+  display: none !important;
+}
+
+html body.laboratory-schedules-page .schedule-overview-item {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 3.4rem;
+  grid-template-columns: 1.8rem minmax(0, 1fr) auto;
+  grid-template-rows: auto;
+  align-items: center;
+  gap: .05rem .55rem;
+  padding: .45rem .65rem;
+  overflow: hidden;
+  border: 1px solid rgba(110, 231, 183, .16);
+  border-radius: 13px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(34, 197, 94, .09), transparent 58%),
+    linear-gradient(145deg, rgba(15, 36, 27, .96), rgba(8, 28, 20, .96));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035);
+  animation: schedule-summary-enter .35s ease both;
+}
+
+html body.laboratory-schedules-page .schedule-overview-item:nth-child(2) { animation-delay: 35ms; }
+html body.laboratory-schedules-page .schedule-overview-item:nth-child(3) { animation-delay: 70ms; }
+html body.laboratory-schedules-page .schedule-overview-item:nth-child(4) { animation-delay: 105ms; }
+
+html body.laboratory-schedules-page .schedule-overview-icon {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  grid-column: 1;
+  grid-row: 1;
+  place-items: center;
+  border: 1px solid rgba(74, 222, 128, .18);
+  border-radius: 10px;
+  background: rgba(34, 197, 94, .1);
+  color: #4ade80;
+  font-size: .76rem;
+}
+
+html body.laboratory-schedules-page .schedule-overview-label {
+  grid-column: 2;
+  grid-row: 1;
+  overflow: hidden;
+  color: #b7cfc0;
+  font-size: .72rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html body.laboratory-schedules-page .schedule-overview-value {
+  grid-column: 3;
+  grid-row: 1;
+  margin: 0;
+  color: #f0fdf4;
+  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+html body.laboratory-schedules-page .schedule-overview-note {
+  display: none;
+}
+
+html body.laboratory-schedules-page .schedule-overview-grid[aria-busy="true"] .schedule-overview-value {
+  color: transparent;
+  border-radius: 5px;
+  background: linear-gradient(100deg, rgba(74, 222, 128, .08) 25%, rgba(74, 222, 128, .22) 50%, rgba(74, 222, 128, .08) 75%);
+  background-size: 200% 100%;
+  animation: schedule-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+html body.laboratory-schedules-page .schedule-day-column::before {
+  position: absolute;
+  z-index: 1;
+  top: calc((var(--schedule-hover-row, 1) - 1) * var(--schedule-row-height, 40px));
+  right: 0;
+  left: 0;
+  height: var(--schedule-row-height, 40px);
+  background: rgba(74, 222, 128, .07);
+  box-shadow: inset 0 1px rgba(74, 222, 128, .2), inset 0 -1px rgba(74, 222, 128, .2);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease;
+}
+
+html body.laboratory-schedules-page .schedule-day-column:hover::before {
+  opacity: 1;
+}
+
+html body.laboratory-schedules-page .schedule-event {
+  border-radius: 16px !important;
+  border-left-width: 4px !important;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .15) !important;
+  transform-origin: center;
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease !important;
+}
+
+html body.laboratory-schedules-page .schedule-event:hover,
+html body.laboratory-schedules-page .schedule-event:focus-visible {
+  z-index: 5;
+  outline-offset: 2px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .2) !important;
+  transform: translateY(-2px) scale(1.01);
+}
+
+html body.laboratory-schedules-page .schedule-event:active {
+  transform: scale(.985);
+}
+
+html body.laboratory-schedules-page .schedule-event-subject {
+  display: flex !important;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: initial;
+}
+
+html body.laboratory-schedules-page .schedule-event-subject-icon {
+  flex: 0 0 auto;
+  color: inherit !important;
+  font-size: .7rem;
+  opacity: .8;
+}
+
+html body.laboratory-schedules-page .schedule-event-subject-label {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-overflow: ellipsis;
+}
+
+html body.laboratory-schedules-page .schedule-event--compact .schedule-event-subject-label {
+  -webkit-line-clamp: 1;
+}
+
+html body.laboratory-schedules-page .schedule-event--compact .schedule-event-meta {
+  gap: 0;
+  font-size: .64rem;
+  line-height: 1.1;
+}
+
+html body.laboratory-schedules-page .schedule-event--compact .schedule-event-instructor {
+  font-size: .62rem !important;
+}
+
+html body.laboratory-schedules-page .schedule-event--compact .schedule-event-location {
+  display: none;
+}
+
+html body.laboratory-schedules-page .schedule-event--compact {
+  gap: .08rem !important;
+  padding: .18rem .35rem !important;
+}
+
+html body.laboratory-schedules-page .schedule-event--compact .schedule-event-subject {
+  font-size: .82rem !important;
+  line-height: 1.05 !important;
+}
+
+html body.laboratory-schedules-page .schedule-event--compact .schedule-event-time {
+  font-size: .64rem !important;
+}
+
+html body.laboratory-schedules-page .schedule-event--compact .schedule-event-location {
+  display: block;
+  overflow: hidden;
+  font-size: .56rem !important;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html body.laboratory-schedules-page .schedule-event--very-compact .schedule-event-location {
+  display: none;
+}
+
+html body.laboratory-schedules-page .schedule-calendar-empty {
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(34, 197, 94, .08), transparent 68%),
+    rgba(7, 25, 16, .9);
+}
+
+html body.laboratory-schedules-page .schedule-calendar-empty.is-loading {
+  display: block;
+  min-height: 12rem;
+  padding: .85rem;
+  border: 0;
+  background: transparent;
+}
+
+html body.laboratory-schedules-page .schedule-calendar-empty.is-loading::before {
+  display: none;
+}
+
+html body.laboratory-schedules-page .schedule-calendar-skeleton {
+  display: grid;
+  height: 100%;
+  min-height: 10rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .55rem;
+}
+
+html body.laboratory-schedules-page .schedule-skeleton-column {
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
+  gap: .5rem;
+}
+
+html body.laboratory-schedules-page .schedule-skeleton-block {
+  align-self: stretch;
+  border: 1px solid rgba(74, 222, 128, .08);
+  border-radius: 12px;
+  background: linear-gradient(100deg, rgba(74, 222, 128, .045) 25%, rgba(74, 222, 128, .11) 50%, rgba(74, 222, 128, .045) 75%);
+  background-size: 200% 100%;
+  animation: schedule-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+html body.laboratory-schedules-page .schedule-empty-content {
+  display: grid;
+  justify-items: center;
+  gap: .45rem;
+  max-width: 22rem;
+  text-align: center;
+}
+
+html body.laboratory-schedules-page .schedule-empty-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: .1rem;
+  place-items: center;
+  border: 1px solid rgba(74, 222, 128, .2);
+  border-radius: 14px;
+  background: rgba(34, 197, 94, .1);
+  color: #4ade80;
+}
+
+html body.laboratory-schedules-page .schedule-empty-title {
+  margin: 0;
+  color: #e8f7ed;
+  font-size: .95rem;
+  font-weight: 750;
+}
+
+html body.laboratory-schedules-page .schedule-empty-description {
+  margin: 0;
+  color: #a7c3b2;
+  font-size: .76rem;
+  line-height: 1.45;
+}
+
+html body.laboratory-schedules-page .schedule-empty-cta {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  margin-top: .25rem;
+  padding: .45rem .8rem;
+  border: 1px solid #16a34a;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+
+html body.laboratory-schedules-page .schedule-empty-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 7px 16px rgba(22, 163, 74, .22);
+  filter: brightness(1.05);
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-overview-item {
+  border-color: #d7e5da;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(22, 163, 74, .055), transparent 58%),
+    linear-gradient(145deg, #fff, #f8fbf8);
+  box-shadow: 0 5px 15px rgba(31, 55, 37, .055);
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-overview-icon {
+  border-color: #c9e2d0;
+  background: #eef8f0;
+  color: #15803d;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-overview-label {
+  color: #475b4c;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-overview-value {
+  color: #173d27;
+}
+
+html body.app-shell.laboratory-schedules-page #scheduleDetailsModal {
+  background-color: transparent !important;
+  backdrop-filter: blur(5px) !important;
+}
+
+html body.app-shell.laboratory-schedules-page #scheduleDetailsModal > section {
+  display: flex !important;
+  flex-direction: column !important;
+  width: min(42rem, calc(100vw - 2rem)) !important;
+  max-width: 42rem !important;
+  max-height: calc(100vh - 3rem) !important;
+  max-height: calc(100dvh - 3rem) !important;
+  overflow: hidden !important;
+  padding: 1.5rem !important;
+  border-color: #294536 !important;
+  border-radius: 1.25rem !important;
+  background: #0d1712 !important;
+  color: #e2e8f0 !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .38) !important;
+}
+
+html body.app-shell.laboratory-schedules-page #scheduleDetailsModal #scheduleDetailsList {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: .6rem !important;
+  margin-top: 1rem !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: .25rem;
+}
+
+html body.app-shell.laboratory-schedules-page #scheduleDetailsModal #scheduleDetailsList > div {
+  display: grid !important;
+  grid-template-columns: minmax(5rem, .8fr) minmax(0, 1.5fr) !important;
+  align-items: center;
+  gap: .45rem !important;
+  padding: .55rem .7rem !important;
+  border: 1px solid rgba(148, 163, 184, .18) !important;
+  border-radius: .8rem;
+  background: rgba(148, 163, 184, .045);
+}
+
+html body.app-shell.laboratory-schedules-page #scheduleDetailsModal #scheduleDetailsList dt {
+  color: #9fb3a7;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+html body.app-shell.laboratory-schedules-page #scheduleDetailsModal #scheduleDetailsList dd {
+  margin: 0 !important;
+  overflow-wrap: anywhere;
+  font-size: .875rem;
+  line-height: 1.35;
+}
+
+html body.app-shell.laboratory-schedules-page #scheduleDetailsModal .schedule-details-actions {
+  flex: 0 0 auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  margin-top: 1rem !important;
+  padding-top: 1rem !important;
+}
+
+html body.app-shell.laboratory-schedules-page #scheduleDetailsAdminActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+  grid-column: 1 / -1;
+  margin-bottom: .15rem;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleDetailsModal > section {
+  border-color: #dce5df !important;
+  background-color: #fff !important;
+  color: #1f2937 !important;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, .18) !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleDetailsModal #scheduleDetailsTitle,
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleDetailsModal #scheduleDetailsList dd {
+  color: #1f2937 !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleDetailsModal #scheduleDetailsLab {
+  color: #15803d !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleDetailsModal #scheduleDetailsList dt {
+  color: #64748b !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleDetailsModal #scheduleDetailsList > div {
+  border-color: #e2e8f0 !important;
+  background: #f8fafc !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleDetailsModal #scheduleDetailsList dt {
+  color: #64748b !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleDetailsModal .schedule-details-actions {
+  border-color: #e5e7eb !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleDetailsModal .schedule-details-button {
+  border-color: #a8cfb4 !important;
+  background: #f0fdf4 !important;
+  color: #166534 !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleDetailsModal .schedule-details-button i {
+  color: #16a34a !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleDetailsModal .schedule-details-button:hover {
+  border-color: #16a34a !important;
+  background: #e2f3e8 !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleDetailsModal .schedule-details-button--danger {
+  border-color: #fecaca !important;
+  background: #fff1f2 !important;
+  color: #b91c1c !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleDetailsModal .schedule-details-button--danger i,
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleDetailsModal .schedule-details-button--danger:hover {
+  color: #b91c1c !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleDetailsModal .schedule-details-button--danger:hover {
+  border-color: #f87171 !important;
+  background: #ffe4e6 !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleDetailsModal .schedule-details-button--primary {
+  border-color: #15803d !important;
+  background: #15803d !important;
+  color: #fff !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleDetailsModal .schedule-details-button--primary i {
+  color: #fff !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleDetailsModal .schedule-details-button--primary:hover {
+  border-color: #166534 !important;
+  background: #166534 !important;
+}
+
+html body.app-shell.laboratory-schedules-page #scheduleDetailsModal .schedule-details-button--danger {
+  border-color: rgba(248, 113, 113, .4) !important;
+  background: rgba(127, 29, 29, .28) !important;
+  color: #fecaca !important;
+}
+
+html body.app-shell.laboratory-schedules-page #scheduleDetailsModal .schedule-details-button--danger i {
+  color: #fca5a5 !important;
+}
+
+html body.app-shell.laboratory-schedules-page #scheduleDetailsModal .schedule-details-button--danger:hover {
+  border-color: rgba(248, 113, 113, .7) !important;
+  background: rgba(153, 27, 27, .42) !important;
+}
+
+@media (max-width: 640px) {
+  html body.app-shell.laboratory-schedules-page #scheduleDetailsModal > section {
+    width: calc(100vw - 2rem) !important;
+    max-height: calc(100vh - 3rem) !important;
+    max-height: calc(100dvh - 3rem) !important;
+    padding: 1rem !important;
+  }
+
+  html body.app-shell.laboratory-schedules-page #scheduleDetailsModal #scheduleDetailsList {
+    grid-template-columns: 1fr !important;
+  }
+
+  html body.app-shell.laboratory-schedules-page #scheduleDetailsModal .schedule-details-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  html body.app-shell.laboratory-schedules-page #scheduleDetailsModal .schedule-details-actions > button:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-overview-note {
+  color: #6b7f70;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-day-column::before {
+  background: rgba(22, 163, 74, .07);
+  box-shadow: inset 0 1px rgba(22, 163, 74, .18), inset 0 -1px rgba(22, 163, 74, .18);
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-calendar-empty {
+  border-color: #d1e4d5;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(22, 163, 74, .06), transparent 68%),
+    #f9fcf9;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-empty-title {
+  color: #1d3524;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-empty-description {
+  color: #586d5e;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-empty-icon {
+  border-color: #c9e2d0;
+  background: #eef8f0;
+  color: #15803d;
+}
+
+html.theme-light body.laboratory-schedules-page .schedule-calendar-skeleton .schedule-skeleton-block {
+  border-color: #e2ece4;
+  background: linear-gradient(100deg, #f0f6f1 25%, #e4f0e6 50%, #f0f6f1 75%);
+  background-size: 200% 100%;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleModal.show {
+  background: rgba(248, 250, 252, .22) !important;
+  backdrop-filter: blur(5px) !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleModal .modal-content {
+  border-color: #dce5df !important;
+  background: #fff !important;
+  background-image: none !important;
+  color: #1f2937 !important;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, .16) !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleModal input:not([type="color"]):not([type="checkbox"]),
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleModal select,
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleModal textarea {
+  border-color: #cbd5e1 !important;
+  background: #fff !important;
+  background-image: none !important;
+  color: #1f2937 !important;
+  color-scheme: light;
+  box-shadow: inset 0 1px 2px rgba(31, 41, 55, .04) !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleModal input::placeholder,
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleModal textarea::placeholder {
+  color: #64748b !important;
+  opacity: 1;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleModal select option,
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleModal select optgroup {
+  background: #fff !important;
+  color: #1f2937 !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleModal #scheduleColor {
+  border-color: #cbd5e1 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleModal .schedule-color-control,
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleModal #scheduleClassListStatus {
+  border-color: #dce5df !important;
+  background: #f8fafc !important;
+  color: #475569 !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleModal .schedule-color-value {
+  border-color: #dce5df !important;
+  background: #fff !important;
+  color: #334155 !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleClassListUploadButton {
+  border-color: #a8cfb4 !important;
+  background: #f0fdf4 !important;
+  color: #166534 !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleClassListUploadButton:hover {
+  border-color: #15803d !important;
+  background: #e2f3e8 !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleModal .modal-footer {
+  border-color: #e2e8f0 !important;
+  background: #fff !important;
+  background-image: none !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleModal .modal-footer button[type="button"] {
+  border-color: #cbd5e1 !important;
+  background: #f8fafc !important;
+  color: #334155 !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleModal .modal-footer button[type="button"]:hover {
+  border-color: #94a3b8 !important;
+  background: #f1f5f9 !important;
+  color: #1f2937 !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleModal .modal-footer button[type="submit"] {
+  border-color: #15803d !important;
+  background: #15803d !important;
+  color: #fff !important;
+}
+
+html.theme-light body.app-shell.laboratory-schedules-page #scheduleModal .modal-footer button[type="submit"]:hover {
+  border-color: #166534 !important;
+  background: #166534 !important;
+}
+
+@keyframes schedule-summary-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes schedule-skeleton-shimmer {
+  to { background-position: -200% 0; }
+}
+
+@media (max-width: 900px) {
+  html body.laboratory-schedules-page .schedule-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  html body.laboratory-schedules-page .schedule-overview-grid {
+    gap: .4rem;
+  }
+
+  html body.laboratory-schedules-page .schedule-overview-item {
+    min-height: 4.1rem;
+    grid-template-columns: 1.9rem minmax(0, 1fr) auto;
+    gap: .08rem .45rem;
+    padding: .5rem;
+    border-radius: 14px;
+  }
+
+  html body.laboratory-schedules-page .schedule-overview-icon {
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 10px;
+    font-size: .78rem;
+  }
+
+  html body.laboratory-schedules-page .schedule-overview-label {
+    font-size: .59rem;
+  }
+
+  html body.laboratory-schedules-page .schedule-overview-note {
+    font-size: .56rem;
+  }
+
+  html body.laboratory-schedules-page .schedule-overview-value {
+    font-size: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body.laboratory-schedules-page .schedule-overview-item,
+  html body.laboratory-schedules-page .schedule-overview-value,
+  html body.laboratory-schedules-page .schedule-skeleton-block,
+  html body.laboratory-schedules-page .schedule-event,
+  html body.laboratory-schedules-page .schedule-empty-cta {
+    animation: none !important;
+    transition-duration: .01ms !important;
   }
 }

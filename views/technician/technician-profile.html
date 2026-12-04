@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Technician Profile | ComLab</title>
-  <link rel="stylesheet" href="/css/sidebar.css?v=91">
+  <link rel="stylesheet" href="/css/sidebar.css?v=102">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     body.technician-profile-page { min-height: 100vh; }
@@ -277,6 +277,7 @@
   </style>
   <link rel="stylesheet" href="/css/table-readability.css?v=1">
 <link rel="stylesheet" href="/css/system-layout.css?v=8">
+<link rel="stylesheet" href="/css/technician-readable.css?v=1">
 </head>
 <body class="app-shell technician-portal system-layout-page technician-profile-page">
   <script>
@@ -290,12 +291,11 @@
       defaultActive: '/technician-profile',
       items: [
         { label: 'Dashboard', href: '/technician-dashboard#dashboard', icon: 'fas fa-gauge-high' },
-        { label: 'My Accomplishments', href: '/technician-dashboard#accomplishments', icon: 'fas fa-list-check' },
         { label: 'Maintenance & Issue Reports', href: '/technician-dashboard#new-reports', icon: 'fas fa-screwdriver-wrench' },
         { label: 'Equipment Availability', href: '/technician-dashboard#equipment-availability', icon: 'fas fa-boxes-stacked' },
         { label: 'Borrow Requests', href: '/technician-dashboard#borrow-requests', icon: 'fas fa-hand-holding' },
+        { label: 'Accomplishment Report', href: '/technician-dashboard#accomplishments', icon: 'fas fa-list-check' },
         { label: 'Audits', href: '/technician-dashboard#audits', icon: 'fas fa-clipboard-list' },
-        { label: 'My Profile', href: '/technician-profile', icon: 'fas fa-user-gear' },
         { label: 'Logout', href: '/logout', icon: 'fas fa-right-from-bracket' }
       ]
     };
@@ -440,6 +440,6 @@
       }
     });
   </script>
-  <script src="/js/sidebar-component.js?v=127" defer></script>
+  <script src="/js/sidebar-component.js?v=138" defer></script>
 </body>
 </html>

@@ -42,3 +42,15 @@ users_list.txt
 # Import/export temporary files
 inserts-only.sql
 import-*.bat
+credentials.csv
+credentials.csv.*.tmp
+node_modules/
+node_modules/
+node_modules/
+node_modules/
+.env
+credentials.csv*
+img/*.xlsx
+curl
+backups/
+*.sql.gz

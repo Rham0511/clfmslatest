@@ -6,16 +6,16 @@
       min-height: 100dvh;
       margin: 0;
       background:
-        linear-gradient(135deg, rgba(8, 18, 28, .78), rgba(2, 8, 20, .76)),
+        linear-gradient(135deg, rgba(2, 30, 18, .58), rgba(1, 18, 12, .66)),
         url('/images/MinSU_Bongabong_enhanced.jpg') center / cover fixed no-repeat;
-      filter: saturate(1.5) contrast(1.08) brightness(0.98);
+      filter: saturate(1.25) contrast(1.08) brightness(0.98);
     }
 
     .register-bg {
       position: relative;
       isolation: isolate;
       background: url('/images/MinSU_Bongabong_enhanced.jpg') center / cover no-repeat;
-      filter: saturate(1.5) contrast(1.08) brightness(0.98);
+      filter: saturate(1.25) contrast(1.08) brightness(0.98);
     }
 
     .register-bg::before {
@@ -23,7 +23,7 @@
       inset: 0;
       z-index: -1;
       content: '';
-      background: linear-gradient(135deg, rgba(3, 16, 12, 0.58) 0%, rgba(2, 10, 22, 0.66) 100%);
+      background: linear-gradient(135deg, rgba(2, 30, 18, 0.5) 0%, rgba(1, 20, 13, 0.58) 100%);
     }
 
     .register-card {
@@ -271,10 +271,12 @@
       letter-spacing: -0.035em;
       line-height: 1.08;
       text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+      text-wrap: balance;
     }
 
     .register-headline-highlight {
       display: block;
+      text-wrap: balance;
       background: linear-gradient(135deg, #4ade80 0%, #10b981 55%, #059669 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -582,11 +584,15 @@
       }
 
       .register-intro h1 {
+        max-width: 18ch;
         font-size: clamp(2rem, 7vw, 3rem);
+        line-height: 1.05;
       }
 
       .register-intro p:last-child {
+        max-width: 34rem;
         font-size: .98rem;
+        line-height: 1.55;
       }
 
       .register-card {
@@ -663,7 +669,7 @@
       }
 
       .register-intro h1 {
-        font-size: clamp(1.65rem, 7vw, 2.25rem);
+        font-size: clamp(1.8rem, 7.6vw, 2.35rem);
       }
 
       .register-intro p:last-child {
@@ -1243,7 +1249,21 @@
     }
 
     .register-header {
-      display: none !important;
+      position: sticky !important;
+      top: 0;
+      z-index: 50;
+      display: block !important;
+      padding: .65rem clamp(.85rem, 3vw, 1.75rem);
+      border-bottom: 1px solid #343C37;
+      background: rgba(17, 22, 20, .96);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .register-header > div {
+      width: min(1200px, 100%);
+      margin-inline: auto;
     }
 
     .register-bg {
@@ -1455,25 +1475,27 @@
 
     .register-auth-method {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: .55rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .45rem;
     }
 
     .register-auth-method button {
       display: inline-flex;
+      min-width: 0;
       align-items: center;
       justify-content: center;
-      gap: .55rem;
+      gap: .4rem;
       min-height: 2.8rem;
-      padding: .55rem .65rem;
+      padding: .5rem .4rem;
       border: 1px solid #414A44;
       border-radius: .65rem;
       background: #151A17;
       color: #A5AEA8;
       font: inherit;
-      font-size: .82rem;
+      font-size: .76rem;
       font-weight: 700;
       line-height: 1;
+      white-space: nowrap;
       cursor: pointer;
     }
 
@@ -1486,6 +1508,26 @@
     .register-auth-method button:disabled {
       cursor: not-allowed;
       opacity: .5;
+    }
+
+    @media (max-width: 380px) {
+      .register-auth-method {
+        gap: .3rem;
+      }
+
+      .register-auth-method button {
+        gap: .25rem;
+        padding-inline: .25rem;
+        font-size: .68rem;
+      }
+
+      .register-auth-method .register-google-mark,
+      .register-auth-method .register-facebook-mark,
+      .register-auth-method .register-email-mark {
+        width: 1rem;
+        height: 1rem;
+        flex-basis: 1rem;
+      }
     }
 
     .register-auth-note,
@@ -1510,6 +1552,31 @@
       color: #C5CDC8;
       font: inherit;
       font-weight: 700;
+    }
+
+    .register-step-controls .register-prev {
+      flex: 0 0 34%;
+    }
+
+    .register-step-controls .register-create {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 3.2rem;
+      padding: .6rem .5rem;
+      font-size: .82rem;
+      line-height: 1.2;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .16);
+      transition: background-color .15s ease, box-shadow .15s ease, transform .15s ease;
+    }
+
+    .register-step-controls .register-create:hover {
+      box-shadow: 0 6px 16px rgba(0, 0, 0, .22);
+      transform: translateY(-1px);
+    }
+
+    .register-step-controls .register-create:focus-visible {
+      outline: 3px solid rgba(147, 197, 253, .8);
+      outline-offset: 3px;
     }
 
     .register-step-controls .register-next,
@@ -1549,6 +1616,36 @@
       display: none !important;
     }
 
+    .register-facebook-mark {
+      display: block;
+      width: 1.2rem;
+      height: 1.2rem;
+      flex: 0 0 1.2rem;
+    }
+
+    .register-create[data-auth-method="facebook"] {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .45rem;
+      background: #1877F2;
+      color: #FFFFFF;
+    }
+
+    .register-create[data-auth-method="facebook"]:hover {
+      background: #166FE5;
+    }
+
+    .register-create[data-auth-method="facebook"] .register-facebook-mark {
+      width: 1.3rem;
+      height: 1.3rem;
+      flex-basis: 1.3rem;
+    }
+
+    .register-create[data-auth-method="facebook"] .register-facebook-mark path {
+      fill: #FFFFFF;
+    }
+
     .register-email-mark {
       width: 1.25rem;
       height: 1.25rem;
@@ -1574,7 +1671,60 @@
 
     .register-footer-account a,
     .register-footer-home a {
-      color: #58BE67 !important;
+      color: #86efac !important;
+      font-weight: 700;
+    }
+
+    .register-footer-account,
+    .register-footer-home {
+      color: #d3ddd6 !important;
+    }
+
+    .register-card input::placeholder {
+      color: rgba(209, 250, 229, .72) !important;
+    }
+
+    .register-caps-warning {
+      margin: .35rem .15rem 0;
+      color: #fde68a;
+      font-size: .75rem;
+    }
+
+    .register-caps-warning[hidden] {
+      display: none;
+    }
+
+    .register-card input:focus-visible,
+    .register-card select:focus-visible,
+    .register-card button:focus-visible,
+    .register-header a:focus-visible {
+      outline: 2px solid #6ee7b7;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, .18);
+    }
+
+    .register-card.custom-scrollbar {
+      background: rgba(28, 36, 32, .94) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      animation: registerCardIn .45s ease-out both;
+    }
+
+    @keyframes registerCardIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .register-card.custom-scrollbar {
+        animation: none;
+      }
     }
 
     .register-footer-home {
@@ -1587,6 +1737,12 @@
     @media (max-width: 640px) {
       .register-bg {
         padding: 1rem .85rem 1.5rem !important;
+      }
+
+      .register-card input:not([type="checkbox"]),
+      .register-card select,
+      .register-card textarea {
+        font-size: 16px !important;
       }
 
       .register-step .register-form-row,
@@ -1608,7 +1764,7 @@
 
       .register-bg::before {
         display: block !important;
-        background: linear-gradient(135deg, rgba(3, 16, 12, .58) 0%, rgba(2, 10, 22, .72) 100%);
+        background: linear-gradient(90deg, rgba(1, 20, 13, .7) 0%, rgba(1, 20, 13, .44) 58%, rgba(1, 20, 13, .22) 100%);
       }
 
       .register-layout {
@@ -1685,7 +1841,7 @@
             <div class="mb-6 rounded-2xl border border-emerald-400/25 bg-emerald-500/10 px-5 py-4 text-sm text-emerald-100 shadow-[0_10px_30px_rgba(0,0,0,0.18)] backdrop-blur-sm">{{success_msg}}</div>
           {{/if}}
 
-          <form class="register-form-grid space-y-4 pb-6" autocomplete="off" method="POST" action="/register" novalidate>
+          <form class="register-form-grid space-y-4 pb-6" autocomplete="on" method="POST" action="/register" novalidate>
             <div class="register-stepper" aria-label="Registration progress">
               <div class="register-stepper-item is-active" data-register-marker="1">
                 <span class="register-stepper-dot">1</span>
@@ -1701,7 +1857,7 @@
               <div class="register-form-row grid gap-4 sm:grid-cols-2">
                 <label class="block text-sm font-semibold text-slate-200">
                   <span class="register-field-label">Full Name</span>
-                  <input autocomplete="name" type="text" name="name" placeholder="e.g. Juan Dela Cruz" maxlength="120" class="mt-2 w-full rounded-xl border border-emerald-400/40 bg-[#022814]/60 px-4 py-2.5 text-white placeholder-emerald-200/50 transition-all focus:border-emerald-300 focus:bg-[#022814]/80 focus:outline-none focus:ring-1 focus:ring-emerald-300" required />
+                  <input autocomplete="name" type="text" name="name" placeholder="Full name" maxlength="120" class="mt-2 w-full rounded-xl border border-emerald-400/40 bg-[#022814]/60 px-4 py-2.5 text-white placeholder-emerald-200/50 transition-all focus:border-emerald-300 focus:bg-[#022814]/80 focus:outline-none focus:ring-1 focus:ring-emerald-300" required />
                 </label>
               </div>
 
@@ -1709,7 +1865,13 @@
                 <p class="register-auth-method-title">Sign-up method</p>
                 <div class="register-auth-method" role="group" aria-label="Choose a sign-up method">
                   <button type="button" data-register-auth-method="google" aria-pressed="false" {{#unless googleAuthAvailable}}disabled aria-disabled="true" title="Google OAuth is not configured"{{/unless}}>
-                    <img class="register-google-mark" src="/images/google-g.svg" alt="" aria-hidden="true" /> Google Account
+                    <img class="register-google-mark" src="/images/google-g.svg" alt="" aria-hidden="true" /> Google
+                  </button>
+                  <button type="button" data-register-auth-method="facebook" aria-pressed="false" {{#unless facebookAuthAvailable}}disabled aria-disabled="true" title="Facebook OAuth is not configured"{{/unless}}>
+                    <svg class="register-facebook-mark" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3h2.8v8h3.4z" fill="#0866FF"></path>
+                    </svg>
+                    Facebook
                   </button>
                   <button type="button" data-register-auth-method="manual" aria-pressed="false">
                     <svg class="register-email-mark" viewBox="0 0 24 24" aria-hidden="true">
@@ -1731,14 +1893,14 @@
               <div id="registerManualFields">
               <label class="register-full-field block text-sm font-semibold text-slate-200">
                 <span class="register-field-label">Email address</span>
-                <input autocomplete="off" type="email" name="email" placeholder="name@example.com" class="mt-2 w-full rounded-xl border border-emerald-400/40 bg-[#022814]/60 px-4 py-2.5 text-white placeholder-emerald-200/50 transition-all focus:border-emerald-300 focus:bg-[#022814]/80 focus:outline-none focus:ring-1 focus:ring-emerald-300" required />
+                <input autocomplete="email" type="email" name="email" placeholder="name@example.com" class="mt-2 w-full rounded-xl border border-emerald-400/40 bg-[#022814]/60 px-4 py-2.5 text-white placeholder-emerald-200/50 transition-all focus:border-emerald-300 focus:bg-[#022814]/80 focus:outline-none focus:ring-1 focus:ring-emerald-300" required />
               </label>
 
               <div class="register-form-row grid gap-4 sm:grid-cols-2">
                 <label class="register-half-field block text-sm font-semibold text-slate-200">
                   <span class="register-field-label">Password</span>
                   <div class="register-password-control">
-                    <input id="registerPassword" autocomplete="new-password" type="password" name="password" placeholder="At least 8 characters" class="w-full rounded-xl border border-emerald-400/40 bg-[#022814]/60 px-4 py-2.5 text-white placeholder-emerald-200/50 transition-all focus:border-emerald-300 focus:bg-[#022814]/80 focus:outline-none focus:ring-1 focus:ring-emerald-300" required />
+                    <input id="registerPassword" autocomplete="new-password" type="password" name="password" placeholder="At least 8 characters" aria-describedby="registerPasswordCapsLockWarning" class="w-full rounded-xl border border-emerald-400/40 bg-[#022814]/60 px-4 py-2.5 text-white placeholder-emerald-200/50 transition-all focus:border-emerald-300 focus:bg-[#022814]/80 focus:outline-none focus:ring-1 focus:ring-emerald-300" required />
                     <button class="register-password-toggle" type="button" data-password-toggle="registerPassword" aria-label="Show password" aria-pressed="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                         <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
@@ -1747,11 +1909,12 @@
                       </svg>
                     </button>
                   </div>
+                  <p id="registerPasswordCapsLockWarning" class="register-caps-warning" role="status" aria-live="polite" hidden>Caps Lock is on.</p>
                 </label>
                 <label class="register-half-field block text-sm font-semibold text-slate-200">
                   <span class="register-field-label">Confirm Password</span>
                   <div class="register-password-control">
-                    <input id="registerConfirmPassword" autocomplete="new-password" type="password" name="confirmPassword" placeholder="Re-enter your password" class="w-full rounded-xl border border-emerald-400/40 bg-[#022814]/60 px-4 py-2.5 text-white placeholder-emerald-200/50 transition-all focus:border-emerald-300 focus:bg-[#022814]/80 focus:outline-none focus:ring-1 focus:ring-emerald-300" required />
+                    <input id="registerConfirmPassword" autocomplete="new-password" type="password" name="confirmPassword" placeholder="Re-enter your password" aria-describedby="registerConfirmPasswordCapsLockWarning" class="w-full rounded-xl border border-emerald-400/40 bg-[#022814]/60 px-4 py-2.5 text-white placeholder-emerald-200/50 transition-all focus:border-emerald-300 focus:bg-[#022814]/80 focus:outline-none focus:ring-1 focus:ring-emerald-300" required />
                     <button class="register-password-toggle" type="button" data-password-toggle="registerConfirmPassword" aria-label="Show password" aria-pressed="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                         <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
@@ -1760,6 +1923,7 @@
                       </svg>
                     </button>
                   </div>
+                  <p id="registerConfirmPasswordCapsLockWarning" class="register-caps-warning" role="status" aria-live="polite" hidden>Caps Lock is on.</p>
                 </label>
               </div>
               </div>
@@ -1822,6 +1986,9 @@
                 <button class="register-prev" type="button" data-register-prev>Back</button>
                 <button id="registerButton" class="register-create" type="submit" data-auth-method="manual" aria-label="Create account">
                   <img id="registerGoogleMark" class="register-google-mark" src="/images/google-g.svg" alt="" aria-hidden="true" hidden />
+                  <svg id="registerFacebookMark" class="register-facebook-mark" viewBox="0 0 24 24" aria-hidden="true" hidden>
+                    <path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3h2.8v8h3.4z" fill="#0866FF"></path>
+                  </svg>
                   <span id="registerButtonLabel">Create Account</span>
                 </button>
               </div>
@@ -1841,7 +2008,7 @@
             {{else}}
               <p class="register-footer-account">Already have an account? <a href="/login">Log in</a></p>
             {{/if}}
-            <p class="register-footer-home"><a href="/">&larr; Back to ComLab</a></p>
+            <p class="register-footer-home"><a href="/">&larr; Back to Home</a></p>
           </div>
         </div>
       </div>
@@ -1853,6 +2020,7 @@
     const button = document.getElementById('registerButton');
     const buttonLabel = document.getElementById('registerButtonLabel');
     const googleMark = document.getElementById('registerGoogleMark');
+    const facebookMark = document.getElementById('registerFacebookMark');
     const loading = document.getElementById('registerLoading');
     const loadingTitle = document.getElementById('registerLoadingTitle');
     const loadingMessage = document.getElementById('registerLoadingMessage');
@@ -1861,7 +2029,20 @@
     const authMethodButtons = Array.from(document.querySelectorAll('[data-register-auth-method]'));
     const steps = Array.from(document.querySelectorAll('[data-register-step]'));
     const markers = Array.from(document.querySelectorAll('[data-register-marker]'));
+    [document.getElementById('registerPassword'), document.getElementById('registerConfirmPassword')].forEach((input) => {
+      const warning = document.getElementById(`${input?.id}CapsLockWarning`);
+      if (!input || !warning) return;
+      const updateWarning = (event) => {
+        warning.hidden = !event.getModifierState('CapsLock');
+      };
+      input.addEventListener('keydown', updateWarning);
+      input.addEventListener('keyup', updateWarning);
+      input.addEventListener('blur', () => {
+        warning.hidden = true;
+      });
+    });
     const googleAuthAvailable = {{#if googleAuthAvailable}}true{{else}}false{{/if}};
+    const facebookAuthAvailable = {{#if facebookAuthAvailable}}true{{else}}false{{/if}};
     let registrationMethod = 'manual';
     let currentStep = 1;
     document.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
@@ -1895,16 +2076,24 @@
       });
       if (button) {
         button.dataset.authMethod = registrationMethod;
-        button.disabled = registrationMethod === 'google' && !googleAuthAvailable;
+        button.disabled = (registrationMethod === 'google' && !googleAuthAvailable)
+          || (registrationMethod === 'facebook' && !facebookAuthAvailable);
       }
       if (buttonLabel) {
-        buttonLabel.textContent = registrationMethod === 'google' ? 'Continue with Google' : 'Create Account';
+        buttonLabel.textContent = registrationMethod === 'google'
+          ? 'Continue with Google'
+          : registrationMethod === 'facebook'
+            ? 'Continue with Facebook'
+            : 'Create Account';
       }
       if (googleMark) googleMark.hidden = registrationMethod !== 'google';
+      if (facebookMark) facebookMark.hidden = registrationMethod !== 'facebook';
       if (authHint) {
         authHint.textContent = registrationMethod === 'google'
           ? 'Use a verified Google account. Google will confirm your email.'
-          : 'We will send a 6-digit verification code to your email.';
+          : registrationMethod === 'facebook'
+            ? 'Use a Facebook account with an email address. Facebook will confirm it.'
+            : 'We will send a 6-digit verification code to your email.';
       }
     }
 
@@ -1912,7 +2101,8 @@
       methodButton.addEventListener('click', () => {
         const method = methodButton.dataset.registerAuthMethod;
         if (method === 'google' && !googleAuthAvailable) return;
-        registrationMethod = method === 'google' ? 'google' : 'manual';
+        if (method === 'facebook' && !facebookAuthAvailable) return;
+        registrationMethod = method === 'google' || method === 'facebook' ? method : 'manual';
         syncRegistrationMethod();
       });
     });
@@ -1999,12 +2189,22 @@
           return;
         }
 
-        if (form) form.action = registrationMethod === 'google' ? '/auth/google/register' : '/register';
+        if (form) {
+          form.action = registrationMethod === 'google'
+            ? '/auth/google/register'
+            : registrationMethod === 'facebook'
+              ? '/auth/facebook/register'
+              : '/register';
+        }
         if (button) {
           button.disabled = true;
           button.setAttribute('aria-busy', 'true');
           if (buttonLabel) {
-            buttonLabel.textContent = registrationMethod === 'google' ? 'Redirecting to Google…' : 'Sending code…';
+            buttonLabel.textContent = registrationMethod === 'google'
+              ? 'Redirecting to Google…'
+              : registrationMethod === 'facebook'
+                ? 'Redirecting to Facebook…'
+                : 'Sending code…';
           }
           button.classList.add('opacity-70', 'cursor-not-allowed');
         }
@@ -2012,6 +2212,10 @@
           loading.classList.remove('hidden');
         }
         if (loadingTitle && registrationMethod === 'google') loadingTitle.textContent = 'Connecting to Google…';
+        if (loadingTitle && registrationMethod === 'facebook') loadingTitle.textContent = 'Connecting to Facebook…';
+        if (loadingMessage && registrationMethod === 'facebook') {
+          loadingMessage.textContent = 'Your student details will be saved after Facebook verifies your email.';
+        }
         if (loadingMessage && registrationMethod === 'google') {
           loadingMessage.textContent = 'Your student details will be saved after Google verifies your email.';
         }
